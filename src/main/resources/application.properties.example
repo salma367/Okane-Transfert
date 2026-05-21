@@ -1,0 +1,7 @@
+app.datasource.driver-class-name=
+app.datasource.url=
+app.datasource.username=
+app.datasource.password=
+app.jpa.dialect=org.hibernate.dialect.PostgreSQLDialect
+app.jpa.hbm2ddl.auto=update
+app.jpa.show-sql=true
