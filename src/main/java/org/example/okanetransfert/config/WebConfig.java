@@ -1,0 +1,29 @@
+package org.example.okanetransfert.config;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.*;
+
+@Configuration
+@EnableWebMvc
+@ComponentScan(basePackages = "org.example.okanetransfert")
+public class WebConfig implements WebMvcConfigurer {
+
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        registry.addResourceHandler("/webjars/**")
+                .addResourceLocations("classpath:/META-INF/resources/webjars/")
+                .resourceChain(false);  // false = pas de cache en dev
+    }
+
+    @Override
+    public void configureViewResolvers(ViewResolverRegistry registry) {
+        registry.jsp("/WEB-INF/jsp/", ".jsp");  // ✅ bon préfixe
+    }
+
+    @Override
+    public void addViewControllers(ViewControllerRegistry registry) {
+        // "/" affiche la vue logique "swagger-ui" → résolu en /WEB-INF/jsp/swagger-ui.jsp
+        registry.addViewController("/").setViewName("swagger-ui");
+    }
+}
