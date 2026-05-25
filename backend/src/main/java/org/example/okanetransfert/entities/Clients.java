@@ -17,8 +17,8 @@ public class Clients extends Users {
     private String CIN;
 
     @OneToMany(mappedBy = "sender")
-    private List<Transfers> sentTransfers = new ArrayList<>();
+    private List<Transfer> sentTransfers = new ArrayList<>();
 
     @OneToMany(mappedBy = "beneficiary")
-    private List<Transfers> receivedTransfers = new ArrayList<>();
+    private List<Transfer> receivedTransfers = new ArrayList<>();
 }

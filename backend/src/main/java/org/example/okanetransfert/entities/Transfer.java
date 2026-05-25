@@ -6,6 +6,7 @@ import org.example.okanetransfert.enums.PayoutMethod;
 import org.example.okanetransfert.enums.TransferStatus;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -14,7 +15,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Transfers {
+public class Transfer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -60,7 +61,7 @@ public class Transfers {
 
     @ManyToOne
     @JoinColumn(name = "agent_id")
-    private Agents agent;
+    private Agent agent;
 
     @ManyToOne
     @JoinColumn(name = "pricing_grid_id")
@@ -70,9 +71,12 @@ public class Transfers {
     @JoinColumn(name = "charge_response_id")
     private ChargeResponse chargeResponse;
 
-    @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "notification_id")
-    private Notification notification;
+
+    @OneToMany(mappedBy="transfer", cascade=CascadeType.ALL)
+    private List<Notification> notifications;
+
+    @OneToMany(mappedBy="transfer", cascade=CascadeType.ALL)
+    private List<JournalAudit> audits;
 
 
     public void pay() {
