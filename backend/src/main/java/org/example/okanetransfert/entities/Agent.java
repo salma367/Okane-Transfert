@@ -10,13 +10,18 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 @Entity
-public class Agents extends Users{
+@Table(name = "agents")
+public class Agent extends User {
+    @Column(unique = true, nullable = false)
     private Long agentId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "agency_id")
-    private Agencies agency;
+    private Agency agency;
+    @OneToMany(mappedBy = "agent")
+    private List<CashRegister> cashRegisters;
 
-    @OneToMany(mappedBy = agent)
-    private List<CashRegister> CashRegisters;
+    @OneToOne(mappedBy="performedBy")
+    private JournalAudit audit;
+
 }
