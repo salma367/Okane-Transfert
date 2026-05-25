@@ -14,7 +14,10 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@ToString(onlyExplicitlyIncluded = true)
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @Builder
+@Table(name="transfers")
 public class Transfer {
 
     @Id
@@ -71,12 +74,14 @@ public class Transfer {
     @JoinColumn(name = "charge_response_id")
     private ChargeResponse chargeResponse;
 
-
     @OneToMany(mappedBy="transfer", cascade=CascadeType.ALL)
     private List<Notification> notifications;
 
     @OneToMany(mappedBy="transfer", cascade=CascadeType.ALL)
     private List<JournalAudit> audits;
+
+    @OneToMany(mappedBy = "transfer", cascade = CascadeType.ALL)
+    private List<CashRegisterMovement> cashRegisterMovements;
 
 
     public void pay() {

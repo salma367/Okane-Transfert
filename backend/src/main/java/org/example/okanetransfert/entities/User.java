@@ -12,6 +12,7 @@ import org.example.okanetransfert.enums.RoleUser;
 @AllArgsConstructor
 @Builder
 @Entity
+@Table(name="users")
 @Inheritance(strategy = InheritanceType.JOINED)
 public class User {
 

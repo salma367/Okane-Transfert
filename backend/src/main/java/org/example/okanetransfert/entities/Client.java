@@ -13,6 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 @Entity
+@Table(name="clients")
 public class Client extends User {
     private String CIN;
 

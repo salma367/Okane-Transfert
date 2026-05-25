@@ -8,6 +8,7 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 @Entity
+@Table(name="admins")
 public class Admin extends User {
 
     private Long adminId;
