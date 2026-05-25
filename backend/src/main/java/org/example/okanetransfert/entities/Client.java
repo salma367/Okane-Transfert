@@ -13,7 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 @Entity
-public class Clients extends Users {
+public class Client extends User {
     private String CIN;
 
     @OneToMany(mappedBy = "sender")

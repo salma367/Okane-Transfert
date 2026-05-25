@@ -1,4 +1,4 @@
 package org.example.okanetransfert.entities;
 
-public class Countries {
+public class Corridor {
 }

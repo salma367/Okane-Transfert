@@ -12,7 +12,8 @@ import org.example.okanetransfert.enums.RoleUser;
 @AllArgsConstructor
 @Builder
 @Entity
-public class Users {
+@Inheritance(strategy = InheritanceType.JOINED)
+public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
