@@ -8,7 +8,7 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 @Entity
-public class Admin extends Users{
+public class Admin extends User {
 
     private Long adminId;
 

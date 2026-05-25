@@ -1,21 +1,21 @@
 package org.example.okanetransfert.repositories;
 
 
-import org.example.okanetransfert.entities.Transfers;
+import org.example.okanetransfert.entities.Transfer;
 import org.example.okanetransfert.enums.TransferStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface TransferRepository extends JpaRepository<Transfers, Long> {
+public interface TransferRepository extends JpaRepository<Transfer, Long> {
 
-    Optional<Transfers> findByPayoutCode(String payoutCode);
+    Optional<Transfer> findByPayoutCode(String payoutCode);
 
-    List<Transfers> findByStatus(TransferStatus status);
+    List<Transfer> findByStatus(TransferStatus status);
 
-    List<Transfers> findByExpediteurId(Long clientId);
+    List<Transfer> findByExpediteurId(Long clientId);
 
-    List<Transfers> findByBeneficiaireId(Long clientId);
+    List<Transfer> findByBeneficiaireId(Long clientId);
 
 }

@@ -14,7 +14,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Transfers {
+public class Transfer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -52,15 +52,15 @@ public class Transfers {
 
     @ManyToOne
     @JoinColumn(name = "sender_id")
-    private Clients sender;
+    private Client sender;
 
     @ManyToOne
     @JoinColumn(name = "beneficiary_id")
-    private Clients beneficiary;
+    private Client beneficiary;
 
     @ManyToOne
     @JoinColumn(name = "agent_id")
-    private Agents agent;
+    private Agent agent;
 
     @ManyToOne
     @JoinColumn(name = "pricing_grid_id")

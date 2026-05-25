@@ -1,9 +1,4 @@
 package org.example.okanetransfert.entities;
 
-
-
-
-public class Agencies {
-
-
+public class Corridor {
 }
