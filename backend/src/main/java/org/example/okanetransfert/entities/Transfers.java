@@ -52,11 +52,11 @@ public class Transfers {
 
     @ManyToOne
     @JoinColumn(name = "sender_id")
-    private Clients expediteur;
+    private Clients sender;
 
     @ManyToOne
     @JoinColumn(name = "beneficiary_id")
-    private Clients beneficiaire;
+    private Clients beneficiary;
 
     @ManyToOne
     @JoinColumn(name = "agent_id")

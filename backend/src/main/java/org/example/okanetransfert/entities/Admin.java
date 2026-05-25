@@ -1,4 +1,15 @@
 package org.example.okanetransfert.entities;
+import jakarta.persistence.*;
+import lombok.*;
 
-public class Admin {
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Entity
+public class Admin extends Users{
+
+    private Long adminId;
+
 }
