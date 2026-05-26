@@ -1,6 +1,8 @@
 package org.example.okanetransfert.entities;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 
@@ -17,13 +19,22 @@ public class PricingGrid {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
-
+    @DecimalMin(value = "0.0", inclusive = true) //empêcher les valeurs négatives.
     private double amountMin;
+
+    @DecimalMin(value = "0.0", inclusive = true)
     private double amountMax;
+
+    @DecimalMin(value = "0.0", inclusive = true)
     private double fixedCost;
+
+    @DecimalMin(value = "0.0", inclusive = true)
     private double percentageFee;
+
+    @DecimalMin(value = "0.0", inclusive = true)
     private double agencyShare;
 
+    @NotNull()
     @ManyToOne
     @JoinColumn(name = "corridor_id")
     private Corridor corridor;

@@ -1,6 +1,9 @@
 package org.example.okanetransfert.entities;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.*;
 
 
@@ -17,7 +20,9 @@ public class Currency {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
-    @Column(nullable = false)
+    @NotBlank(message = "Le code devise est obligatoire")
+    @Size(min = 3, max = 3, message = "Le code devise doit contenir 3 caractères")
+    @Column(nullable = false, length = 3)
     private String code;
 
     @Column(nullable = false)
@@ -26,6 +31,7 @@ public class Currency {
     @Column(nullable = false)
     private boolean active;
 
+    @DecimalMin(value = "0.0", inclusive = false)
     private double exchangeRate;
 
 
