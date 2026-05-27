@@ -1,6 +1,8 @@
 package org.example.okanetransfert.entities;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -21,14 +23,18 @@ public class Notification {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotNull(message="Date obligatoire")
     private LocalDateTime sentAt;
 
+    @NotNull(message="Canal obligatoire")
     @Enumerated(EnumType.STRING)
     private NotificationChannel channel;
 
+    @NotNull(message="Type obligatoire")
     @Enumerated(EnumType.STRING)
     private NotificationType type;
 
+    @NotBlank(message="Message obligatoire")
     @Column(length=500)
     private String message;
 
