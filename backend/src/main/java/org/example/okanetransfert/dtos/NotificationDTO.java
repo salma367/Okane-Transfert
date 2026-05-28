@@ -1,4 +1,4 @@
-package org.example.okanetransfert.dto;
+package org.example.okanetransfert.dtos;
 
 import org.example.okanetransfert.enums.NotificationChannel;
 import org.example.okanetransfert.enums.NotificationType;

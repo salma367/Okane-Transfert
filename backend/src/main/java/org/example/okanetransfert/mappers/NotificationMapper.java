@@ -1,6 +1,6 @@
 package org.example.okanetransfert.mappers;
 
-import org.example.okanetransfert.dto.NotificationDTO;
+import org.example.okanetransfert.dtos.NotificationDTO;
 import org.example.okanetransfert.entities.Notification;
 
 public class NotificationMapper {

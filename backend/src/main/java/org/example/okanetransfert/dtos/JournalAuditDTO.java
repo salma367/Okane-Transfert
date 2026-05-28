@@ -1,4 +1,4 @@
-package org.example.okanetransfert.dto;
+package org.example.okanetransfert.dtos;
 
 
 import java.time.LocalDateTime;
