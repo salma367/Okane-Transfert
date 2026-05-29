@@ -14,11 +14,11 @@ import org.example.okanetransfert.enums.RoleUser;
 @Entity
 @Table(name="users")
 @Inheritance(strategy = InheritanceType.JOINED)
-public class User {
+public abstract class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long userId;
+    private Long id;
     private String firstName;
     private String lastName;
     private String email;

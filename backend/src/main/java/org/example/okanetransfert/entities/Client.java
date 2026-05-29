@@ -15,7 +15,7 @@ import java.util.List;
 @Entity
 @Table(name="clients")
 public class Client extends User {
-    private String CIN;
+    private String cin;
 
     @OneToMany(mappedBy = "sender")
     private List<Transfer> sentTransfers = new ArrayList<>();

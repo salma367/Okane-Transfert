@@ -13,7 +13,7 @@ import java.util.List;
 @Table(name = "agents")
 public class Agent extends User {
     @Column(unique = true, nullable = false)
-    private Long agentId;
+    private String agentCode;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "agency_id")
