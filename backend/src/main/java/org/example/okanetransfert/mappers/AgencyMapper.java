@@ -1,7 +1,6 @@
 package org.example.okanetransfert.mappers;
 
-import org.example.okanetransfert.dto.JournalAuditDTO;
-import org.example.okanetransfert.dto.request.AgencyRequestDTO;
+import org.example.okanetransfert.dto.response.JournalAuditResponseDTO;import org.example.okanetransfert.dto.request.AgencyRequestDTO;
 import org.example.okanetransfert.dto.response.AgencyResponseDTO;
 import org.example.okanetransfert.entities.Agency;
 import org.example.okanetransfert.entities.JournalAudit;
@@ -74,12 +73,12 @@ public class AgencyMapper {
         // countries / agents / audit gérés au niveau service
     }
 
-    private static JournalAuditDTO toJournalAuditDTO(JournalAudit entity) {
+    private static JournalAuditResponseDTO toJournalAuditDTO(JournalAudit entity) {
         if (entity == null) {
             return null;
         }
 
-        JournalAuditDTO dto = new JournalAuditDTO();
+        JournalAuditResponseDTO dto = new JournalAuditResponseDTO();
         dto.setId(entity.getId());
         dto.setAction(entity.getAction());
         dto.setDetail(entity.getDetail());

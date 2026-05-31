@@ -1,7 +1,6 @@
 package org.example.okanetransfert.dto.response;
 
 import lombok.*;
-import org.example.okanetransfert.dto.JournalAuditDTO;
 
 import java.math.BigDecimal;
 import java.util.HashSet;
@@ -27,5 +26,5 @@ public class AgencyResponseDTO {
     private Set<Long> agentIds = new HashSet<>();
 
     // On utilise JournalAuditDTO (et non AgencyAuditResponseDTO)
-    private JournalAuditDTO audit;
+    private JournalAuditResponseDTO audit;
 }
