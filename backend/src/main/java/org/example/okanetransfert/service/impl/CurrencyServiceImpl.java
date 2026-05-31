@@ -3,9 +3,9 @@ package org.example.okanetransfert.service.impl;
 import jakarta.transaction.Transactional;
 import org.example.okanetransfert.dto.request.CurrencyRequestDTO;
 import org.example.okanetransfert.dto.response.CurrencyResponseDTO;
-import org.example.okanetransfert.entities.Currency;
-import org.example.okanetransfert.mappers.CurrencyMapper;
-import org.example.okanetransfert.repositories.CurrencyRepository;
+import org.example.okanetransfert.entity.Currency;
+import org.example.okanetransfert.mapper.CurrencyMapper;
+import org.example.okanetransfert.repository.CurrencyRepository;
 import org.example.okanetransfert.service.CurrencyService;
 import org.springframework.stereotype.Service;
 

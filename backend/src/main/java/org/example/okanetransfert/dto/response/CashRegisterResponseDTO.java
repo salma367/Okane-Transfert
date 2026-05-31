@@ -19,9 +19,9 @@ public class CashRegisterResponseDTO {
     private BigDecimal closingBalance;
     private boolean closed;
 
-    private AgentResponseDto agent;
+    private AgentResponseDTO agent;
 
-    private AgencyResponseDto agency;
+    private AgencyResponseDTO agency;
 
-    private Set<CashRegisterMouvementResponseDTO> mouvements;
+    private Set<CashRegisterMouvementResponseDTO> movements;
 }

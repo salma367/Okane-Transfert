@@ -1,0 +1,8 @@
+package org.example.okanetransfert.repository;
+import org.example.okanetransfert.entity.CashRegisterMovement;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
+
+public interface CashRegisterMovementRepository extends JpaRepository<CashRegisterMovement, Long> {
+    List<CashRegisterMovement> findByCashRegisterId(Long cashRegisterId);
+}

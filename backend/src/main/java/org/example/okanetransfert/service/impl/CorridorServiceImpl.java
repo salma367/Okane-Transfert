@@ -2,11 +2,11 @@ package org.example.okanetransfert.service.impl;
 
 import org.example.okanetransfert.dto.request.CorridorRequestDTO;
 import org.example.okanetransfert.dto.response.CorridorResponseDTO;
-import org.example.okanetransfert.entities.Country;
-import org.example.okanetransfert.entities.Corridor;
-import org.example.okanetransfert.mappers.CorridorMapper;
-import org.example.okanetransfert.repositories.CountryRepository;
-import org.example.okanetransfert.repositories.CorridorRepository;
+import org.example.okanetransfert.entity.Country;
+import org.example.okanetransfert.entity.Corridor;
+import org.example.okanetransfert.mapper.CorridorMapper;
+import org.example.okanetransfert.repository.CountryRepository;
+import org.example.okanetransfert.repository.CorridorRepository;
 import org.example.okanetransfert.service.CorridorService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

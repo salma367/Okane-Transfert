@@ -2,10 +2,10 @@ package org.example.okanetransfert.service.impl;
 
 import org.example.okanetransfert.dto.request.UpdateUserRequestDTO;
 import org.example.okanetransfert.dto.response.ClientResponseDTO;
-import org.example.okanetransfert.entities.Client;
-import org.example.okanetransfert.mappers.UserMapper;
-import org.example.okanetransfert.repositories.ClientRepository;
-import org.example.okanetransfert.repositories.UserRepository;
+import org.example.okanetransfert.entity.Client;
+import org.example.okanetransfert.mapper.UserMapper;
+import org.example.okanetransfert.repository.ClientRepository;
+import org.example.okanetransfert.repository.UserRepository;
 import org.example.okanetransfert.service.ClientService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

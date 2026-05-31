@@ -1,7 +1,6 @@
 package org.example.okanetransfert.dto.request;
 
 import jakarta.validation.constraints.NotNull;
-import org.example.okanetransfert.dto.response.UserResponseDTO;
 import org.example.okanetransfert.enums.RoleUser;
 import lombok.*;
 

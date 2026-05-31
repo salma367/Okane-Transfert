@@ -2,9 +2,9 @@ package org.example.okanetransfert.service.impl;
 
 import org.example.okanetransfert.dto.request.JournalAuditRequestDTO;
 import org.example.okanetransfert.dto.response.JournalAuditResponseDTO;
-import org.example.okanetransfert.entities.*;
-import org.example.okanetransfert.repositories.*;
-import org.example.okanetransfert.mappers.JournalAuditMapper;
+import org.example.okanetransfert.entity.*;
+import org.example.okanetransfert.repository.*;
+import org.example.okanetransfert.mapper.JournalAuditMapper;
 import org.example.okanetransfert.service.JournalAuditService;
 
 import org.springframework.stereotype.Service;

@@ -3,15 +3,15 @@ package org.example.okanetransfert.service;
 import jakarta.persistence.EntityNotFoundException;
 import org.example.okanetransfert.dto.request.CashRegisterRequestDTO;
 import org.example.okanetransfert.dto.response.CashRegisterResponseDTO;
-import org.example.okanetransfert.entities.Agency;
-import org.example.okanetransfert.entities.Agent;
-import org.example.okanetransfert.entities.CashRegister;
-import org.example.okanetransfert.entities.CashRegisterMouvement;
+import org.example.okanetransfert.entity.Agency;
+import org.example.okanetransfert.entity.Agent;
+import org.example.okanetransfert.entity.CashRegister;
+import org.example.okanetransfert.entity.CashRegisterMovement;
 import org.example.okanetransfert.enums.MouvementType;
-import org.example.okanetransfert.mappers.CashRegisterMapper;
-import org.example.okanetransfert.repositories.AgencyRepository;
-import org.example.okanetransfert.repositories.AgentRepository;
-import org.example.okanetransfert.repositories.CashRegisterRepository;
+import org.example.okanetransfert.mapper.CashRegisterMapper;
+import org.example.okanetransfert.repository.AgencyRepository;
+import org.example.okanetransfert.repository.AgentRepository;
+import org.example.okanetransfert.repository.CashRegisterRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,7 +33,7 @@ public class CashRegisterService {
 
     @Transactional
     public CashRegisterResponseDTO create(CashRegisterRequestDTO dto) {
-        Agent agent = agentRepository.findByAgentId(dto.getAgentId())
+        Agent agent = agentRepository.findByAgentCode(dto.getAgentCode())
                 .orElseThrow(() -> new EntityNotFoundException("Agent not found"));
         Agency agency = agencyRepository.findById(dto.getAgencyId())
                 .orElseThrow(() -> new EntityNotFoundException("Agency not found"));
@@ -58,9 +58,9 @@ public class CashRegisterService {
     }
 
     @Transactional(readOnly = true)
-    public List<CashRegisterResponseDTO> findByAgentId(Long agentId) {
+    public List<CashRegisterResponseDTO> findByAgentId(String agentId) {
         // repo: List<CashRegister> findAllByAgent_AgentId(Long agentId);
-        return cashRegisterRepository.findAllByAgent_AgentId(agentId).stream()
+        return cashRegisterRepository.findAllByAgent_AgentCode(agentId).stream()
                 .map(CashRegisterMapper::toDTO)
                 .collect(Collectors.toList());
     }
@@ -75,8 +75,8 @@ public class CashRegisterService {
         existing.setClosingBalance(dto.getClosingBalance());
         existing.setClosed(dto.isClosed());
 
-        if (existing.getAgent() == null || !existing.getAgent().getAgentId().equals(dto.getAgentId())) {
-            Agent agent = agentRepository.findByAgentId(dto.getAgentId())
+        if (existing.getAgent() == null || !existing.getAgent().getAgentCode().equals(dto.getAgentCode())) {
+            Agent agent = agentRepository.findByAgentCode(dto.getAgentCode())
                     .orElseThrow(() -> new EntityNotFoundException("Agent not found"));
             existing.setAgent(agent);
         }
@@ -129,10 +129,10 @@ public class CashRegisterService {
                 ? cashRegister.getOpeningBalance()
                 : BigDecimal.ZERO;
 
-        Set<CashRegisterMouvement> mouvements = cashRegister.getMouvements();
+        Set<CashRegisterMovement> mouvements = cashRegister.getMovements();
 
         if (mouvements != null) {
-            for (CashRegisterMouvement mouvement : mouvements) {
+            for (CashRegisterMovement mouvement : mouvements) {
                 if (mouvement == null || mouvement.getAmount() == null || mouvement.getType() == null) {
                     continue;
                 }

@@ -2,7 +2,7 @@ package org.example.okanetransfert.security;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import org.example.okanetransfert.entities.User;
+import org.example.okanetransfert.entity.User;
 import org.example.okanetransfert.enums.RoleUser;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;

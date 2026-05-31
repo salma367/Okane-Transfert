@@ -2,11 +2,11 @@ package org.example.okanetransfert.service.impl;
 
 import org.example.okanetransfert.dto.request.PricingGridRequestDTO;
 import org.example.okanetransfert.dto.response.PricingGridResponseDTO;
-import org.example.okanetransfert.entities.Corridor;
-import org.example.okanetransfert.entities.PricingGrid;
-import org.example.okanetransfert.mappers.PricingGridMapper;
-import org.example.okanetransfert.repositories.CorridorRepository;
-import org.example.okanetransfert.repositories.PricingGridRepository;
+import org.example.okanetransfert.entity.Corridor;
+import org.example.okanetransfert.entity.PricingGrid;
+import org.example.okanetransfert.mapper.PricingGridMapper;
+import org.example.okanetransfert.repository.CorridorRepository;
+import org.example.okanetransfert.repository.PricingGridRepository;
 import org.example.okanetransfert.service.PricingGridService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
