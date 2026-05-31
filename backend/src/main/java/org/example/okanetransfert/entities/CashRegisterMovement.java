@@ -28,4 +28,8 @@ public class CashRegisterMovement {
     @JoinColumn(name = "cash_register_id")
     @NotNull
     private CashRegister cashRegister;
+
+    @ManyToOne
+    @JoinColumn(name = "transfert_id")
+    private Transfer transfer;
 }
