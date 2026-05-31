@@ -5,7 +5,7 @@ import org.example.okanetransfert.dto.request.ClientRegisterRequestDTO;
 import org.example.okanetransfert.dto.request.LoginRequestDTO;
 import org.example.okanetransfert.dto.response.ClientResponseDTO;
 import org.example.okanetransfert.dto.response.LoginResponseDTO;
-import org.example.okanetransfert.entity.Client;
+import org.example.okanetransfert.entities.Client;
 import org.example.okanetransfert.mappers.UserMapper;
 import org.example.okanetransfert.repository.ClientRepository;
 import org.example.okanetransfert.repository.UserRepository;

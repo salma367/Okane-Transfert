@@ -6,7 +6,7 @@ import org.example.okanetransfert.dto.response.AdminResponseDTO;
 import org.example.okanetransfert.dto.response.AgentResponseDTO;
 import org.example.okanetransfert.dto.response.ClientResponseDTO;
 import org.example.okanetransfert.dto.response.UserResponseDTO;
-import org.example.okanetransfert.entity.*;
+import org.example.okanetransfert.entities.*;
 import org.example.okanetransfert.enums.RoleUser;
 import org.springframework.stereotype.Component;
 

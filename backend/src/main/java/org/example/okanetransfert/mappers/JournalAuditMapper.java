@@ -2,7 +2,7 @@ package org.example.okanetransfert.mappers;
 
 
 import org.example.okanetransfert.dto.JournalAuditDTO;
-import org.example.okanetransfert.entity.JournalAudit;
+import org.example.okanetransfert.entities.JournalAudit;
 
 public class JournalAuditMapper {
 

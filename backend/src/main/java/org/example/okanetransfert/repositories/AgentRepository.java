@@ -1,7 +1,7 @@
 package org.example.okanetransfert.repository;
 
-import org.example.okanetransfert.entity.Agent;
-import org.example.okanetransfert.entity.Agency;
+import org.example.okanetransfert.entities.Agent;
+import org.example.okanetransfert.entities.Agency;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

@@ -1,4 +1,4 @@
-package org.example.okanetransfert.entity;
+package org.example.okanetransfert.entities;
 
 import jakarta.persistence.*;
 

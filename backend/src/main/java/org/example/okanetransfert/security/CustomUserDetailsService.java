@@ -1,7 +1,7 @@
 package org.example.okanetransfert.security;
 
 import lombok.RequiredArgsConstructor;
-import org.example.okanetransfert.entity.User;
+import org.example.okanetransfert.entities.User;
 import org.example.okanetransfert.repository.UserRepository;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

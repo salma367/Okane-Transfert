@@ -1,6 +1,6 @@
 package org.example.okanetransfert.repository;
 
-import org.example.okanetransfert.entity.Currency;
+import org.example.okanetransfert.entities.Currency;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

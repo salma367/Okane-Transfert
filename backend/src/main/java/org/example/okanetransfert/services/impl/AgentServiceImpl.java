@@ -1,7 +1,7 @@
 package org.example.okanetransfert.services.impl;
 
 import org.example.okanetransfert.dto.response.AgentResponseDTO;
-import org.example.okanetransfert.entity.Agent;
+import org.example.okanetransfert.entities.Agent;
 import org.example.okanetransfert.mappers.UserMapper;
 import org.example.okanetransfert.repository.AgentRepository;
 import org.example.okanetransfert.repository.AgencyRepository;

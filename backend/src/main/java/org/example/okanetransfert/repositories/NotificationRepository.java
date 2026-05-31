@@ -1,6 +1,6 @@
 package org.example.okanetransfert.repository;
 
-import org.example.okanetransfert.entity.Notification;
+import org.example.okanetransfert.entities.Notification;
 import org.example.okanetransfert.enums.NotificationChannel;
 import org.example.okanetransfert.enums.NotificationType;
 import org.springframework.data.jpa.repository.JpaRepository;
