@@ -35,14 +35,15 @@ public class Agency {
     @NotBlank
     private String address;
 
+    @OneToOne(mappedBy="agency")
+    private JournalAudit audit;
+
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "agency_country",
             joinColumns = @JoinColumn(name = "agency_id"),
             inverseJoinColumns = @JoinColumn(name = "country_id")
     )
-    @OneToOne(mappedBy="agency")
-    private JournalAudit audit;
-
     @ToString.Exclude
     @Builder.Default
     private Set<Country> countries = new HashSet<>();

@@ -1,4 +1,4 @@
-package org.example.okanetransfert.controller;
+package org.example.okanetransfert.controllers;
 
 import io.swagger.v3.core.util.Json;
 import io.swagger.v3.oas.models.*;
