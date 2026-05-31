@@ -1,6 +1,6 @@
 package org.example.okanetransfert.mappers;
 
-import org.example.okanetransfert.dtos.transfer.TransferResponseDTO;
+import org.example.okanetransfert.dto.response.TransferResponseDTO;
 import org.example.okanetransfert.entities.Transfer;
 
 public class TransferMapper {

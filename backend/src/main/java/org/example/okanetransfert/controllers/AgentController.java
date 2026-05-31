@@ -1,7 +1,7 @@
 package org.example.okanetransfert.controller;
 
 import org.example.okanetransfert.dto.response.AgentResponseDTO;
-import org.example.okanetransfert.services.interfaces.AgentService;
+import org.example.okanetransfert.service.AgentService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

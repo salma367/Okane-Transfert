@@ -1,13 +1,13 @@
-package org.example.okanetransfert.services.impl;
+package org.example.okanetransfert.service.impl;
 
 import lombok.RequiredArgsConstructor;
-import org.example.okanetransfert.dtos.transfer.TransferRequestDTO;
-import org.example.okanetransfert.dtos.transfer.TransferResponseDTO;
+import org.example.okanetransfert.dto.request.TransferRequestDTO;
+import org.example.okanetransfert.dto.response.TransferResponseDTO;
 import org.example.okanetransfert.entities.*;
 import org.example.okanetransfert.enums.TransferStatus;
 import org.example.okanetransfert.mappers.TransferMapper;
 import org.example.okanetransfert.repositories.*;
-import org.example.okanetransfert.services.TransferService;
+import org.example.okanetransfert.service.TransferService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -138,7 +138,7 @@ public class TransferServiceImpl implements TransferService {
 
     @Override
     public List<TransferResponseDTO> getBySender(Long senderId) {
-        return transferRepository.findBySenderUserId(senderId)
+        return transferRepository.findBySender_Id(senderId)
                 .stream()
                 .map(TransferMapper::toDTO)
                 .toList();
@@ -146,7 +146,7 @@ public class TransferServiceImpl implements TransferService {
 
     @Override
     public List<TransferResponseDTO> getByBeneficiary(Long beneficiaryId) {
-        return transferRepository.findByBeneficiaryUserId(beneficiaryId)
+        return transferRepository.findByBeneficiary_Id(beneficiaryId)
                 .stream()
                 .map(TransferMapper::toDTO)
                 .toList();
@@ -154,7 +154,7 @@ public class TransferServiceImpl implements TransferService {
 
     @Override
     public List<TransferResponseDTO> getByAgent(Long agentId) {
-        return transferRepository.findByAgentUserId(agentId)
+        return transferRepository.findByAgent_Id(agentId)
                 .stream()
                 .map(TransferMapper::toDTO)
                 .toList();

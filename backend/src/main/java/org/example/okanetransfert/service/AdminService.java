@@ -1,4 +1,4 @@
-package org.example.okanetransfert.services.interfaces;
+package org.example.okanetransfert.service;
 
 
 

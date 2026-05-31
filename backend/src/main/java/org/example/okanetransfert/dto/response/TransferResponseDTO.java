@@ -1,4 +1,4 @@
-package org.example.okanetransfert.dtos.transfer;
+package org.example.okanetransfert.dto.response;
 
 import lombok.*;
 import org.example.okanetransfert.enums.PayoutMethod;

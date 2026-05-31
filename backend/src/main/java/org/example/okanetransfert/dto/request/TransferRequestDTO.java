@@ -1,4 +1,4 @@
-package org.example.okanetransfert.dtos.transfer;
+package org.example.okanetransfert.dto.request;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;

@@ -1,8 +1,7 @@
-package org.example.okanetransfert.services;
+package org.example.okanetransfert.service;
 
-import org.example.okanetransfert.dtos.transfer.TransferRequestDTO;
-import org.example.okanetransfert.dtos.transfer.TransferResponseDTO;
-import org.example.okanetransfert.entities.Transfer;
+import org.example.okanetransfert.dto.request.TransferRequestDTO;
+import org.example.okanetransfert.dto.response.TransferResponseDTO;
 
 import java.util.List;
 
