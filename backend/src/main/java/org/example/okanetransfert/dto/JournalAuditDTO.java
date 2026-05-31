@@ -22,7 +22,7 @@ public class JournalAuditDTO {
 
     private Long transferId;
 
-    private Long agentId;
+    private String agentId;
 
     private Long agencyId;
 
