@@ -35,7 +35,6 @@ public class Agency {
     @NotBlank
     private String address;
 
-
     @OneToOne(mappedBy="agency")
     private JournalAudit audit;
 
@@ -48,7 +47,6 @@ public class Agency {
     @ToString.Exclude
     @Builder.Default
     private Set<Country> countries = new HashSet<>();
-
 
     @Column(nullable = false)
     private boolean active;
