@@ -1,4 +1,4 @@
-package org.example.okanetransfert.services.impl;
+package org.example.okanetransfert.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.example.okanetransfert.dto.request.ClientRegisterRequestDTO;
@@ -11,7 +11,7 @@ import org.example.okanetransfert.repositories.ClientRepository;
 import org.example.okanetransfert.repositories.UserRepository;
 import org.example.okanetransfert.security.CustomUserDetails;
 import org.example.okanetransfert.security.JwtUtil;
-import org.example.okanetransfert.services.interfaces.AuthService;
+import org.example.okanetransfert.service.AuthService;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;

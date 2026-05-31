@@ -1,11 +1,11 @@
-package org.example.okanetransfert.services.impl;
+package org.example.okanetransfert.service.impl;
 
 import org.example.okanetransfert.dto.response.AgentResponseDTO;
 import org.example.okanetransfert.entities.Agent;
 import org.example.okanetransfert.mappers.UserMapper;
 import org.example.okanetransfert.repositories.AgentRepository;
 import org.example.okanetransfert.repositories.AgencyRepository;
-import org.example.okanetransfert.services.interfaces.AgentService;
+import org.example.okanetransfert.service.AgentService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

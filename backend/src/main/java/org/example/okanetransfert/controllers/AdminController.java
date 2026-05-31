@@ -5,7 +5,7 @@ import org.example.okanetransfert.dto.request.AdminCreateUserRequestDTO;
 import org.example.okanetransfert.dto.request.UpdateUserRequestDTO;
 import org.example.okanetransfert.dto.response.UserResponseDTO;
 import org.example.okanetransfert.enums.RoleUser;
-import org.example.okanetransfert.services.interfaces.AdminService;
+import org.example.okanetransfert.service.AdminService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

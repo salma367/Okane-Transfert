@@ -23,4 +23,5 @@ public interface AgentRepository extends JpaRepository<Agent, Long> {
     List<Agent> findByAgencyId(Long agencyId);
 
     List<Agent> findByAgencyIdAndStatus(Long agencyId, Boolean status);
+
 }

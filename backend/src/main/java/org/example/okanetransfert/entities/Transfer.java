@@ -1,6 +1,9 @@
 package org.example.okanetransfert.entities;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.*;
 import org.example.okanetransfert.enums.PayoutMethod;
 import org.example.okanetransfert.enums.TransferStatus;
@@ -28,6 +31,7 @@ public class Transfer {
     private String payoutCode;
 
     @Column(nullable = false)
+    @Positive
     private double sentAmount;
 
     @ManyToOne
@@ -35,6 +39,7 @@ public class Transfer {
     private Currency sendingCurrency;
 
     @Column(nullable = false)
+    @Positive
     private double receivedAmount;
 
     @ManyToOne
@@ -42,8 +47,10 @@ public class Transfer {
     private Currency receivedCurrency;
 
     @Column(nullable = false)
+    @PositiveOrZero
     private double cost;
 
+    @NotNull
     @Enumerated(EnumType.STRING)
     private TransferStatus status;
 
@@ -51,25 +58,31 @@ public class Transfer {
 
     private LocalDateTime expiredAt;
 
+    @NotNull
     @Enumerated(EnumType.STRING)
     private PayoutMethod payoutMethod;
 
+    @NotNull
     @ManyToOne
     @JoinColumn(name = "sender_id")
     private Client sender;
 
+    @NotNull
     @ManyToOne
     @JoinColumn(name = "beneficiary_id")
     private Client beneficiary;
 
+    @NotNull
     @ManyToOne
     @JoinColumn(name = "agent_id")
     private Agent agent;
 
+    @NotNull
     @ManyToOne
     @JoinColumn(name = "pricing_grid_id")
     private PricingGrid pricingGrid;
 
+    //A enelver apres verification durant le meet
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "charge_response_id")
     private ChargeResponse chargeResponse;

@@ -1,4 +1,4 @@
-package org.example.okanetransfert.services.impl;
+package org.example.okanetransfert.service.impl;
 
 
 
@@ -17,7 +17,7 @@ import org.example.okanetransfert.repositories.AgentRepository;
 import org.example.okanetransfert.repositories.AgencyRepository;
 import org.example.okanetransfert.repositories.ClientRepository;
 import org.example.okanetransfert.repositories.UserRepository;
-import org.example.okanetransfert.services.interfaces.AdminService;
+import org.example.okanetransfert.service.AdminService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

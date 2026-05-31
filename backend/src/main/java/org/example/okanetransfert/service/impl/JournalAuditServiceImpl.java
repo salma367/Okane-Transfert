@@ -5,7 +5,7 @@ import org.example.okanetransfert.dto.response.JournalAuditResponseDTO;
 import org.example.okanetransfert.entities.*;
 import org.example.okanetransfert.repositories.*;
 import org.example.okanetransfert.mappers.JournalAuditMapper;
-import org.example.okanetransfert.service.interfaces.JournalAuditService;
+import org.example.okanetransfert.service.JournalAuditService;
 
 import org.springframework.stereotype.Service;
 

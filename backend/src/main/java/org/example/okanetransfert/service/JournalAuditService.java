@@ -1,4 +1,4 @@
-package org.example.okanetransfert.service.interfaces;
+package org.example.okanetransfert.service;
 
 import org.example.okanetransfert.dto.request.JournalAuditRequestDTO;
 import org.example.okanetransfert.dto.response.JournalAuditResponseDTO;

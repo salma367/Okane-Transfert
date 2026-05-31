@@ -3,7 +3,7 @@ package org.example.okanetransfert.controller;
 import jakarta.validation.Valid;
 import org.example.okanetransfert.dto.request.UpdateUserRequestDTO;
 import org.example.okanetransfert.dto.response.ClientResponseDTO;
-import org.example.okanetransfert.services.interfaces.ClientService;
+import org.example.okanetransfert.service.ClientService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController

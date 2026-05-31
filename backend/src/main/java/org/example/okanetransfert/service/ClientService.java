@@ -1,6 +1,5 @@
-package org.example.okanetransfert.services.interfaces;
+package org.example.okanetransfert.service;
 
-import org.example.okanetransfert.dto.request.ClientRegisterRequestDTO;
 import org.example.okanetransfert.dto.request.UpdateUserRequestDTO;
 import org.example.okanetransfert.dto.response.ClientResponseDTO;
 

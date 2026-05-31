@@ -156,7 +156,7 @@ public class AgencyService {
             // Déjà rattaché à une autre agence => on bloque
             if (currentAgency != null && !currentAgency.getId().equals(agency.getId())) {
                 throw new IllegalStateException(
-                        "Agent with userId " + agent.getUserId() +
+                        "Agent with userId " + agent.getAgentCode() +
                                 " is already attached to agency " + currentAgency.getId()
                 );
             }
@@ -174,7 +174,7 @@ public class AgencyService {
         }
 
         List<Agent> toDetach = agency.getAgents().stream()
-                .filter(agent -> !requestedAgentIds.contains(agent.getUserId()))
+                .filter(agent -> !requestedAgentIds.contains(agent.getAgentCode()))
                 .collect(Collectors.toList());
 
         for (Agent agent : toDetach) {

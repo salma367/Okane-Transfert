@@ -6,7 +6,7 @@ import org.example.okanetransfert.dto.request.ClientRegisterRequestDTO;
 import org.example.okanetransfert.dto.request.LoginRequestDTO;
 import org.example.okanetransfert.dto.response.ClientResponseDTO;
 import org.example.okanetransfert.dto.response.LoginResponseDTO;
-import org.example.okanetransfert.services.interfaces.AuthService;
+import org.example.okanetransfert.service.AuthService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
