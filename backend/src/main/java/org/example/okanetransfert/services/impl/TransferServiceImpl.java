@@ -27,6 +27,16 @@ public class TransferServiceImpl implements TransferService {
     @Override
     public TransferResponseDTO createTransfer(TransferRequestDTO dto) {
 
+        // VALIDATION METIER
+        if (dto.getSentAmount() <= 0) {
+            throw new RuntimeException("Transfer amount must be greater than 0");
+        }
+
+        if (dto.getSenderId().equals(dto.getBeneficiaryId())) {
+            throw new RuntimeException("Sender and beneficiary cannot be the same person");
+        }
+
+        // FETCH ENTITIES
         Client sender = clientRepository.findById(dto.getSenderId())
                 .orElseThrow(() -> new RuntimeException("Sender not found"));
 
@@ -45,12 +55,18 @@ public class TransferServiceImpl implements TransferService {
         PricingGrid grid = pricingGridRepository.findById(dto.getPricingGridId())
                 .orElseThrow(() -> new RuntimeException("Pricing grid not found"));
 
+        // BUSINESS LOGIC
         double cost = grid.getFixedCost()
                 + (dto.getSentAmount() * grid.getPercentageFee() / 100);
 
         //this logic could be changed
         double receivedAmount = dto.getSentAmount() - cost;
 
+        if (receivedAmount <= 0) {
+            throw new RuntimeException("Received amount must be greater than 0");
+        }
+
+        // CREATE ENTITY
         Transfer transfer = Transfer.builder()
                 .sender(sender)
                 .beneficiary(beneficiary)
@@ -77,7 +93,7 @@ public class TransferServiceImpl implements TransferService {
                 .orElseThrow(() -> new RuntimeException("Transfer not found"));
 
         if (transfer.getStatus() != TransferStatus.PENDING) {
-            throw new RuntimeException("Transfer cannot be paid");
+            throw new RuntimeException("Transfer cannot be paid! Only pending transfers can be paid.");
         }
 
         transfer.pay();
@@ -92,7 +108,7 @@ public class TransferServiceImpl implements TransferService {
                 .orElseThrow(() -> new RuntimeException("Transfer not found"));
 
         if (transfer.getStatus() == TransferStatus.PAID) {
-            throw new RuntimeException("Cannot cancel a paid transfer");
+            throw new RuntimeException("Cannot cancel a paid transfer! Only pending transfers can be canceled");
         }
 
         transfer.cancel();
@@ -104,7 +120,7 @@ public class TransferServiceImpl implements TransferService {
     public TransferResponseDTO getByCode(String payoutCode) {
         return TransferMapper.toDTO(
                 transferRepository.findByPayoutCode(payoutCode)
-                        .orElseThrow(() -> new RuntimeException("Not found"))
+                        .orElseThrow(() -> new RuntimeException("Transfer not found"))
         );
     }
 
