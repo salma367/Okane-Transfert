@@ -1,7 +1,7 @@
 package org.example.okanetransfert.config;
 
 import jakarta.servlet.ServletContext;
-import jakarta.servlet.ServletRegistration;
+import jakarta.servlet.ServletException;
 import org.springframework.web.WebApplicationInitializer;
 import org.springframework.web.context.ContextLoaderListener;
 import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
@@ -10,23 +10,31 @@ import org.springframework.web.servlet.DispatcherServlet;
 public class SpringInitializer implements WebApplicationInitializer {
 
     @Override
-    public void onStartup(ServletContext servletContext) {
-        AnnotationConfigWebApplicationContext rootContext = new AnnotationConfigWebApplicationContext();
-        rootContext.register(PersistenceConfig.class, SpringSecurity.class, OpenApiConfig.class);
+    public void onStartup(ServletContext servletContext) throws ServletException {
 
-        servletContext.addListener(
-                new ContextLoaderListener(rootContext)
+        AnnotationConfigWebApplicationContext rootContext =
+                new AnnotationConfigWebApplicationContext();
+
+        rootContext.register(
+                PersistenceConfig.class,
+                SecurityConfig.class,
+                OpenApiConfig.class
         );
 
-        AnnotationConfigWebApplicationContext webContext = new AnnotationConfigWebApplicationContext();
+        servletContext.addListener(new ContextLoaderListener(rootContext));
+
+        AnnotationConfigWebApplicationContext webContext =
+                new AnnotationConfigWebApplicationContext();
+
         webContext.setParent(rootContext);
         webContext.register(WebConfig.class);
 
-        ServletRegistration.Dynamic dispatcher = servletContext.addServlet(
+        var dispatcherServlet = servletContext.addServlet(
                 "dispatcher",
                 new DispatcherServlet(webContext)
         );
-        dispatcher.setLoadOnStartup(1);
-        dispatcher.addMapping("/");
+
+        dispatcherServlet.setLoadOnStartup(1);
+        dispatcherServlet.addMapping("/");
     }
 }

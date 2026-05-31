@@ -1,6 +1,7 @@
 package org.example.okanetransfert.controller;
 
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.example.okanetransfert.dto.request.ClientRegisterRequestDTO;
 import org.example.okanetransfert.dto.request.LoginRequestDTO;
 import org.example.okanetransfert.dto.response.ClientResponseDTO;
@@ -10,15 +11,10 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
+@RequiredArgsConstructor
 public class AuthController {
 
     private final AuthService authService;
-
-    public AuthController(
-            AuthService authService
-    ) {
-        this.authService = authService;
-    }
 
     @PostMapping("/register")
     public ClientResponseDTO registerClient(
@@ -32,5 +28,10 @@ public class AuthController {
             @Valid @RequestBody LoginRequestDTO request
     ) {
         return authService.login(request);
+    }
+
+    @PostMapping("/logout")
+    public void logout() {
+        authService.logout();
     }
 }

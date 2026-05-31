@@ -2,7 +2,7 @@ package org.example.okanetransfert.mappers;
 
 
 import org.example.okanetransfert.dto.JournalAuditDTO;
-import org.example.okanetransfert.entities.JournalAudit;
+import org.example.okanetransfert.entity.JournalAudit;
 
 public class JournalAuditMapper {
 
@@ -21,7 +21,7 @@ public class JournalAuditMapper {
 
         dto.setTransferId(entity.getTransfer().getId());
 
-        dto.setAgentId(entity.getPerformedBy().getAgentId());
+        dto.setAgentId(entity.getPerformedBy().getAgentCode());
 
         dto.setAgencyId(entity.getAgency().getId());
 
