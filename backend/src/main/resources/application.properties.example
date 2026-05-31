@@ -3,5 +3,9 @@ app.datasource.url=
 app.datasource.username=
 app.datasource.password=
 app.jpa.dialect=org.hibernate.dialect.PostgreSQLDialect
+# Hibernate Configuration
 app.jpa.hbm2ddl.auto=update
 app.jpa.show-sql=true
+# JWT Configuration
+jwt.secret=your_secret_key_here
+jwt.expiration=3600000
