@@ -17,6 +17,6 @@ public class JournalAuditResponseDTO {
     private LocalDateTime timeStamp;
 
     private Long agencyId;
-    private Long agentId;
+    private String agentCode;
     private Long transferId;
 }

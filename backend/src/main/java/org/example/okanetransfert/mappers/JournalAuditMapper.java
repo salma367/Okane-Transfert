@@ -46,7 +46,7 @@ public class JournalAuditMapper {
             dto.setAgencyId(j.getAgency().getId());
 
         if (j.getPerformedBy() != null)
-            dto.setAgentId(j.getPerformedBy().getAgentCode());
+            dto.setAgentCode(j.getPerformedBy().getAgentCode());
 
         if (j.getTransfer() != null)
             dto.setTransferId(j.getTransfer().getId());
