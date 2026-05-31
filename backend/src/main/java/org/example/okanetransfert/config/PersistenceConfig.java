@@ -21,7 +21,7 @@ import java.util.Properties;
 @Configuration
 @PropertySource("classpath:application.properties")
 @EnableTransactionManagement
-@EnableJpaRepositories(basePackages = "org.example.okanetransfert.repository")
+@EnableJpaRepositories(basePackages = "org.example.okanetransfert.repositories")
 @ComponentScan(basePackages = "org.example.okanetransfert")
 public class PersistenceConfig {
 
