@@ -1,6 +1,6 @@
 package org.example.okanetransfert.config;
 
-import org.example.okanetransfert.repository.UserRepository;
+import org.example.okanetransfert.repositories.UserRepository;
 import org.example.okanetransfert.security.AuthEntryPointJwt;
 import org.example.okanetransfert.security.AuthTokenFilter;
 import org.example.okanetransfert.security.CustomUserDetailsService;

@@ -1,4 +1,4 @@
-package org.example.okanetransfert.repository;
+package org.example.okanetransfert.repositories;
 
 
 import org.example.okanetransfert.entities.Transfer;
