@@ -1,6 +1,6 @@
-package org.example.okanetransfert.repository;
+package org.example.okanetransfert.repositories;
 
-import org.example.okanetransfert.entity.Agency;
+import org.example.okanetransfert.entities.Agency;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface AgencyRepository extends JpaRepository<Agency,Long> {

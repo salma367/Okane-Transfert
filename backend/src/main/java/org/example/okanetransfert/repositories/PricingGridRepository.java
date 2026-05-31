@@ -1,7 +1,7 @@
-package org.example.okanetransfert.repository;
+package org.example.okanetransfert.repositories;
 
-import org.example.okanetransfert.entity.Corridor;
-import org.example.okanetransfert.entity.PricingGrid;
+import org.example.okanetransfert.entities.Corridor;
+import org.example.okanetransfert.entities.PricingGrid;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

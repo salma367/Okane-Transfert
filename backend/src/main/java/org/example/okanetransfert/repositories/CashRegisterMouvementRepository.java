@@ -1,5 +1,5 @@
-package org.example.okanetransfert.repository;
-import org.example.okanetransfert.entity.CashRegisterMovement;
+package org.example.okanetransfert.repositories;
+import org.example.okanetransfert.entities.CashRegisterMovement;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 

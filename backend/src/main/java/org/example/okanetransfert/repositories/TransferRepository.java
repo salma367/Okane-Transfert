@@ -1,7 +1,7 @@
-package org.example.okanetransfert.repository;
+package org.example.okanetransfert.repositories;
 
 
-import org.example.okanetransfert.entity.Transfer;
+import org.example.okanetransfert.entities.Transfer;
 import org.example.okanetransfert.enums.TransferStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 

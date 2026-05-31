@@ -1,8 +1,8 @@
-package org.example.okanetransfert.repository;
+package org.example.okanetransfert.repositories;
 
 
 
-import org.example.okanetransfert.entity.User;
+import org.example.okanetransfert.entities.User;
 import org.example.okanetransfert.enums.RoleUser;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
