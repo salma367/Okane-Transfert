@@ -1,47 +1,37 @@
 package org.example.okanetransfert.mappers;
 
-import org.example.okanetransfert.dto.NotificationDTO;
-import org.example.okanetransfert.entities.Notification;
+import org.example.okanetransfert.dto.request.NotificationRequestDTO;
+import org.example.okanetransfert.dto.response.NotificationResponseDTO;
+import org.example.okanetransfert.entities.*;
+import org.example.okanetransfert.enums.NotificationChannel;
+import org.example.okanetransfert.enums.NotificationType;
 
 public class NotificationMapper {
 
+    public static Notification toEntity(NotificationRequestDTO dto, Transfer transfer) {
 
-    public static NotificationDTO toDTO(Notification entity){
-
-        NotificationDTO dto= new NotificationDTO();
-
-        dto.setId(entity.getId());
-
-        dto.setSentAt(entity.getSentAt());
-
-        dto.setChannel(entity.getChannel());
-
-        dto.setType(entity.getType());
-
-        dto.setMessage(entity.getMessage());
-
-        dto.setTransferId(entity.getTransfer().getId());
-
-        return dto;
-    }
-
-
-    public static Notification
-    toEntity(NotificationDTO dto){
-
-        Notification n= new Notification();
-
-        n.setId(dto.getId());
-
-        n.setSentAt(dto.getSentAt());
-
-        n.setChannel(dto.getChannel());
-
-        n.setType(dto.getType());
-
+        Notification n = new Notification();
         n.setMessage(dto.getMessage());
+        n.setChannel(NotificationChannel.valueOf(dto.getChannel()));
+        n.setType(NotificationType.valueOf(dto.getType()));
+        n.setTransfer(transfer);
 
         return n;
     }
 
+    public static NotificationResponseDTO toDTO(Notification n) {
+
+        NotificationResponseDTO dto = new NotificationResponseDTO();
+
+        dto.setId(n.getId());
+        dto.setMessage(n.getMessage());
+        dto.setChannel(n.getChannel().name());
+        dto.setType(n.getType().name());
+        dto.setSentAt(n.getSentAt());
+
+        if (n.getTransfer() != null)
+            dto.setTransferId(n.getTransfer().getId());
+
+        return dto;
+    }
 }
