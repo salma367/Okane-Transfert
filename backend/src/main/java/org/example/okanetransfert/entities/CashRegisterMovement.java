@@ -16,7 +16,7 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class CashRegisterMouvement {
+public class CashRegisterMovement {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -28,4 +28,8 @@ public class CashRegisterMouvement {
     @JoinColumn(name = "cash_register_id")
     @NotNull
     private CashRegister cashRegister;
+
+    @ManyToOne
+    @JoinColumn(name = "transfert_id")
+    private Transfer transfer;
 }

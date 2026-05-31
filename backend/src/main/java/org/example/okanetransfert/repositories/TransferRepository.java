@@ -14,8 +14,8 @@ public interface TransferRepository extends JpaRepository<Transfer, Long> {
 
     List<Transfer> findByStatus(TransferStatus status);
 
-    List<Transfer> findByExpediteurId(Long clientId);
+    List<Transfer> findBySender_Id(Long clientId);
 
-    List<Transfer> findByBeneficiaireId(Long clientId);
+    List<Transfer> findBybeneficiary_Id(Long clientId);
 
 }

@@ -57,5 +57,5 @@ public class CashRegister {
     @OneToMany(mappedBy = "cashRegister", cascade = CascadeType.ALL, orphanRemoval = true)
     @ToString.Exclude
     @Builder.Default
-    private Set<CashRegisterMouvement> mouvements = new HashSet<>();
+    private Set<CashRegisterMovement> movements = new HashSet<>();
 }

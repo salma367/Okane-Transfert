@@ -21,7 +21,7 @@ import java.util.Properties;
 @Configuration
 @PropertySource("classpath:application.properties")
 @EnableTransactionManagement
-@EnableJpaRepositories(basePackages = "org.example.okanetransfert.repository")
+@EnableJpaRepositories(basePackages = "org.example.okanetransfert.repositories")
 @ComponentScan(basePackages = "org.example.okanetransfert")
 public class PersistenceConfig {
 
@@ -60,7 +60,7 @@ public class PersistenceConfig {
     public LocalContainerEntityManagerFactoryBean entityManagerFactory() {
         LocalContainerEntityManagerFactoryBean em = new LocalContainerEntityManagerFactoryBean();
         em.setDataSource(dataSource());
-        em.setPackagesToScan("org.example.okanetransfert.entities");
+        em.setPackagesToScan("org.example.okanetransfert.entity");
 
         HibernateJpaVendorAdapter vendorAdapter = new HibernateJpaVendorAdapter();
         em.setJpaVendorAdapter(vendorAdapter);
