@@ -69,6 +69,9 @@ public class OpenApiController {
                 .addSchemas("LoginResponseDTO", loginResponseSchema())
                 .addSchemas("ClientRegisterRequestDTO", clientRegisterRequestSchema())
 
+                .addSchemas("CashRegisterMouvementRequestDTO",  cashRegisterMovementRequestSchema())
+                .addSchemas("CashRegisterMouvementResponseDTO", cashRegisterMovementResponseSchema())
+
                 .addSchemas("AdminCreateUserRequestDTO", adminCreateUserRequestSchema())
                 .addSchemas("UpdateUserRequestDTO", updateUserRequestSchema())
                 .addSchemas("UserResponseDTO", userResponseSchema())
@@ -472,6 +475,42 @@ public class OpenApiController {
                                 ok("Client profile updated successfully", "ClientResponseDTO")
                         ))
                 )
+                //cash register movements
+                .addPathItem("/api/agents/{agentCode}/cash-registers/{cashRegisterId}/movements", new PathItem()
+                        .post(securedOperation(
+                                "Agent - Cash Register Movements",
+                                "Add cash register movement",
+                                "Add a movement to a cash register.",
+                                jsonBody("CashRegisterMouvementRequestDTO"),
+                                created("Cash register movement added successfully", "CashRegisterMouvementResponseDTO")
+                        ))
+                        .get(securedOperation(
+                                "Agent - Cash Register Movements",
+                                "Get movements by cash register",
+                                "Display all movements for a specific cash register.",
+                                null,
+                                okArray("Cash register movements retrieved successfully", "CashRegisterMouvementResponseDTO")
+                        ))
+                )
+
+                 .addPathItem("/api/agents/{agentCode}/cash-registers/{cashRegisterId}/movements/{id}", new PathItem()
+                         .get(securedOperation(
+                                 "Agent - Cash Register Movements",
+                                 "Get movement by id",
+                                 "Get a specific cash register movement by id.",
+                                 List.of(pathLong("id", "Cash register movement id")),
+                                 null,
+                                 ok("Cash register movement retrieved successfully", "CashRegisterMouvementResponseDTO")
+                         ))
+                         .delete(securedOperation(
+                                 "Agent - Cash Register Movements",
+                                 "Delete movement",
+                                 "Delete a cash register movement by id.",
+                                 List.of(pathLong("id", "Cash register movement id")),
+                                 null,
+                                 noContent("Cash register movement deleted successfully")
+                         ))
+                 )
 
                 // CLIENT TRANSFER HISTORY
                 .addPathItem("/api/clients/me/transfers/sent", new PathItem()
@@ -858,6 +897,27 @@ public class OpenApiController {
 
         return object(props);
     }
+
+    private Schema<?> cashRegisterMovementRequestSchema() {
+        Map<String, Schema> props = new LinkedHashMap<>();
+        props.put("cashRegisterId", integer(1));
+        props.put("amount", number(500));
+        props.put("type", str("SENDING"));   // SENDING ou PAYOUT
+        props.put("date", date("2026-06-01"));
+
+        return object(props, "cashRegisterId", "amount", "type", "date");
+    }
+
+    private Schema<?> cashRegisterMovementResponseSchema() {
+        Map<String, Schema> props = new LinkedHashMap<>();
+        props.put("id", integer(1));
+        props.put("amount", number(500));
+        props.put("type", str("SENDING"));
+        props.put("date", date("2026-06-01"));
+
+        return object(props);
+    }
+
     private Schema date(String example) {
         return new Schema<>().type("string").format("date").example(example);
     }
