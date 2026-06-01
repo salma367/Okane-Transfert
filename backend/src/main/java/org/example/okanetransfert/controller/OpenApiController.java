@@ -76,6 +76,7 @@ public class OpenApiController {
                 .addSchemas("ClientResponseDTO", clientResponseSchema())
                 .addSchemas("AgentResponseDTO", agentResponseSchema())
 
+
                 .addSchemas("CurrencyRequestDTO", currencyRequestSchema())
                 .addSchemas("CurrencyResponseDTO", currencyResponseSchema())
 
@@ -381,7 +382,7 @@ public class OpenApiController {
                 )
 
                 // AGENT CASH REGISTERS
-                .addPathItem("/api/agents/cash-registers", new PathItem()
+                .addPathItem("/api/cash-registers", new PathItem()  //cashRegisterController
                         .post(securedOperation(
                                 "Agent - Cash Registers",
                                 "Create cash register",
@@ -391,7 +392,7 @@ public class OpenApiController {
                         ))
                 )
 
-                .addPathItem("/api/agents/cash-registers/{id}", new PathItem()
+                .addPathItem("/api/cash-registers/{id}", new PathItem() //cashRegisterController
                         .get(securedOperation(
                                 "Agent - Cash Registers",
                                 "Get cash register by id",
@@ -418,7 +419,7 @@ public class OpenApiController {
                         ))
                 )
 
-                .addPathItem("/api/agents/cash-registers/agent/{agentCode}", new PathItem()
+                .addPathItem("/api/cash-registers/agent/{agentCode}", new PathItem() //cashRegisterController
                         .get(securedOperation(
                                 "Agent - Cash Registers",
                                 "Get cash registers by agent code",
@@ -429,8 +430,8 @@ public class OpenApiController {
                         ))
                 )
 
-                .addPathItem("/api/agents/cash-registers/{id}/close", new PathItem()
-                        .patch(securedOperation(
+                .addPathItem("/api/cash-registers/{id}/close", new PathItem()
+                        .post(securedOperation( //cashRegisterController
                                 "Agent - Cash Registers",
                                 "Close cash register",
                                 "Close a cash register and calculate the closing balance.",
@@ -440,7 +441,7 @@ public class OpenApiController {
                         ))
                 )
 
-                .addPathItem("/api/agents/cash-registers/{id}/balance", new PathItem()
+                .addPathItem("/api/cash-registers/{id}/balance", new PathItem()
                         .get(securedOperation(
                                 "Agent - Cash Registers",
                                 "Calculate cash register balance",
@@ -733,7 +734,16 @@ public class OpenApiController {
 
         return object(props);
     }
-
+    // For simplicity, the agency response schema is defined here, but in a real application, it would be in its own file.
+    private Schema<?> agencyResponseSchema() {
+        Map<String, Schema> props = new LinkedHashMap<>();
+        props.put("id", integer(1));
+        props.put("name", str("Agence Casablanca"));
+        props.put("address", str("123 Rue Hassan II, Casablanca"));
+        props.put("active", bool(true));
+        props.put("dailyLimit", number(50000));
+        return object(props);
+    }
     private Schema<?> userResponseSchema() {
         Map<String, Schema> props = new LinkedHashMap<>();
         props.put("id", integer(1));
@@ -828,7 +838,7 @@ public class OpenApiController {
         Map<String, Schema> props = new LinkedHashMap<>();
         props.put("agentCode", str("AG-0001"));
         props.put("agencyId", integer(1));
-        props.put("date", dateTime("2026-06-01T10:00:00"));
+        props.put("date", date("2026-06-01T10:00:00"));
         props.put("openingBalance", number(5000));
         props.put("closingBalance", number(0));
         props.put("closed", bool(false));
@@ -841,12 +851,15 @@ public class OpenApiController {
         props.put("id", integer(1));
         props.put("agentCode", str("AG-0001"));
         props.put("agencyId", integer(1));
-        props.put("date", dateTime("2026-06-01T10:00:00"));
+        props.put("date", date("2026-06-01T10:00:00"));
         props.put("openingBalance", number(5000));
         props.put("closingBalance", number(5000));
         props.put("closed", bool(false));
 
         return object(props);
+    }
+    private Schema date(String example) {
+        return new Schema<>().type("string").format("date").example(example);
     }
 
     private Schema<?> transferRequestSchema() {
