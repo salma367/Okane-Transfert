@@ -65,4 +65,23 @@ public class AuthTokenFilter extends OncePerRequestFilter {
 
         return null;
     }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getServletPath();
+
+        return path.equals("/")
+                || path.equals("/swagger")
+                || path.equals("/swagger-ui.jsp")
+                || path.equals("/swagger-ui.html")
+                || path.equals("/favicon.ico")
+                || path.startsWith("/swagger-ui")
+                || path.startsWith("/v3/api-docs")
+                || path.startsWith("/webjars")
+                || path.startsWith("/swagger-resources")
+                || path.startsWith("/configuration")
+                || path.startsWith("/WEB-INF/jsp")
+                || path.equals("/api/auth/register")
+                || path.equals("/api/auth/login");
+    }
 }
