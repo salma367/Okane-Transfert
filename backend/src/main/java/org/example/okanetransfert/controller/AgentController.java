@@ -35,7 +35,7 @@ public class AgentController {
      */
     @GetMapping("/{id}")
     public AgentResponseDTO getAgentById(
-            @PathVariable Long id
+            @PathVariable("id") Long id
     ) {
         return agentService.getAgentById(id);
     }
@@ -47,7 +47,7 @@ public class AgentController {
      */
     @GetMapping("/code/{agentCode}")
     public AgentResponseDTO getAgentByCode(
-            @PathVariable String agentCode
+            @PathVariable("agentCode") String agentCode
     ) {
         return agentService.getAgentByCode(agentCode);
     }
@@ -59,7 +59,7 @@ public class AgentController {
      */
     @GetMapping("/agency/{agencyId}")
     public List<AgentResponseDTO> getAgentsByAgency(
-            @PathVariable Long agencyId
+            @PathVariable("agencyId") Long agencyId
     ) {
         return agentService.getAgentsByAgency(agencyId);
     }

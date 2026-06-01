@@ -5,6 +5,7 @@ import org.example.okanetransfert.entity.Agency;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,5 +24,7 @@ public interface AgentRepository extends JpaRepository<Agent, Long> {
     List<Agent> findByAgencyId(Long agencyId);
 
     List<Agent> findByAgencyIdAndStatus(Long agencyId, Boolean status);
+
+    List<Agent> findByAgentCodeIn(Collection<String> agentCodes);
 
 }
