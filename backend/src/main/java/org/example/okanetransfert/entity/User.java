@@ -43,5 +43,4 @@ public abstract class User {
     protected void onUpdate() {
         this.updatedAt = LocalDateTime.now();
     }
-
 }

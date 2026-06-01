@@ -16,18 +16,21 @@ public class AdminCurrencyController {
 
     private final CurrencyService currencyService;
 
+
+    //create a currency
     @PostMapping
     public CurrencyResponseDTO createCurrency(
             @Valid @RequestBody CurrencyRequestDTO request
     ) {
         return currencyService.createCurrency(request);
     }
-
+    // display all currencies
     @GetMapping
     public List<CurrencyResponseDTO> getAllCurrencies() {
         return currencyService.getAllCurrencies();
     }
 
+    //get a specific currency by id
     @GetMapping("/{id}")
     public CurrencyResponseDTO getCurrencyById(
             @PathVariable("id") Long id
@@ -35,6 +38,7 @@ public class AdminCurrencyController {
         return currencyService.getCurrencyById(id);
     }
 
+    //update a currency (change status, change exchange rate..)
     @PutMapping("/{id}")
     public CurrencyResponseDTO updateCurrency(
             @PathVariable("id") Long id,
@@ -50,3 +54,4 @@ public class AdminCurrencyController {
         currencyService.deleteCurrency(id);
     }
 }
+// all tested

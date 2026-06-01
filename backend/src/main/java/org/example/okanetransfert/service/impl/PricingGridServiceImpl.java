@@ -2,6 +2,7 @@ package org.example.okanetransfert.service.impl;
 
 import org.example.okanetransfert.dto.request.PricingGridRequestDTO;
 import org.example.okanetransfert.dto.response.PricingGridResponseDTO;
+import org.example.okanetransfert.entity.Client;
 import org.example.okanetransfert.entity.Corridor;
 import org.example.okanetransfert.entity.PricingGrid;
 import org.example.okanetransfert.mapper.PricingGridMapper;
@@ -65,6 +66,32 @@ public class PricingGridServiceImpl implements PricingGridService {
                 .toList();
     }
 
+    @Override
+
+    public PricingGridResponseDTO updatePricingGrid(Long id, PricingGridRequestDTO request) {
+
+        PricingGrid pricingGrid = findPricingGridOrThrow(id);
+
+        if (request.getAmountMin() >= request.getAmountMax()) {
+            throw new RuntimeException("amountMin must be less than amountMax");
+        }
+
+        Corridor corridor = corridorRepository.findById(request.getCorridorId())
+                .orElseThrow(() -> new RuntimeException("Corridor not found"));
+
+        pricingGrid.setCorridor(corridor);
+        pricingGrid.setAmountMin(request.getAmountMin());
+        pricingGrid.setAmountMax(request.getAmountMax());
+        pricingGrid.setFixedCost(request.getFixedCost());
+        pricingGrid.setPercentageFee(request.getPercentageFee());
+        pricingGrid.setAgencyShare(request.getAgencyShare());
+
+        PricingGrid saved = pricingGridRepository.save(pricingGrid);
+
+        return PricingGridMapper.toDTO(saved);
+    }
+
+
     // DELETE
     @Override
     public void deletePricingGrid(Long id) {
@@ -74,5 +101,9 @@ public class PricingGridServiceImpl implements PricingGridService {
         }
 
         pricingGridRepository.deleteById(id);
+    }
+    private PricingGrid findPricingGridOrThrow(Long id) {
+        return pricingGridRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Pricing Grid not found with id: " + id));
     }
 }
