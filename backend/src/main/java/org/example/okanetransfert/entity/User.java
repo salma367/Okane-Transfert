@@ -24,8 +24,24 @@ public abstract class User {
     private String password;
     private String phoneNumber;
     private Boolean status;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+
     private RoleUser role;
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    @PrePersist
+    protected void onCreate() {
+        LocalDateTime now = LocalDateTime.now();
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
 
 }

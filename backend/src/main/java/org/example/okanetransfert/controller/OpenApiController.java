@@ -26,9 +26,9 @@ public class OpenApiController {
 
         OpenAPI openAPI = new OpenAPI()
                 .info(new Info()
-                        .title("School Management API")
+                        .title("Okane Transfer API")
                         .version("1.0")
-                        .description("REST API for the School Management System"))
+                        .description("REST API for the Okane Transfer System"))
                 .servers(List.of(
                         new Server()
                                 .url("http://localhost:8080" + contextPath)
