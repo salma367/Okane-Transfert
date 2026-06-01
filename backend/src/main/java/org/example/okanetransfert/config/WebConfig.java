@@ -18,12 +18,12 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void configureViewResolvers(ViewResolverRegistry registry) {
-        registry.jsp("/WEB-INF/jsp/", ".jsp");  // ✅ bon préfixe
+        registry.jsp("/views/", ".jsp");  // ✅ bon préfixe
     }
 
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
         // "/" affiche la vue logique "swagger-ui" → résolu en /WEB-INF/jsp/swagger-ui.jsp
-        registry.addViewController("/").setViewName("swagger-ui");
+        registry.addViewController("/swagger").setViewName("swagger-ui");
     }
 }
