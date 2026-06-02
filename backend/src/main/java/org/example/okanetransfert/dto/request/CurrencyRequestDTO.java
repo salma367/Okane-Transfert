@@ -19,8 +19,8 @@ public class CurrencyRequestDTO {
     private String name;
 
     @NotNull(message = "Active flag is required")
-    private boolean active;
+    private Boolean active;
 
     @Positive(message = "Positive Exchange rate is required")
-    private double exchangeRate;
+    private Double exchangeRate;
 }

@@ -59,10 +59,18 @@ public class CurrencyServiceImpl implements CurrencyService {
         Currency currency = currencyRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Currency not found"));
 
-        currency.setCode(dto.getCode());
-        currency.setName(dto.getName());
-        currency.setActive(dto.isActive());
-        currency.setExchangeRate(dto.getExchangeRate());
+        if(dto.getCode() != null){
+            currency.setCode(dto.getCode());
+        }
+        if(dto.getName() != null){
+            currency.setName(dto.getName());
+        }
+        if(dto.getActive() != null){
+            currency.setActive(dto.getActive());
+        }
+        if(dto.getExchangeRate() != null){
+            currency.setExchangeRate(dto.getExchangeRate());
+        }
 
         Currency updated = currencyRepository.save(currency);
 
