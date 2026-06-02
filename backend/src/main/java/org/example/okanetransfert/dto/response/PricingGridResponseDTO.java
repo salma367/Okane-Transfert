@@ -17,13 +17,13 @@ public class PricingGridResponseDTO {
 
     private String destinationCountry;
 
-    private double amountMin;
+    private Double amountMin;
 
-    private double amountMax;
+    private Double amountMax;
 
-    private double fixedCost;
+    private Double fixedCost;
 
-    private double percentageFee;
+    private Double percentageFee;
 
-    private double agencyShare;
+    private Double agencyShare;
 }
