@@ -673,4 +673,5 @@ public class OpenApiController {
                 .description(description)
                 .schema(new Schema<>().type("integer").format("int64"));
     }
+
 }

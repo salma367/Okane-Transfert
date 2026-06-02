@@ -15,5 +15,5 @@ public class CorridorResponseDTO {
 
     private String destinationCountryName;
 
-    private boolean active;
+    private Boolean active;
 }
