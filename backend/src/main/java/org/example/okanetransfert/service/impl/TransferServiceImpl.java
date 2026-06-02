@@ -8,6 +8,8 @@ import org.example.okanetransfert.enums.TransferStatus;
 import org.example.okanetransfert.mapper.TransferMapper;
 import org.example.okanetransfert.repository.*;
 import org.example.okanetransfert.service.TransferService;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +20,7 @@ import java.util.List;
 @Transactional
 public class TransferServiceImpl implements TransferService {
 
+    //On n'utilise pas Autowired car on a l'annotation de lombok @RequiredArgsConstructor
     private final TransferRepository transferRepository;
     private final ClientRepository clientRepository;
     private final AgentRepository agentRepository;
@@ -26,6 +29,13 @@ public class TransferServiceImpl implements TransferService {
 
     @Override
     public TransferResponseDTO createTransfer(TransferRequestDTO dto) {
+
+        // GET AUTHENTICATED AGENT (JWT)
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+
+        Agent agent = agentRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Agent not found"));
 
         // VALIDATION METIER
         if (dto.getSentAmount() <= 0) {
@@ -42,9 +52,6 @@ public class TransferServiceImpl implements TransferService {
 
         Client beneficiary = clientRepository.findById(dto.getBeneficiaryId())
                 .orElseThrow(() -> new RuntimeException("Beneficiary not found"));
-
-        Agent agent = agentRepository.findById(dto.getAgentId())
-                .orElseThrow(() -> new RuntimeException("Agent not found"));
 
         Currency sendingCurrency = currencyRepository.findById(dto.getSendingCurrencyId())
                 .orElseThrow(() -> new RuntimeException("Sending currency not found"));

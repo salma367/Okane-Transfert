@@ -2,10 +2,13 @@ package org.example.okanetransfert.service.impl;
 
 import org.example.okanetransfert.dto.response.AgentResponseDTO;
 import org.example.okanetransfert.entity.Agent;
+import org.example.okanetransfert.enums.RoleUser;
 import org.example.okanetransfert.mapper.UserMapper;
 import org.example.okanetransfert.repository.AgentRepository;
 import org.example.okanetransfert.repository.AgencyRepository;
+import org.example.okanetransfert.security.CustomUserDetails;
 import org.example.okanetransfert.service.AgentService;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -70,5 +73,18 @@ public class AgentServiceImpl implements AgentService {
     private Agent findAgentOrThrow(Long id) {
         return agentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Agent not found with id: " + id));
+    }
+
+    @Override
+    public Long getCurrentAgentId(CustomUserDetails currentUser) {
+        if (currentUser == null) {
+            throw new AccessDeniedException("Authentication required");
+        }
+
+        if (currentUser.getRole() != RoleUser.AGENT) {
+            throw new AccessDeniedException("Only clients can access this endpoint");
+        }
+
+        return currentUser.getId();
     }
 }

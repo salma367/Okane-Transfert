@@ -27,8 +27,11 @@ public class TransferRequestDTO {
     @NotNull(message = "Beneficiary is required")
     private Long beneficiaryId;
 
-    @NotNull(message = "Agent is required")
-    private Long agentId;
+    // A suppprimer car lorsque l'agent se connecte ses infos sont automatiquement sauvegardé
+    //Pour la securite du projet il ne faut pas laisser la possibilité au front de choisir l'id de l'agent
+    //l'agent connecté sera automatiquement en charge du transfert effectué
+//    @NotNull(message = "Agent is required")
+//    private Long agentId;
 
     @NotNull(message = "Pricing grid is required")
     private Long pricingGridId;
