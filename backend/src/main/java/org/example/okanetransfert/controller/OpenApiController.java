@@ -74,4 +74,5 @@ public class OpenApiController {
         return new Parameter().name(name).in("query").required(true)
                 .description(description).schema(new Schema<>().type("number").format("double"));
     }
+
 }
