@@ -23,7 +23,7 @@ public class AgencyResponseDTO {
     private Set<Long> countryIds = new HashSet<>();
 
     @Builder.Default
-    private Set<Long> agentIds = new HashSet<>();
+    private Set<String> agentCodes = new HashSet<>();
 
     // On utilise JournalAuditDTO (et non AgencyAuditResponseDTO)
     private JournalAuditResponseDTO audit;

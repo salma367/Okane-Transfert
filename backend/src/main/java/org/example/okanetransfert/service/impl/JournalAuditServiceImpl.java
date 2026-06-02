@@ -38,7 +38,7 @@ public class JournalAuditServiceImpl implements JournalAuditService {
         Agency agency = agencyRepo.findById(dto.getAgencyId())
                 .orElseThrow();
 
-        Agent agent = agentRepo.findById(dto.getAgentId())
+        Agent agent = agentRepo.findByAgentCode(dto.getAgentCode())
                 .orElseThrow();
 
         Transfer transfer = null;

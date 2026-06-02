@@ -1,8 +1,11 @@
 package org.example.okanetransfert.mapper;
 
-import org.example.okanetransfert.dto.response.JournalAuditResponseDTO;import org.example.okanetransfert.dto.request.AgencyRequestDTO;
+import org.example.okanetransfert.dto.response.JournalAuditResponseDTO;
+import org.example.okanetransfert.dto.request.AgencyRequestDTO;
 import org.example.okanetransfert.dto.response.AgencyResponseDTO;
 import org.example.okanetransfert.entity.Agency;
+import org.example.okanetransfert.entity.Agent;
+import org.example.okanetransfert.entity.Country;
 import org.example.okanetransfert.entity.JournalAudit;
 
 import java.util.Set;
@@ -25,17 +28,17 @@ public class AgencyMapper {
         if (entity.getCountries() != null) {
             Set<Long> countryIds = entity.getCountries()
                     .stream()
-                    .map(country -> country.getId())
+                    .map(Country::getId)
                     .collect(Collectors.toSet());
             dto.setCountryIds(countryIds);
         }
 
         if (entity.getAgents() != null) {
-            Set<Long> agentIds = entity.getAgents()
+            Set<String> agentCodes = entity.getAgents()
                     .stream()
-                    .map(agent -> agent.getId()) // PK User
+                    .map(Agent::getAgentCode) //identifiant métier
                     .collect(Collectors.toSet());
-            dto.setAgentIds(agentIds);
+            dto.setAgentCodes(agentCodes);
         }
 
         if (entity.getAudit() != null) {
