@@ -608,10 +608,10 @@ public class OpenApiController {
                         .type("integer")
                         .format("int64"));
 
-        schema.addProperty("agentId",
-                new Schema<>()
-                        .type("integer")
-                        .format("int64"));
+        schema.addProperty(
+                "agentCode",
+                new StringSchema()
+                        .example("AGT001"));
 
         schema.addProperty("transferId",
                 new Schema<>()
@@ -644,10 +644,10 @@ public class OpenApiController {
                         .type("integer")
                         .format("int64"));
 
-        schema.addProperty("agentId",
-                new Schema<>()
-                        .type("integer")
-                        .format("int64"));
+        schema.addProperty(
+                "agentCode",
+                new StringSchema()
+                        .example("AGT001"));
 
         schema.addProperty("transferId",
                 new Schema<>()

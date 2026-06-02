@@ -20,7 +20,7 @@ public class JournalAuditRequestDTO {
     private Long agencyId;
 
     @NotNull
-    private Long agentId;
+    private String agentCode;
 
     private Long transferId;
 }
