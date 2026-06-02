@@ -16,17 +16,17 @@ public class PricingGridRequestDTO {
     private Long corridorId;
 
     @PositiveOrZero
-    private double amountMin;
+    private Double amountMin;
 
     @Positive
-    private double amountMax;
+    private Double amountMax;
 
     @PositiveOrZero
-    private double fixedCost;
+    private Double fixedCost;
 
     @PositiveOrZero
-    private double percentageFee;
+    private Double percentageFee;
 
     @PositiveOrZero
-    private double agencyShare;
+    private Double agencyShare;
 }

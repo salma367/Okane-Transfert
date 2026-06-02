@@ -2,7 +2,6 @@ package org.example.okanetransfert.service.impl;
 
 import org.example.okanetransfert.dto.request.PricingGridRequestDTO;
 import org.example.okanetransfert.dto.response.PricingGridResponseDTO;
-import org.example.okanetransfert.entity.Client;
 import org.example.okanetransfert.entity.Corridor;
 import org.example.okanetransfert.entity.PricingGrid;
 import org.example.okanetransfert.mapper.PricingGridMapper;
@@ -66,31 +65,37 @@ public class PricingGridServiceImpl implements PricingGridService {
                 .toList();
     }
 
+    //Update
     @Override
+    public PricingGridResponseDTO updatePricingGrids(Long id, PricingGridRequestDTO dto) {
 
-    public PricingGridResponseDTO updatePricingGrid(Long id, PricingGridRequestDTO request) {
+        PricingGrid pricingGrid = pricingGridRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Pricing Grid not found"));
 
-        PricingGrid pricingGrid = findPricingGridOrThrow(id);
-
-        if (request.getAmountMin() >= request.getAmountMax()) {
-            throw new RuntimeException("amountMin must be less than amountMax");
+        if (dto.getAmountMin() != null) {
+            pricingGrid.setAmountMin(dto.getAmountMin());
         }
 
-        Corridor corridor = corridorRepository.findById(request.getCorridorId())
-                .orElseThrow(() -> new RuntimeException("Corridor not found"));
+        if (dto.getAmountMax() != null) {
+            pricingGrid.setAmountMax(dto.getAmountMax());
+        }
 
-        pricingGrid.setCorridor(corridor);
-        pricingGrid.setAmountMin(request.getAmountMin());
-        pricingGrid.setAmountMax(request.getAmountMax());
-        pricingGrid.setFixedCost(request.getFixedCost());
-        pricingGrid.setPercentageFee(request.getPercentageFee());
-        pricingGrid.setAgencyShare(request.getAgencyShare());
+        if (dto.getFixedCost() != null) {
+            pricingGrid.setFixedCost(dto.getFixedCost());
+        }
 
-        PricingGrid saved = pricingGridRepository.save(pricingGrid);
+        if (dto.getPercentageFee() != null) {
+            pricingGrid.setPercentageFee(dto.getPercentageFee());
+        }
 
-        return PricingGridMapper.toDTO(saved);
+        if (dto.getAgencyShare() != null) {
+            pricingGrid.setAgencyShare(dto.getAgencyShare());
+        }
+
+        PricingGrid updated = pricingGridRepository.save(pricingGrid);
+
+        return PricingGridMapper.toDTO(updated);
     }
-
 
     // DELETE
     @Override
@@ -101,9 +106,5 @@ public class PricingGridServiceImpl implements PricingGridService {
         }
 
         pricingGridRepository.deleteById(id);
-    }
-    private PricingGrid findPricingGridOrThrow(Long id) {
-        return pricingGridRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Pricing Grid not found with id: " + id));
     }
 }
