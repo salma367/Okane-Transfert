@@ -22,6 +22,8 @@ public interface AgentRepository extends JpaRepository<Agent, Long> {
 
     List<Agent> findByAgencyId(Long agencyId);
 
+    Optional<Agent> findByEmail(String email);
+
     List<Agent> findByAgencyIdAndStatus(Long agencyId, Boolean status);
 
 }
