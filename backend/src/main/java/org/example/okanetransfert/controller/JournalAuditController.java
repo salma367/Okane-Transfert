@@ -33,7 +33,7 @@ public class JournalAuditController {
 
     @GetMapping("/agency/{agencyId}")
     public ResponseEntity<List<JournalAuditResponseDTO>> getByAgency(
-            @PathVariable Long agencyId
+            @PathVariable("agencyId") Long agencyId
     ) {
         return ResponseEntity.ok(
                 auditService.getByAgency(agencyId)
@@ -42,7 +42,7 @@ public class JournalAuditController {
 
     @GetMapping("/agent/{agentId}")
     public ResponseEntity<List<JournalAuditResponseDTO>> getByAgent(
-            @PathVariable Long agentId
+            @PathVariable("agentId") Long agentId
     ) {
         return ResponseEntity.ok(
                 auditService.getByAgent(agentId)
@@ -51,7 +51,7 @@ public class JournalAuditController {
 
     @GetMapping("/transfer/{transferId}")
     public ResponseEntity<List<JournalAuditResponseDTO>> getByTransfer(
-            @PathVariable Long transferId
+            @PathVariable("transferId") Long transferId
     ) {
         return ResponseEntity.ok(
                 auditService.getByTransfer(transferId)

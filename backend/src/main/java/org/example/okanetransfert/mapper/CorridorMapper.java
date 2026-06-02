@@ -15,7 +15,7 @@ public class CorridorMapper {
         return Corridor.builder()
                 .sourceCountry(sourceCountry)
                 .destinationCountry(destinationCountry)
-                .active(dto.isActive())
+                .active(dto.getActive())
                 .build();
     }
 

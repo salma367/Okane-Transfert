@@ -67,7 +67,7 @@ public class PricingGridServiceImpl implements PricingGridService {
 
     //Update
     @Override
-    public PricingGridResponseDTO updatePricingGrids(Long id, PricingGridRequestDTO dto) {
+    public PricingGridResponseDTO updatePricingGrid(Long id, PricingGridRequestDTO dto) {
 
         PricingGrid pricingGrid = pricingGridRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Pricing Grid not found"));

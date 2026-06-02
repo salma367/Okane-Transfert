@@ -13,7 +13,7 @@ public class CurrencyMapper {
         return Currency.builder()
                 .code(dto.getCode())
                 .name(dto.getName())
-                .active(dto.isActive())
+                .active(dto.getActive())
                 .exchangeRate(dto.getExchangeRate())
                 .build();
     }
