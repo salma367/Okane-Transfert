@@ -28,6 +28,9 @@ public class OpenApiController {
     @GetMapping(value = "/v3/api-docs", produces = "application/json;charset=UTF-8")
     public String apiDocs(HttpServletRequest request) {
         String contextPath = request.getContextPath();
+        Paths paths = buildAgencyPaths();
+        buildNotificationPaths().forEach(paths::addPathItem);
+        buildAuditPaths().forEach(paths::addPathItem);
 
         OpenAPI openAPI = new OpenAPI()
                 .info(new Info()
@@ -39,10 +42,17 @@ public class OpenApiController {
                                 .url("http://localhost:8080" + contextPath)
                                 .description("Local server")
                 ))
-                .paths(buildAgencyPaths())
+                .paths(paths)
                 .components(new Components()
                         .addSchemas("AgencyRequestDTO", agencyRequestSchema())
                         .addSchemas("AgencyResponseDTO", agencyResponseSchema())
+                        // Notification
+                        .addSchemas("NotificationRequestDTO", notificationRequestSchema())
+                        .addSchemas("NotificationResponseDTO", notificationResponseSchema())
+                        // Audit
+                        .addSchemas("JournalAuditRequestDTO", auditRequestSchema())
+                        .addSchemas("JournalAuditResponseDTO", auditResponseSchema())
+
                         .addSecuritySchemes("bearer", new SecurityScheme()
                                 .type(SecurityScheme.Type.HTTP)
                                 .scheme("bearer")
@@ -249,6 +259,257 @@ public class OpenApiController {
         return paths;
     }
 
+
+    //notification
+    private Paths buildNotificationPaths() {
+
+        Paths paths = new Paths();
+
+        paths.addPathItem("/api/notifications",
+
+                new PathItem()
+
+                        .post(new Operation()
+                                .summary("Send notification")
+                                .description("Send SMS or Email notification")
+                                .tags(List.of("Notification"))
+                                .requestBody(
+                                        jsonBody("NotificationRequestDTO")
+                                )
+                                .responses(new ApiResponses()
+
+                                        .addApiResponse("201",
+                                                new ApiResponse()
+                                                        .description("Notification sent")
+                                                        .content(
+                                                                new Content()
+                                                                        .addMediaType(
+                                                                                "application/json",
+                                                                                new MediaType()
+                                                                                        .schema(
+                                                                                                new Schema<>()
+                                                                                                        .$ref("#/components/schemas/NotificationResponseDTO")
+                                                                                        )
+                                                                        )
+                                                        )
+                                        )
+
+                                        .addApiResponse("400",
+                                                new ApiResponse()
+                                                        .description("Invalid request")
+                                        )
+                                )
+                        )
+
+                        .get(new Operation()
+                                .summary("Get all notifications")
+                                .description("Retrieve all notifications")
+                                .tags(List.of("Notification"))
+                                .responses(new ApiResponses()
+
+                                        .addApiResponse("200",
+                                                new ApiResponse()
+                                                        .description("Notifications retrieved")
+                                        )
+                                )
+                        )
+        );
+
+        paths.addPathItem(
+                "/api/notifications/transfer/{transferId}",
+
+                new PathItem()
+                        .get(new Operation()
+
+                                .summary("Get transfer notifications")
+
+                                .description(
+                                        "Retrieve notifications linked to a transfer"
+                                )
+
+                                .tags(List.of("Notification"))
+
+                                .addParametersItem(
+                                        pathParam(
+                                                "transferId",
+                                                "Transfer ID"
+                                        )
+                                )
+
+                                .responses(
+                                        new ApiResponses()
+                                                .addApiResponse(
+                                                        "200",
+                                                        new ApiResponse()
+                                                                .description(
+                                                                        "Notifications retrieved"
+                                                                )
+                                                )
+                                )
+                        )
+        );
+
+        return paths;
+    }
+
+    //audit
+    private Paths buildAuditPaths() {
+
+        Paths paths = new Paths();
+
+        paths.addPathItem("/api/audits",
+
+                new PathItem()
+
+                        .post(new Operation()
+
+                                .summary("Create audit log")
+
+                                .description(
+                                        "Create a journal audit entry"
+                                )
+
+                                .tags(List.of("Journal Audit"))
+
+                                .requestBody(
+                                        jsonBody("JournalAuditRequestDTO")
+                                )
+
+                                .responses(
+                                        new ApiResponses()
+
+                                                .addApiResponse(
+                                                        "201",
+                                                        new ApiResponse()
+                                                                .description(
+                                                                        "Audit created"
+                                                                )
+                                                                .content(
+                                                                        new Content()
+                                                                                .addMediaType(
+                                                                                        "application/json",
+                                                                                        new MediaType()
+                                                                                                .schema(
+                                                                                                        new Schema<>()
+                                                                                                                .$ref("#/components/schemas/JournalAuditResponseDTO")
+                                                                                                )
+                                                                                )
+                                                                )
+                                                )
+                                )
+                        )
+        );
+
+        paths.addPathItem(
+                "/api/audits/agency/{agencyId}",
+
+                new PathItem()
+
+                        .get(new Operation()
+
+                                .summary(
+                                        "Get audits by agency"
+                                )
+
+                                .tags(
+                                        List.of(
+                                                "Journal Audit"
+                                        )
+                                )
+
+                                .addParametersItem(
+                                        pathParam(
+                                                "agencyId",
+                                                "Agency ID"
+                                        )
+                                )
+
+                                .responses(
+                                        new ApiResponses()
+                                                .addApiResponse(
+                                                        "200",
+                                                        new ApiResponse()
+                                                                .description(
+                                                                        "Audit list retrieved"
+                                                                )
+                                                )
+                                )
+                        )
+        );
+
+        paths.addPathItem(
+                "/api/audits/agent/{agentId}",
+                new PathItem()
+                        .get(new Operation()
+
+                                .summary(
+                                        "Get audits by agent"
+                                )
+
+                                .tags(
+                                        List.of(
+                                                "Journal Audit"
+                                        )
+                                )
+
+                                .addParametersItem(
+                                        pathParam(
+                                                "agentId",
+                                                "Agent ID"
+                                        )
+                                )
+
+                                .responses(
+                                        new ApiResponses()
+                                                .addApiResponse(
+                                                        "200",
+                                                        new ApiResponse()
+                                                                .description(
+                                                                        "Audit list retrieved"
+                                                                )
+                                                )
+                                )
+                        )
+        );
+
+        paths.addPathItem(
+                "/api/audits/transfer/{transferId}",
+                new PathItem()
+                        .get(new Operation()
+
+                                .summary(
+                                        "Get audits by transfer"
+                                )
+
+                                .tags(
+                                        List.of(
+                                                "Journal Audit"
+                                        )
+                                )
+
+                                .addParametersItem(
+                                        pathParam(
+                                                "transferId",
+                                                "Transfer ID"
+                                        )
+                                )
+
+                                .responses(
+                                        new ApiResponses()
+                                                .addApiResponse(
+                                                        "200",
+                                                        new ApiResponse()
+                                                                .description(
+                                                                        "Audit list retrieved"
+                                                                )
+                                                )
+                                )
+                        )
+        );
+
+        return paths;
+    }
+
     // ── Schemas ────────────────────────────────
 
     private Schema<?> agencyRequestSchema() {
@@ -271,6 +532,128 @@ public class OpenApiController {
         schema.addProperty("dailyLimit", new Schema<>().type("number").format("double").description("Daily transaction limit"));
         schema.addProperty("countryIds", new Schema<>().type("array").items(new Schema<>().type("integer").format("int64")));
         schema.addProperty("agentCodes", new Schema<>().type("array").items(new StringSchema()));
+        return schema;
+    }
+
+    private Schema<?> notificationRequestSchema() {
+
+        ObjectSchema schema = new ObjectSchema();
+
+        schema.addProperty(
+                "transferId",
+                new Schema<>()
+                        .type("integer")
+                        .format("int64")
+        );
+
+        schema.addProperty(
+                "channel",
+                new StringSchema()
+                        .example("SMS")
+        );
+
+        schema.addProperty(
+                "type",
+                new StringSchema()
+                        .example("STATUS_UPDATE")
+        );
+
+        schema.addProperty(
+                "message",
+                new StringSchema()
+                        .example("Transfer validated")
+        );
+
+        return schema;
+    }
+
+    private Schema<?> notificationResponseSchema() {
+
+        ObjectSchema schema = new ObjectSchema();
+
+        schema.addProperty("id",
+                new Schema<>()
+                        .type("integer")
+                        .format("int64"));
+
+        schema.addProperty("channel",
+                new StringSchema());
+
+        schema.addProperty("type",
+                new StringSchema());
+
+        schema.addProperty("message",
+                new StringSchema());
+
+        schema.addProperty("sentAt",
+                new StringSchema());
+
+        return schema;
+    }
+
+    private Schema<?> auditRequestSchema() {
+
+        ObjectSchema schema = new ObjectSchema();
+
+        schema.addProperty("action",
+                new StringSchema()
+                        .example("TRANSFER_CREATED"));
+
+        schema.addProperty("detail",
+                new StringSchema()
+                        .example("Transfer #1001 created"));
+
+        schema.addProperty("agencyId",
+                new Schema<>()
+                        .type("integer")
+                        .format("int64"));
+
+        schema.addProperty("agentId",
+                new Schema<>()
+                        .type("integer")
+                        .format("int64"));
+
+        schema.addProperty("transferId",
+                new Schema<>()
+                        .type("integer")
+                        .format("int64"));
+
+        return schema;
+    }
+
+    private Schema<?> auditResponseSchema() {
+
+        ObjectSchema schema = new ObjectSchema();
+
+        schema.addProperty("id",
+                new Schema<>()
+                        .type("integer")
+                        .format("int64"));
+
+        schema.addProperty("action",
+                new StringSchema());
+
+        schema.addProperty("detail",
+                new StringSchema());
+
+        schema.addProperty("timeStamp",
+                new StringSchema());
+
+        schema.addProperty("agencyId",
+                new Schema<>()
+                        .type("integer")
+                        .format("int64"));
+
+        schema.addProperty("agentId",
+                new Schema<>()
+                        .type("integer")
+                        .format("int64"));
+
+        schema.addProperty("transferId",
+                new Schema<>()
+                        .type("integer")
+                        .format("int64"));
+
         return schema;
     }
 
