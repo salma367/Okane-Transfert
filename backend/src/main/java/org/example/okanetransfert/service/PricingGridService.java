@@ -14,5 +14,7 @@ public interface PricingGridService {
 
     List<PricingGridResponseDTO> getAllPricingGrids();
 
+    PricingGridResponseDTO updatePricingGrid(Long id, PricingGridRequestDTO dto);
+
     void deletePricingGrid(Long id);
 }

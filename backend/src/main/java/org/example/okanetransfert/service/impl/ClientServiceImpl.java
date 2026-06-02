@@ -3,10 +3,13 @@ package org.example.okanetransfert.service.impl;
 import org.example.okanetransfert.dto.request.UpdateUserRequestDTO;
 import org.example.okanetransfert.dto.response.ClientResponseDTO;
 import org.example.okanetransfert.entity.Client;
+import org.example.okanetransfert.enums.RoleUser;
 import org.example.okanetransfert.mapper.UserMapper;
 import org.example.okanetransfert.repository.ClientRepository;
 import org.example.okanetransfert.repository.UserRepository;
+import org.example.okanetransfert.security.CustomUserDetails;
 import org.example.okanetransfert.service.ClientService;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -83,5 +86,17 @@ public class ClientServiceImpl implements ClientService {
     private Client findClientOrThrow(Long id) {
         return clientRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Client not found with id: " + id));
+    }
+    @Override
+    public Long getCurrentClientId(CustomUserDetails currentUser) {
+        if (currentUser == null) {
+            throw new AccessDeniedException("Authentication required");
+        }
+
+        if (currentUser.getRole() != RoleUser.CLIENT) {
+            throw new AccessDeniedException("Only clients can access this endpoint");
+        }
+
+        return currentUser.getId();
     }
 }

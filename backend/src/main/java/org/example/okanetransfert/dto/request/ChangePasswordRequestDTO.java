@@ -14,4 +14,7 @@ public class ChangePasswordRequestDTO {
     @NotBlank(message = "New password is required")
     @Size(min = 6, message = "New password must contain at least 6 characters")
     private String newPassword;
+
+    @NotBlank
+    private String confirmPassword;
 }

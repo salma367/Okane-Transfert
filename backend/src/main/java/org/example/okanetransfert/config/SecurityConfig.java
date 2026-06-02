@@ -82,6 +82,7 @@ public class SecurityConfig {
                                 "/api/auth/register",
                                 "/api/auth/login"
                         ).permitAll()
+                        .requestMatchers("/api/account/**").hasAnyRole("ADMIN", "AGENT", "CLIENT")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/agents/**").hasAnyRole("AGENT", "ADMIN")
                         .requestMatchers("/api/clients/**").hasAnyRole("CLIENT", "ADMIN")
