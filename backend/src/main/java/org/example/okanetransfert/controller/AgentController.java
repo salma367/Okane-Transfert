@@ -1,60 +1,53 @@
 package org.example.okanetransfert.controller;
 
+import lombok.RequiredArgsConstructor;
 import org.example.okanetransfert.dto.response.AgentResponseDTO;
+import org.example.okanetransfert.security.CustomUserDetails;
 import org.example.okanetransfert.service.AgentService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/agents")
+@RequiredArgsConstructor
 public class AgentController {
 
     private final AgentService agentService;
 
-    public AgentController(
-            AgentService agentService
-    ) {
-        this.agentService = agentService;
-    }
-
     /*
-     * Get all agents.
-     *
      * GET /api/agents
-     */
+
     @GetMapping
     public List<AgentResponseDTO> getAllAgents() {
         return agentService.getAllAgents();
-    }
+    }*/
 
     /*
-     * Get agent by id.
-     *
      * GET /api/agents/{id}
      */
-    @GetMapping("/{id}")
+    @GetMapping("/me")
     public AgentResponseDTO getAgentById(
-            @PathVariable("id") Long id
+            @AuthenticationPrincipal CustomUserDetails currentUser
     ) {
-        return agentService.getAgentById(id);
+        Long agentId = agentService.getCurrentAgentId(currentUser);
+        return agentService.getAgentById(agentId);
     }
 
     /*
-     * Get agent by agentCode.
-     *
      * GET /api/agents/code/AG-0001
-     */
+
     @GetMapping("/code/{agentCode}")
     public AgentResponseDTO getAgentByCode(
             @PathVariable("agentCode") String agentCode
     ) {
         return agentService.getAgentByCode(agentCode);
     }
+    */
+
 
     /*
-     * Get all agents of one agency.
-     *
      * GET /api/agents/agency/1
      */
     @GetMapping("/agency/{agencyId}")

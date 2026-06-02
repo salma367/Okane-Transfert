@@ -19,6 +19,7 @@ public class AdminController {
 
     private final AdminService adminService;
 
+    // create a user by explicitely providing the role
     @PostMapping("/users")
     public UserResponseDTO createUser(
             @Valid @RequestBody AdminCreateUserRequestDTO request
@@ -26,11 +27,12 @@ public class AdminController {
         return adminService.createUser(request);
     }
 
+    // display all users
     @GetMapping("/users")
     public List<UserResponseDTO> getAllUsers() {
         return adminService.getAllUsers();
     }
-
+    // display users by role
     @GetMapping("/users/by-role")
     public List<UserResponseDTO> getUsersByRole(
             @RequestParam("role") RoleUser role
@@ -38,6 +40,7 @@ public class AdminController {
         return adminService.getUsersByRole(role);
     }
 
+    // get a specific user by their id
     @GetMapping("/users/{id}")
     public UserResponseDTO getUserById(
             @PathVariable("id") Long id
@@ -45,6 +48,7 @@ public class AdminController {
         return adminService.getUserById(id);
     }
 
+    // update a user
     @PutMapping("/users/{id}")
     public UserResponseDTO updateUser(
             @PathVariable("id") Long id,
@@ -53,6 +57,7 @@ public class AdminController {
         return adminService.updateUser(id, request);
     }
 
+    // set a user's staatus as true
     @PatchMapping("/users/{id}/activate")
     public void activateUser(
             @PathVariable("id") Long id
@@ -60,6 +65,7 @@ public class AdminController {
         adminService.activateUser(id);
     }
 
+    //set a user s status as false
     @PatchMapping("/users/{id}/deactivate")
     public void deactivateUser(
             @PathVariable("id") Long id
@@ -69,3 +75,5 @@ public class AdminController {
 
 
 }
+
+//all tested

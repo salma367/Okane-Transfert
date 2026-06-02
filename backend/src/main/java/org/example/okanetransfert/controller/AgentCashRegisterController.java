@@ -67,3 +67,5 @@ public class AgentCashRegisterController {
         cashRegisterService.delete(id);
     }
 }
+
+//all tested
