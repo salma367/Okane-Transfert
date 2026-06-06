@@ -1,0 +1,16 @@
+<section class="panel">
+  <div class="row">
+    <h2>Agences</h2>
+    <a class="primary-btn" routerLink="/admin/agencies/create">Créer</a>
+  </div>
+  <table class="data-table">
+    <thead><tr><th>ID</th><th>Nom</th><th>Pays</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let a of agencies">
+        <td>{{a.id}}</td>
+        <td>{{a.name}}</td>
+        <td>{{a.country}}</td>
+      </tr>
+    </tbody>
+  </table>
+</section>

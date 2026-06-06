@@ -1,0 +1,16 @@
+<section class="panel">
+  <div class="row">
+    <h2>Frais</h2>
+    <a class="primary-btn" routerLink="/admin/fees/create">Créer</a>
+  </div>
+  <table class="data-table">
+    <thead><tr><th>ID</th><th>Nom</th><th>Montant</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let f of fees">
+        <td>{{f.id}}</td>
+        <td>{{f.name}}</td>
+        <td>{{f.amount}}</td>
+      </tr>
+    </tbody>
+  </table>
+</section>

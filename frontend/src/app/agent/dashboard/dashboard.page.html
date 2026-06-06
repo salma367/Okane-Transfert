@@ -1,0 +1,42 @@
+<div class="page-header">
+  <div>
+    <h2>Dashboard agent</h2>
+    <p>Suivi des transferts, de la caisse et de l’activité du jour.</p>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card"><span>Transferts</span><strong>34</strong></div>
+  <div class="stat-card"><span>En attente</span><strong>6</strong></div>
+  <div class="stat-card"><span>Cash disponible</span><strong>€8.4k</strong></div>
+  <div class="stat-card"><span>Clients servis</span><strong>22</strong></div>
+</div>
+
+<div class="grid-two">
+  <section class="panel" id="transfers">
+    <h3>Derniers transferts</h3>
+    <div class="transfer-row">
+      <div>
+        <strong>TR-2001</strong>
+        <p>Jean Dupont · Paris → Dakar</p>
+      </div>
+      <span class="ok">Validé</span>
+    </div>
+    <div class="transfer-row">
+      <div>
+        <strong>TR-2002</strong>
+        <p>Amina Diallo · Lyon → Bamako</p>
+      </div>
+      <span class="wait">En attente</span>
+    </div>
+  </section>
+
+  <section class="panel" id="cash">
+    <h3>Actions rapides</h3>
+    <a class="action-link" routerLink="/agent/transfers/create">Créer un transfert</a>
+    <a class="action-link" routerLink="/agent/transfers/receive">Recevoir un transfert</a>
+    <a class="action-link" routerLink="/agent/transfers/history">Voir l’historique</a>
+    <a class="action-link" routerLink="/agent/cash">Gestion de caisse</a>
+    <a class="action-link" routerLink="/agent/cash/close">Clôturer la caisse</a>
+  </section>
+</div>

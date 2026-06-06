@@ -1,0 +1,15 @@
+<section class="panel">
+  <div class="row">
+    <h2>Audit</h2>
+  </div>
+  <table class="data-table">
+    <thead><tr><th>ID</th><th>Action</th><th>Utilisateur</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let e of events">
+        <td>{{e.id}}</td>
+        <td>{{e.action}}</td>
+        <td>{{e.user}}</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
