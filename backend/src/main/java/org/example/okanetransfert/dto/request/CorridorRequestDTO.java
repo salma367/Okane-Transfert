@@ -17,5 +17,5 @@ public class CorridorRequestDTO {
     private Long destinationCountryId;
 
     @NotNull(message = "Active flag is required")
-    private boolean active;
+    private Boolean active;
 }

@@ -2,14 +2,19 @@ package org.example.okanetransfert.controller;
 
 import io.swagger.v3.core.util.Json;
 import io.swagger.v3.oas.models.*;
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.MediaType;
+import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.parameters.RequestBody;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.responses.ApiResponses;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.servers.Server;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,7 +27,10 @@ public class OpenApiController {
 
     @GetMapping(value = "/v3/api-docs", produces = "application/json;charset=UTF-8")
     public String apiDocs(HttpServletRequest request) {
-        String contextPath = request.getContextPath(); // Ex: "/backend_war"
+        String contextPath = request.getContextPath();
+        Paths paths = buildAgencyPaths();
+        buildNotificationPaths().forEach(paths::addPathItem);
+        buildAuditPaths().forEach(paths::addPathItem);
 
         OpenAPI openAPI = new OpenAPI()
                 .info(new Info()
@@ -34,7 +42,25 @@ public class OpenApiController {
                                 .url("http://localhost:8080" + contextPath)
                                 .description("Local server")
                 ))
-                .paths(new Paths()); // Crée un objet Paths vide mais valide
+                .paths(paths)
+                .components(new Components()
+                        .addSchemas("AgencyRequestDTO", agencyRequestSchema())
+                        .addSchemas("AgencyResponseDTO", agencyResponseSchema())
+                        // Notification
+                        .addSchemas("NotificationRequestDTO", notificationRequestSchema())
+                        .addSchemas("NotificationResponseDTO", notificationResponseSchema())
+                        // Audit
+                        .addSchemas("JournalAuditRequestDTO", auditRequestSchema())
+                        .addSchemas("JournalAuditResponseDTO", auditResponseSchema())
+
+                        .addSecuritySchemes("bearer", new SecurityScheme()
+                                .type(SecurityScheme.Type.HTTP)
+                                .scheme("bearer")
+                                .bearerFormat("JWT")
+                                .description("JWT Bearer token for authentication")
+                        )
+                )
+                .addSecurityItem(new SecurityRequirement().addList("bearer"));
 
         return Json.pretty(openAPI);
     }
@@ -42,7 +68,6 @@ public class OpenApiController {
     @GetMapping(value = "/v3/api-docs/swagger-config", produces = "application/json;charset=UTF-8")
     public String swaggerConfig(HttpServletRequest request) {
         String contextPath = request.getContextPath();
-        // Configuration JSON minimale requise par Swagger UI pour pointer vers votre JSON d'API
         return "{"
                 + "\"url\": \"" + contextPath + "/v3/api-docs\","
                 + "\"dom_id\": \"#swagger-ui\","
@@ -50,28 +75,603 @@ public class OpenApiController {
                 + "}";
     }
 
-    // ── helpers (utiles pour quand vous ajouterez vos endpoints manuellement) ────────────────────────────────
+    // ── Build Paths for Agency Endpoints ────────────────────────────────
 
-    private ApiResponses ok200(String description) {
-        return new ApiResponses().addApiResponse("200", new ApiResponse().description(description));
+    private Paths buildAgencyPaths() {
+        Paths paths = new Paths();
+
+        // POST /api/agencies
+        paths.addPathItem("/api/agencies", new PathItem()
+                .post(new Operation()
+                        .summary("Create a new agency")
+                        .description("Create a new agency with optional agents and countries")
+                        .tags(List.of("Agency"))
+                        .requestBody(jsonBody("AgencyRequestDTO"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("201", new ApiResponse()
+                                        .description("Agency created successfully")
+                                        .content(new Content().addMediaType("application/json",
+                                                new MediaType().schema(new Schema<>().$ref("#/components/schemas/AgencyResponseDTO"))))
+                                )
+                                .addApiResponse("400", new ApiResponse().description("Invalid input"))
+                        )
+                )
+                // GET /api/agencies
+                .get(new Operation()
+                        .summary("Get all agencies")
+                        .description("Retrieve a list of all agencies")
+                        .tags(List.of("Agency"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("200", new ApiResponse()
+                                        .description("List of agencies retrieved successfully")
+                                )
+                        )
+                )
+        );
+
+        // GET /api/agencies/{id}
+        paths.addPathItem("/api/agencies/{id}", new PathItem()
+                .get(new Operation()
+                        .summary("Get agency by ID")
+                        .description("Retrieve a specific agency by its ID")
+                        .tags(List.of("Agency"))
+                        .addParametersItem(pathParam("id", "Agency ID"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("200", new ApiResponse()
+                                        .description("Agency retrieved successfully")
+                                        .content(new Content().addMediaType("application/json",
+                                                new MediaType().schema(new Schema<>().$ref("#/components/schemas/AgencyResponseDTO"))))
+                                )
+                                .addApiResponse("404", new ApiResponse().description("Agency not found"))
+                        )
+                )
+                // PUT /api/agencies/{id}
+                .put(new Operation()
+                        .summary("Update agency")
+                        .description("Update an existing agency (partial update)")
+                        .tags(List.of("Agency"))
+                        .addParametersItem(pathParam("id", "Agency ID"))
+                        .requestBody(jsonBody("AgencyRequestDTO"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("200", new ApiResponse()
+                                        .description("Agency updated successfully")
+                                        .content(new Content().addMediaType("application/json",
+                                                new MediaType().schema(new Schema<>().$ref("#/components/schemas/AgencyResponseDTO"))))
+                                )
+                                .addApiResponse("404", new ApiResponse().description("Agency not found"))
+                        )
+                )
+                // DELETE /api/agencies/{id}
+                .delete(new Operation()
+                        .summary("Delete agency")
+                        .description("Delete an agency and detach all associated agents")
+                        .tags(List.of("Agency"))
+                        .addParametersItem(pathParam("id", "Agency ID"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("204", new ApiResponse().description("Agency deleted successfully"))
+                                .addApiResponse("404", new ApiResponse().description("Agency not found"))
+                        )
+                )
+        );
+
+        // PATCH /api/agencies/{id}/activate
+        paths.addPathItem("/api/agencies/{id}/activate", new PathItem()
+                .patch(new Operation()
+                        .summary("Activate agency")
+                        .description("Activate an agency")
+                        .tags(List.of("Agency"))
+                        .addParametersItem(pathParam("id", "Agency ID"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("200", new ApiResponse()
+                                        .description("Agency activated successfully")
+                                        .content(new Content().addMediaType("application/json",
+                                                new MediaType().schema(new Schema<>().$ref("#/components/schemas/AgencyResponseDTO"))))
+                                )
+                                .addApiResponse("404", new ApiResponse().description("Agency not found"))
+                        )
+                )
+        );
+
+        // PATCH /api/agencies/{id}/deactivate
+        paths.addPathItem("/api/agencies/{id}/deactivate", new PathItem()
+                .patch(new Operation()
+                        .summary("Deactivate agency")
+                        .description("Deactivate an agency")
+                        .tags(List.of("Agency"))
+                        .addParametersItem(pathParam("id", "Agency ID"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("200", new ApiResponse()
+                                        .description("Agency deactivated successfully")
+                                        .content(new Content().addMediaType("application/json",
+                                                new MediaType().schema(new Schema<>().$ref("#/components/schemas/AgencyResponseDTO"))))
+                                )
+                                .addApiResponse("404", new ApiResponse().description("Agency not found"))
+                        )
+                )
+        );
+
+        // POST /api/agencies/{agencyId}/agents/{agentCode}
+        paths.addPathItem("/api/agencies/{agencyId}/agents/{agentCode}", new PathItem()
+                .post(new Operation()
+                        .summary("Attach agent to agency")
+                        .description("Attach a single agent to an agency")
+                        .tags(List.of("Agency Agents"))
+                        .addParametersItem(pathParam("agencyId", "Agency ID"))
+                        .addParametersItem(new Parameter().name("agentCode").in("path").required(true)
+                                .description("Agent code").schema(new StringSchema()))
+                        .responses(new ApiResponses()
+                                .addApiResponse("204", new ApiResponse().description("Agent attached successfully"))
+                                .addApiResponse("404", new ApiResponse().description("Agency or agent not found"))
+                                .addApiResponse("409", new ApiResponse().description("Agent already attached to another agency"))
+                        )
+                )
+                // DELETE /api/agencies/{agencyId}/agents/{agentCode}
+                .delete(new Operation()
+                        .summary("Detach agent from agency")
+                        .description("Detach a single agent from an agency")
+                        .tags(List.of("Agency Agents"))
+                        .addParametersItem(pathParam("agencyId", "Agency ID"))
+                        .addParametersItem(new Parameter().name("agentCode").in("path").required(true)
+                                .description("Agent code").schema(new StringSchema()))
+                        .responses(new ApiResponses()
+                                .addApiResponse("204", new ApiResponse().description("Agent detached successfully"))
+                                .addApiResponse("404", new ApiResponse().description("Agency or agent not found"))
+                                .addApiResponse("409", new ApiResponse().description("Agent not attached to this agency"))
+                        )
+                )
+        );
+
+        // POST /api/agencies/{agencyId}/agents
+        paths.addPathItem("/api/agencies/{agencyId}/agents", new PathItem()
+                .post(new Operation()
+                        .summary("Attach multiple agents to agency")
+                        .description("Attach multiple agents to an agency")
+                        .tags(List.of("Agency Agents"))
+                        .addParametersItem(pathParam("agencyId", "Agency ID"))
+                        .requestBody(new RequestBody()
+                                .content(new Content().addMediaType("application/json",
+                                        new MediaType().schema(new Schema<>().type("array")
+                                                .items(new StringSchema()))))
+                                .description("Array of agent codes"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("204", new ApiResponse().description("Agents attached successfully"))
+                                .addApiResponse("404", new ApiResponse().description("Agency or one or more agents not found"))
+                        )
+                )
+                // DELETE /api/agencies/{agencyId}/agents
+                .delete(new Operation()
+                        .summary("Detach multiple agents from agency")
+                        .description("Detach multiple agents from an agency")
+                        .tags(List.of("Agency Agents"))
+                        .addParametersItem(pathParam("agencyId", "Agency ID"))
+                        .requestBody(new RequestBody()
+                                .content(new Content().addMediaType("application/json",
+                                        new MediaType().schema(new Schema<>().type("array")
+                                                .items(new StringSchema()))))
+                                .description("Array of agent codes"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("204", new ApiResponse().description("Agents detached successfully"))
+                                .addApiResponse("404", new ApiResponse().description("Agency or one or more agents not found"))
+                        )
+                )
+        );
+
+        return paths;
     }
 
-    private ApiResponse noContent() {
-        return new ApiResponse().description("No content");
+
+    //notification
+    private Paths buildNotificationPaths() {
+
+        Paths paths = new Paths();
+
+        paths.addPathItem("/api/notifications",
+
+                new PathItem()
+
+                        .post(new Operation()
+                                .summary("Send notification")
+                                .description("Send SMS or Email notification")
+                                .tags(List.of("Notification"))
+                                .requestBody(
+                                        jsonBody("NotificationRequestDTO")
+                                )
+                                .responses(new ApiResponses()
+
+                                        .addApiResponse("201",
+                                                new ApiResponse()
+                                                        .description("Notification sent")
+                                                        .content(
+                                                                new Content()
+                                                                        .addMediaType(
+                                                                                "application/json",
+                                                                                new MediaType()
+                                                                                        .schema(
+                                                                                                new Schema<>()
+                                                                                                        .$ref("#/components/schemas/NotificationResponseDTO")
+                                                                                        )
+                                                                        )
+                                                        )
+                                        )
+
+                                        .addApiResponse("400",
+                                                new ApiResponse()
+                                                        .description("Invalid request")
+                                        )
+                                )
+                        )
+
+                        .get(new Operation()
+                                .summary("Get all notifications")
+                                .description("Retrieve all notifications")
+                                .tags(List.of("Notification"))
+                                .responses(new ApiResponses()
+
+                                        .addApiResponse("200",
+                                                new ApiResponse()
+                                                        .description("Notifications retrieved")
+                                        )
+                                )
+                        )
+        );
+
+        paths.addPathItem(
+                "/api/notifications/transfer/{transferId}",
+
+                new PathItem()
+                        .get(new Operation()
+
+                                .summary("Get transfer notifications")
+
+                                .description(
+                                        "Retrieve notifications linked to a transfer"
+                                )
+
+                                .tags(List.of("Notification"))
+
+                                .addParametersItem(
+                                        pathParam(
+                                                "transferId",
+                                                "Transfer ID"
+                                        )
+                                )
+
+                                .responses(
+                                        new ApiResponses()
+                                                .addApiResponse(
+                                                        "200",
+                                                        new ApiResponse()
+                                                                .description(
+                                                                        "Notifications retrieved"
+                                                                )
+                                                )
+                                )
+                        )
+        );
+
+        return paths;
     }
+
+    //audit
+    private Paths buildAuditPaths() {
+
+        Paths paths = new Paths();
+
+        paths.addPathItem("/api/audits",
+
+                new PathItem()
+
+                        .post(new Operation()
+
+                                .summary("Create audit log")
+
+                                .description(
+                                        "Create a journal audit entry"
+                                )
+
+                                .tags(List.of("Journal Audit"))
+
+                                .requestBody(
+                                        jsonBody("JournalAuditRequestDTO")
+                                )
+
+                                .responses(
+                                        new ApiResponses()
+
+                                                .addApiResponse(
+                                                        "201",
+                                                        new ApiResponse()
+                                                                .description(
+                                                                        "Audit created"
+                                                                )
+                                                                .content(
+                                                                        new Content()
+                                                                                .addMediaType(
+                                                                                        "application/json",
+                                                                                        new MediaType()
+                                                                                                .schema(
+                                                                                                        new Schema<>()
+                                                                                                                .$ref("#/components/schemas/JournalAuditResponseDTO")
+                                                                                                )
+                                                                                )
+                                                                )
+                                                )
+                                )
+                        )
+        );
+
+        paths.addPathItem(
+                "/api/audits/agency/{agencyId}",
+
+                new PathItem()
+
+                        .get(new Operation()
+
+                                .summary(
+                                        "Get audits by agency"
+                                )
+
+                                .tags(
+                                        List.of(
+                                                "Journal Audit"
+                                        )
+                                )
+
+                                .addParametersItem(
+                                        pathParam(
+                                                "agencyId",
+                                                "Agency ID"
+                                        )
+                                )
+
+                                .responses(
+                                        new ApiResponses()
+                                                .addApiResponse(
+                                                        "200",
+                                                        new ApiResponse()
+                                                                .description(
+                                                                        "Audit list retrieved"
+                                                                )
+                                                )
+                                )
+                        )
+        );
+
+        paths.addPathItem(
+                "/api/audits/agent/{agentId}",
+                new PathItem()
+                        .get(new Operation()
+
+                                .summary(
+                                        "Get audits by agent"
+                                )
+
+                                .tags(
+                                        List.of(
+                                                "Journal Audit"
+                                        )
+                                )
+
+                                .addParametersItem(
+                                        pathParam(
+                                                "agentId",
+                                                "Agent ID"
+                                        )
+                                )
+
+                                .responses(
+                                        new ApiResponses()
+                                                .addApiResponse(
+                                                        "200",
+                                                        new ApiResponse()
+                                                                .description(
+                                                                        "Audit list retrieved"
+                                                                )
+                                                )
+                                )
+                        )
+        );
+
+        paths.addPathItem(
+                "/api/audits/transfer/{transferId}",
+                new PathItem()
+                        .get(new Operation()
+
+                                .summary(
+                                        "Get audits by transfer"
+                                )
+
+                                .tags(
+                                        List.of(
+                                                "Journal Audit"
+                                        )
+                                )
+
+                                .addParametersItem(
+                                        pathParam(
+                                                "transferId",
+                                                "Transfer ID"
+                                        )
+                                )
+
+                                .responses(
+                                        new ApiResponses()
+                                                .addApiResponse(
+                                                        "200",
+                                                        new ApiResponse()
+                                                                .description(
+                                                                        "Audit list retrieved"
+                                                                )
+                                                )
+                                )
+                        )
+        );
+
+        return paths;
+    }
+
+    // ── Schemas ────────────────────────────────
+
+    private Schema<?> agencyRequestSchema() {
+        ObjectSchema schema = new ObjectSchema();
+        schema.addProperty("name", new StringSchema().description("Agency name").example("Central Agency"));
+        schema.addProperty("address", new StringSchema().description("Agency address").example("123 Main St"));
+        schema.addProperty("active", new Schema<>().type("boolean").description("Active status").example(true));
+        schema.addProperty("dailyLimit", new Schema<>().type("number").format("double").description("Daily transaction limit").example(10000.00));
+        schema.addProperty("countryIds", new Schema<>().type("array").items(new Schema<>().type("integer").format("int64")).description("Country IDs"));
+        schema.addProperty("agentCodes", new Schema<>().type("array").items(new StringSchema()).description("Agent codes"));
+        return schema;
+    }
+
+    private Schema<?> agencyResponseSchema() {
+        ObjectSchema schema = new ObjectSchema();
+        schema.addProperty("id", new Schema<>().type("integer").format("int64").description("Agency ID"));
+        schema.addProperty("name", new StringSchema().description("Agency name"));
+        schema.addProperty("address", new StringSchema().description("Agency address"));
+        schema.addProperty("active", new Schema<>().type("boolean").description("Active status"));
+        schema.addProperty("dailyLimit", new Schema<>().type("number").format("double").description("Daily transaction limit"));
+        schema.addProperty("countryIds", new Schema<>().type("array").items(new Schema<>().type("integer").format("int64")));
+        schema.addProperty("agentCodes", new Schema<>().type("array").items(new StringSchema()));
+        return schema;
+    }
+
+    private Schema<?> notificationRequestSchema() {
+
+        ObjectSchema schema = new ObjectSchema();
+
+        schema.addProperty(
+                "transferId",
+                new Schema<>()
+                        .type("integer")
+                        .format("int64")
+        );
+
+        schema.addProperty(
+                "channel",
+                new StringSchema()
+                        .example("SMS")
+        );
+
+        schema.addProperty(
+                "type",
+                new StringSchema()
+                        .example("STATUS_UPDATE")
+        );
+
+        schema.addProperty(
+                "message",
+                new StringSchema()
+                        .example("Transfer validated")
+        );
+
+        return schema;
+    }
+
+    private Schema<?> notificationResponseSchema() {
+
+        ObjectSchema schema = new ObjectSchema();
+
+        schema.addProperty("id",
+                new Schema<>()
+                        .type("integer")
+                        .format("int64"));
+
+        schema.addProperty("channel",
+                new StringSchema());
+
+        schema.addProperty("type",
+                new StringSchema());
+
+        schema.addProperty("message",
+                new StringSchema());
+
+        schema.addProperty("sentAt",
+                new StringSchema());
+
+        return schema;
+    }
+
+    private Schema<?> auditRequestSchema() {
+
+        ObjectSchema schema = new ObjectSchema();
+
+        schema.addProperty("action",
+                new StringSchema()
+                        .example("TRANSFER_CREATED"));
+
+        schema.addProperty("detail",
+                new StringSchema()
+                        .example("Transfer #1001 created"));
+
+        schema.addProperty("agencyId",
+                new Schema<>()
+                        .type("integer")
+                        .format("int64"));
+
+        schema.addProperty(
+                "agentCode",
+                new StringSchema()
+                        .example("AGT001"));
+
+        schema.addProperty("transferId",
+                new Schema<>()
+                        .type("integer")
+                        .format("int64"));
+
+        return schema;
+    }
+
+    private Schema<?> auditResponseSchema() {
+
+        ObjectSchema schema = new ObjectSchema();
+
+        schema.addProperty("id",
+                new Schema<>()
+                        .type("integer")
+                        .format("int64"));
+
+        schema.addProperty("action",
+                new StringSchema());
+
+        schema.addProperty("detail",
+                new StringSchema());
+
+        schema.addProperty("timeStamp",
+                new StringSchema());
+
+        schema.addProperty("agencyId",
+                new Schema<>()
+                        .type("integer")
+                        .format("int64"));
+
+        schema.addProperty(
+                "agentCode",
+                new StringSchema()
+                        .example("AGT001"));
+
+        schema.addProperty("transferId",
+                new Schema<>()
+                        .type("integer")
+                        .format("int64"));
+
+        return schema;
+    }
+
+    // ── Helpers ────────────────────────────────
 
     private RequestBody jsonBody(String schemaName) {
-        return new RequestBody().content(new Content().addMediaType("application/json",
-                new MediaType().schema(new Schema<>().$ref("#/components/schemas/" + schemaName))));
+        return new RequestBody()
+                .content(new Content().addMediaType("application/json",
+                        new MediaType().schema(new Schema<>().$ref("#/components/schemas/" + schemaName))));
     }
 
     private Parameter pathParam(String name, String description) {
-        return new Parameter().name(name).in("path").required(true)
-                .description(description).schema(new Schema<>().type("integer").format("int64"));
+        return new Parameter()
+                .name(name)
+                .in("path")
+                .required(true)
+                .description(description)
+                .schema(new Schema<>().type("integer").format("int64"));
     }
 
-    private Parameter queryParam(String name, String description) {
-        return new Parameter().name(name).in("query").required(true)
-                .description(description).schema(new Schema<>().type("number").format("double"));
-    }
 }

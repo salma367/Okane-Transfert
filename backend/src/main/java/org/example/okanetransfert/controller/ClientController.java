@@ -3,7 +3,9 @@ package org.example.okanetransfert.controller;
 import jakarta.validation.Valid;
 import org.example.okanetransfert.dto.request.UpdateUserRequestDTO;
 import org.example.okanetransfert.dto.response.ClientResponseDTO;
+import org.example.okanetransfert.security.CustomUserDetails;
 import org.example.okanetransfert.service.ClientService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -18,36 +20,26 @@ public class ClientController {
         this.clientService = clientService;
     }
 
-    /*
-     * Get client by id.
-     *
-     * For now:
-     * GET /api/clients/{id}
-     *
-     * Later with JWT, you can replace this with:
-     * GET /api/clients/me
-     */
-    @GetMapping("/{id}")
+    //Get client by id.
+
+
+    @GetMapping("/me")
     public ClientResponseDTO getClientById(
-            @PathVariable Long id
+            @AuthenticationPrincipal CustomUserDetails currentUser
     ) {
-        return clientService.getClientById(id);
+        Long clientId = clientService.getCurrentClientId(currentUser);
+        return clientService.getClientById(clientId);
     }
 
-    /*
-     * Update client profile.
-     *
-     * For now:
-     * PUT /api/clients/{id}/profile
-     *
-     * Later with JWT:
-     * PUT /api/clients/me/profile
-     */
-    @PutMapping("/{id}/profile")
+    // Update client profile.
+
+    @PutMapping("/me/profile")
     public ClientResponseDTO updateClientProfile(
-            @PathVariable Long id,
+            @AuthenticationPrincipal CustomUserDetails currentUser ,
             @Valid @RequestBody UpdateUserRequestDTO request
     ) {
-        return clientService.updateClientProfile(id, request);
+        Long clientId = clientService.getCurrentClientId(currentUser);
+        return clientService.updateClientProfile(clientId, request);
     }
+
 }

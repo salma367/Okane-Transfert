@@ -36,10 +36,9 @@ public class AgencyRequestDTO {
     private Set<Long> countryIds = new HashSet<>();
 
     /**
-     * IDs des agents associés à l'agence (optionnel selon ton flow).
-     * Si tu ne veux pas le gérer au create/update, tu peux l'enlever.
-     * IDs des agents (userId / PK de User), pas agentId métier.
+     * Codes des agents associés à l'agence (optionnel selon ton flow).
+     * Utilise agentCode comme identifiant fonctionnel du worker.
      */
     @Builder.Default
-    private Set<Long> agentIds = new HashSet<>();
+    private Set<String> agentCodes = new HashSet<>();
 }

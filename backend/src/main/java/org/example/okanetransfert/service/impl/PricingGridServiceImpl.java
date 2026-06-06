@@ -65,6 +65,38 @@ public class PricingGridServiceImpl implements PricingGridService {
                 .toList();
     }
 
+    //Update
+    @Override
+    public PricingGridResponseDTO updatePricingGrid(Long id, PricingGridRequestDTO dto) {
+
+        PricingGrid pricingGrid = pricingGridRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Pricing Grid not found"));
+
+        if (dto.getAmountMin() != null) {
+            pricingGrid.setAmountMin(dto.getAmountMin());
+        }
+
+        if (dto.getAmountMax() != null) {
+            pricingGrid.setAmountMax(dto.getAmountMax());
+        }
+
+        if (dto.getFixedCost() != null) {
+            pricingGrid.setFixedCost(dto.getFixedCost());
+        }
+
+        if (dto.getPercentageFee() != null) {
+            pricingGrid.setPercentageFee(dto.getPercentageFee());
+        }
+
+        if (dto.getAgencyShare() != null) {
+            pricingGrid.setAgencyShare(dto.getAgencyShare());
+        }
+
+        PricingGrid updated = pricingGridRepository.save(pricingGrid);
+
+        return PricingGridMapper.toDTO(updated);
+    }
+
     // DELETE
     @Override
     public void deletePricingGrid(Long id) {

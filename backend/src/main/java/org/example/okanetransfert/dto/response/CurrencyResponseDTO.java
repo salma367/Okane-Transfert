@@ -17,5 +17,5 @@ public class CurrencyResponseDTO {
 
     private Boolean active;
 
-    private double exchangeRate;
+    private Double exchangeRate;
 }
