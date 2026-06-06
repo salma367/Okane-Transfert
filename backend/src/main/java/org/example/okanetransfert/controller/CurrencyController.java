@@ -23,7 +23,7 @@ public class CurrencyController {
     }
 
     @GetMapping("/{id}")
-    public CurrencyResponseDTO getById(@PathVariable Long id) {
+    public CurrencyResponseDTO getById(@PathVariable("id") Long id) {
         return currencyService.getCurrencyById(id);
     }
 
@@ -33,13 +33,13 @@ public class CurrencyController {
     }
 
     @PutMapping("/{id}")
-    public CurrencyResponseDTO update(@PathVariable Long id,
+    public CurrencyResponseDTO update(@PathVariable("id") Long id,
                                       @RequestBody CurrencyRequestDTO dto) {
         return currencyService.updateCurrency(id, dto);
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable("id") Long id) {
         currencyService.deleteCurrency(id);
     }
 }

@@ -23,7 +23,7 @@ public class CorridorController {
     }
 
     @GetMapping("/{id}")
-    public CorridorResponseDTO getById(@PathVariable Long id) {
+    public CorridorResponseDTO getById(@PathVariable("id") Long id) {
         return corridorService.getCorridorById(id);
     }
 
@@ -33,7 +33,7 @@ public class CorridorController {
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable("id") Long id) {
         corridorService.deleteCorridor(id);
     }
 }

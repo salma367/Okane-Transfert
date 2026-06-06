@@ -25,7 +25,7 @@ public class PricingGridController {
 
     //Get by id
     @GetMapping("/{id}")
-    public PricingGridResponseDTO getById(@PathVariable Long id) {
+    public PricingGridResponseDTO getById(@PathVariable("id") Long id) {
         return pricingGridService.getPricingGridById(id);
     }
 
@@ -37,14 +37,14 @@ public class PricingGridController {
 
     //update
     @PutMapping("/{id}")
-    public PricingGridResponseDTO update(@PathVariable Long id,
+    public PricingGridResponseDTO update(@PathVariable("id") Long id,
                                       @RequestBody PricingGridRequestDTO dto) {
-        return pricingGridService.updatePricingGrids(id, dto);
+        return pricingGridService.updatePricingGrid(id, dto);
     }
 
     //delete
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable("id") Long id) {
         pricingGridService.deletePricingGrid(id);
     }
 }

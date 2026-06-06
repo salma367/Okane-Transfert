@@ -36,7 +36,7 @@ public class NotificationController {
 
     @GetMapping("/transfer/{transferId}")
     public ResponseEntity<List<NotificationResponseDTO>> getByTransfer(
-            @PathVariable Long transferId
+            @PathVariable("transferId") Long transferId
     ) {
         return ResponseEntity.ok(
                 notificationService.getByTransfer(transferId)

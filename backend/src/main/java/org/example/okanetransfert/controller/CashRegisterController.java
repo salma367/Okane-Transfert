@@ -46,28 +46,28 @@ public class CashRegisterController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CashRegisterResponseDTO> getById(@PathVariable Long id) {
+    public ResponseEntity<CashRegisterResponseDTO> getById(@PathVariable("id") Long id) {
         log.debug("Récupération caisse id={}", id);
         return ResponseEntity.ok(cashRegisterService.getById(id));
     }
 
     @GetMapping("/agent/{agentCode}")
     public ResponseEntity<List<CashRegisterResponseDTO>> findByAgentCode(
-            @PathVariable String agentCode) {
+            @PathVariable("agentCode") String agentCode) {
         log.debug("Récupération caisses pour agentCode={}", agentCode);
         return ResponseEntity.ok(cashRegisterService.findByAgentId(agentCode));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<CashRegisterResponseDTO> update(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @Valid @RequestBody CashRegisterRequestDTO dto) {
         log.info("Mise à jour caisse id={}", id);
         return ResponseEntity.ok(cashRegisterService.update(id, dto));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
         log.info("Suppression caisse id={}", id);
         cashRegisterService.delete(id);
         return ResponseEntity.noContent().build();
@@ -76,13 +76,13 @@ public class CashRegisterController {
     // ─── MÉTIER ──────────────────────────────────────────────────────────────
 
     @PostMapping("/{id}/close")
-    public ResponseEntity<CashRegisterResponseDTO> close(@PathVariable Long id) {
+    public ResponseEntity<CashRegisterResponseDTO> close(@PathVariable("id") Long id) {
         log.info("Fermeture caisse id={}", id);
         return ResponseEntity.ok(cashRegisterService.close(id));
     }
 
     @GetMapping("/{id}/balance")
-    public ResponseEntity<BigDecimal> getBalance(@PathVariable Long id) {
+    public ResponseEntity<BigDecimal> getBalance(@PathVariable("id") Long id) {
         log.debug("Calcul solde caisse id={}", id);
         return ResponseEntity.ok(cashRegisterService.calculateBalance(id));
     }
