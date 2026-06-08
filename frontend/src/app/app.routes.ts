@@ -2,25 +2,55 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
-    path: 'login-admin',
+    path: '',
+    redirectTo: 'auth/client/login',
+    pathMatch: 'full'
+  },
+
+  // New clean auth routes
+  {
+    path: 'auth/admin/login',
     loadComponent: () =>
       import('./auth/admin-auth/pages/login-admin.component').then(m => m.LoginAdminComponent)
   },
   {
-    path: 'login-agent',
+    path: 'auth/agent/login',
     loadComponent: () =>
       import('./auth/agent-auth/pages/login-agent.component').then(m => m.LoginAgentComponent)
   },
   {
-    path: 'login-client',
+    path: 'auth/client/login',
     loadComponent: () =>
       import('./auth/client-auth/pages/login-client.component').then(m => m.LoginClientComponent)
   },
   {
-    path: 'signup-client',
+    path: 'auth/client/signup',
     loadComponent: () =>
       import('./auth/client-auth/pages/signup-client.component').then(m => m.SignupClientComponent)
   },
+
+  // Old routes kept as redirects so your old links do not break
+  {
+    path: 'login-admin',
+    redirectTo: 'auth/admin/login',
+    pathMatch: 'full'
+  },
+  {
+    path: 'login-agent',
+    redirectTo: 'auth/agent/login',
+    pathMatch: 'full'
+  },
+  {
+    path: 'login-client',
+    redirectTo: 'auth/client/login',
+    pathMatch: 'full'
+  },
+  {
+    path: 'signup-client',
+    redirectTo: 'auth/client/signup',
+    pathMatch: 'full'
+  },
+
   {
     path: 'admin',
     loadComponent: () =>
@@ -28,41 +58,52 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        pathMatch: 'full',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
+      },
+      {
+        path: 'dashboard',
         loadComponent: () =>
           import('./admin/dashboard/pages/dashboard.page').then(m => m.DashboardPage)
-      }
-      ,
+      },
       {
         path: 'agencies',
-        loadComponent: () => import('./admin/agencies/pages/list.page').then(m => m.AgenciesListPage)
+        loadComponent: () =>
+          import('./admin/agencies/pages/list.page').then(m => m.AgenciesListPage)
       },
       {
         path: 'corridors',
-        loadComponent: () => import('./admin/corridors/pages/list.page').then(m => m.CorridorsListPage)
+        loadComponent: () =>
+          import('./admin/corridors/pages/list.page').then(m => m.CorridorsListPage)
       },
       {
         path: 'currencies',
-        loadComponent: () => import('./admin/currencies/pages/list.page').then(m => m.CurrenciesListPage)
+        loadComponent: () =>
+          import('./admin/currencies/pages/list.page').then(m => m.CurrenciesListPage)
       },
       {
         path: 'rates',
-        loadComponent: () => import('./admin/rates/pages/list.page').then(m => m.RatesListPage)
+        loadComponent: () =>
+          import('./admin/rates/pages/list.page').then(m => m.RatesListPage)
       },
       {
         path: 'fees',
-        loadComponent: () => import('./admin/fees/pages/list.page').then(m => m.FeesListPage)
+        loadComponent: () =>
+          import('./admin/fees/pages/list.page').then(m => m.FeesListPage)
       },
       {
         path: 'reports',
-        loadComponent: () => import('./admin/reports/pages/list.page').then(m => m.ReportsListPage)
+        loadComponent: () =>
+          import('./admin/reports/pages/list.page').then(m => m.ReportsListPage)
       },
       {
         path: 'audit',
-        loadComponent: () => import('./admin/audit/pages/list.page').then(m => m.AuditListPage)
+        loadComponent: () =>
+          import('./admin/audit/pages/list.page').then(m => m.AuditListPage)
       }
     ]
   },
+
   {
     path: 'agent',
     loadComponent: () =>
@@ -70,7 +111,11 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        pathMatch: 'full',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
+      },
+      {
+        path: 'dashboard',
         loadComponent: () =>
           import('./agent/dashboard/dashboard.page').then(m => m.AgentDashboardPage)
       },
@@ -111,6 +156,7 @@ export const routes: Routes = [
       }
     ]
   },
+
   {
     path: 'client',
     loadComponent: () =>
@@ -118,7 +164,11 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        pathMatch: 'full',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
+      },
+      {
+        path: 'dashboard',
         loadComponent: () =>
           import('./client/dashboard/dashboard.page').then(m => m.ClientDashboardPage)
       },
@@ -149,5 +199,9 @@ export const routes: Routes = [
       }
     ]
   },
-  { path: '', redirectTo: 'login-client', pathMatch: 'full' }
+
+  {
+    path: '**',
+    redirectTo: 'auth/client/login'
+  }
 ];
