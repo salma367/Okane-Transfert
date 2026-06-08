@@ -8,6 +8,8 @@ import org.example.okanetransfert.service.ClientService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/clients")
 public class ClientController {
@@ -21,14 +23,18 @@ public class ClientController {
     }
 
     //Get client by id.
-
-
     @GetMapping("/me")
     public ClientResponseDTO getClientById(
             @AuthenticationPrincipal CustomUserDetails currentUser
     ) {
         Long clientId = clientService.getCurrentClientId(currentUser);
         return clientService.getClientById(clientId);
+    }
+
+    // GET ALL CLIENTS (FOR TRANSFER MODULE)
+    @GetMapping
+    public List<ClientResponseDTO> getAllClients() {
+        return clientService.getAllClients();
     }
 
     // Update client profile.

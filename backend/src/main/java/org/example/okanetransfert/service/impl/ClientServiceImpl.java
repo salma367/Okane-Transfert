@@ -14,6 +14,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @Transactional
 public class ClientServiceImpl implements ClientService {
@@ -35,7 +37,15 @@ public class ClientServiceImpl implements ClientService {
         this.passwordEncoder = passwordEncoder;
     }
 
-
+    @Override
+    @Transactional(readOnly = true)
+    public List<ClientResponseDTO> getAllClients() {
+        return clientRepository.findAll()
+                .stream()
+                .filter(c -> c.getRole() == RoleUser.CLIENT)
+                .map(userMapper::toClientResponseDTO)
+                .toList();
+    }
 
     @Override
     @Transactional(readOnly = true)
