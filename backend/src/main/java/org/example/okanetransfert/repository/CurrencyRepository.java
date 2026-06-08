@@ -9,7 +9,7 @@ import java.util.Optional;
 public interface CurrencyRepository
         extends JpaRepository<Currency, Long> {
 
-    Optional<Currency> findByCode(Long code);
+    Optional<Currency> findByCode(String code);
 
     List<Currency> findByActiveTrue();
 

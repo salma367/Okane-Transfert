@@ -7,17 +7,35 @@
 
   <section class="card">
     <h2>Connexion client</h2>
-    <label>
-      <span>Email</span>
-      <input type="email" placeholder="client@example.com" />
-    </label>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label>
+        <span>Email</span>
+        <input
+          type="email"
+          placeholder="client@example.com"
+          formControlName="email"
+        />
+      </label>
 
-    <label>
-      <span>Mot de passe</span>
-      <input type="password" placeholder="••••••••" />
-    </label>
+      <label>
+        <span>Mot de passe</span>
+        <input
+          type="password"
+          placeholder="••••••••"
+          formControlName="password"
+        />
+      </label>
 
-    <button type="button">Se connecter</button>
+      <p class="error" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </p>
+
+      <button type="submit" [disabled]="loading">
+        {{ loading ? 'Connexion...' : 'Se connecter' }}
+      </button>
+    </form>
+
+    
     <a routerLink="/client">Accéder au dashboard</a>
     <a routerLink="/signup-client">Créer un compte client</a>
   </section>

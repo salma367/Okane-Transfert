@@ -2,7 +2,16 @@
   display: block;
   min-height: 100vh;
 }
+.error {
+  color: #dc2626;
+  font-size: 0.85rem;
+  margin: 6px 0 10px;
+}
 
+button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
 .auth-shell {
   min-height: 100vh;
   display: grid;
