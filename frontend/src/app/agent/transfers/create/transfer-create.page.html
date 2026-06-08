@@ -1,22 +1,48 @@
 <section class="panel">
+
   <div class="header">
     <div>
       <h2>Créer un transfert</h2>
-      <p>Saisie rapide d’un nouveau transfert client.</p>
+      <p>Nouveau transfert agent</p>
     </div>
     <a routerLink="/agent" class="back-link">Retour</a>
   </div>
 
-  <div class="form-grid">
-    <label><span>Nom client</span><input type="text" placeholder="Jean Dupont" /></label>
-    <label><span>Téléphone</span><input type="tel" placeholder="+33 6 00 00 00 00" /></label>
-    <label><span>Pays départ</span><input type="text" placeholder="France" /></label>
-    <label><span>Pays arrivée</span><input type="text" placeholder="Sénégal" /></label>
-    <label><span>Montant</span><input type="number" placeholder="250" /></label>
-    <label><span>Devise</span><input type="text" placeholder="EUR" /></label>
-  </div>
+  <label>
+    Sender
+    <select [(ngModel)]="form.senderId">
+      <option *ngFor="let c of clients" [value]="c.id">
+        {{ c.firstName }} {{ c.lastName }}
+      </option>
+    </select>
+  </label>
 
-  <label class="full"><span>Note</span><textarea rows="4" placeholder="Informations complémentaires..."></textarea></label>
+  <label>
+    Beneficiary
+    <select [(ngModel)]="form.beneficiaryId">
+      <option *ngFor="let c of clients" [value]="c.id">
+        {{ c.firstName }} {{ c.lastName }}
+      </option>
+    </select>
+  </label>
 
-  <button type="button">Enregistrer le transfert</button>
+  <label>
+    Amount
+    <input type="number" [(ngModel)]="form.sentAmount">
+  </label>
+
+  <label>
+    Sending Currency ID
+    <input type="number" [(ngModel)]="form.sendingCurrencyId">
+  </label>
+
+  <label>
+    Receiving Currency ID
+    <input type="number" [(ngModel)]="form.receivedCurrencyId">
+  </label>
+
+  <button (click)="submit()">
+    Create Transfer
+  </button>
+
 </section>

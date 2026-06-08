@@ -1,31 +1,24 @@
 <section class="panel">
+
   <div class="header">
     <div>
-      <h2>Historique des transferts</h2>
-      <p>Liste des opérations traitées aujourd’hui.</p>
+      <h2>Historique transferts</h2>
     </div>
     <a routerLink="/agent" class="back-link">Retour</a>
   </div>
 
-  <div class="row">
+  <div *ngFor="let t of transfers" class="row">
+
     <div>
-      <strong>TR-2001</strong>
-      <p>Jean Dupont · Validé · €320</p>
+      <strong>{{ t.payoutCode }}</strong>
+      <p>
+        {{ t.senderName }} → {{ t.beneficiaryName }}
+        · {{ t.sentAmount }} {{ t.sendingCurrency }}
+      </p>
     </div>
-    <span class="ok">Terminé</span>
+
+    <span>{{ t.status }}</span>
+
   </div>
-  <div class="row">
-    <div>
-      <strong>TR-2002</strong>
-      <p>Amina Diallo · En attente · €250</p>
-    </div>
-    <span class="wait">En cours</span>
-  </div>
-  <div class="row">
-    <div>
-      <strong>TR-2003</strong>
-      <p>Mamadou Sarr · Validé · €150</p>
-    </div>
-    <span class="ok">Terminé</span>
-  </div>
+
 </section>
