@@ -1,14 +1,15 @@
 import { Injectable } from '@angular/core';
 import { Api } from '../../core/services/api';
+import { Currency } from '../models/currency';
 
 @Injectable({
   providedIn: 'root'
 })
-export class ClientService {
+export class CurrencyService {
 
   constructor(private api: Api) {}
 
-  getAllClients() {
-    return this.api.get<any[]>('/clients');
+  getAllCurrencies() {
+    return this.api.get<Currency[]>('/currencies');
   }
 }

@@ -14,6 +14,10 @@ export class TransferService {
     return this.api.post<TransferResponse>('/transfers', data);
   }
 
+  getByCode(code: string) {
+    return this.api.get<TransferResponse>(`/transfers/code/${code}`);
+  } 
+
   getByAgent(agentId: number) {
     return this.api.get<TransferResponse[]>(`/transfers/agent/${agentId}`);
   }

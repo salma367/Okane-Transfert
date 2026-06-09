@@ -23,7 +23,7 @@ public class TransferServiceImpl implements TransferService {
     //On n'utilise pas Autowired car on a l'annotation de lombok @RequiredArgsConstructor
     private final TransferRepository transferRepository;
     private final ClientRepository clientRepository;
-    private final AgentRepository agentRepository;
+    private final UserRepository userRepository;
     private final CurrencyRepository currencyRepository;
     private final PricingGridRepository pricingGridRepository;
 
@@ -34,8 +34,10 @@ public class TransferServiceImpl implements TransferService {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String email = auth.getName();
 
-        Agent agent = agentRepository.findByEmail(email)
+        User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Agent not found"));
+
+        Agent agent = (Agent) user;
 
         // VALIDATION METIER
         if (dto.getSentAmount() <= 0) {

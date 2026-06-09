@@ -6,7 +6,7 @@ import { HttpClient } from '@angular/common/http';
 })
 export class Api {
 
-  private baseUrl = 'http://localhost:8080/Okane_Transfert_war_exploded /api';
+  private baseUrl = 'http://localhost:8080/Okane_Transfert_war_exploded/api';
 
   constructor(private http: HttpClient) {}
 

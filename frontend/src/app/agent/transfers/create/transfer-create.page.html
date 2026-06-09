@@ -1,48 +1,85 @@
 <section class="panel">
 
   <div class="header">
-    <div>
-      <h2>Créer un transfert</h2>
-      <p>Nouveau transfert agent</p>
-    </div>
-    <a routerLink="/agent" class="back-link">Retour</a>
+    <h2>Create Transfer</h2>
   </div>
 
-  <label>
-    Sender
-    <select [(ngModel)]="form.senderId">
-      <option *ngFor="let c of clients" [value]="c.id">
-        {{ c.firstName }} {{ c.lastName }}
-      </option>
-    </select>
-  </label>
+  <div class="form-grid">
 
-  <label>
-    Beneficiary
-    <select [(ngModel)]="form.beneficiaryId">
-      <option *ngFor="let c of clients" [value]="c.id">
-        {{ c.firstName }} {{ c.lastName }}
-      </option>
-    </select>
-  </label>
+    <!-- SENDER -->
+    <label>
+      <span>Sender</span>
+      <select [(ngModel)]="form.senderId">
+        <option [ngValue]="0" disabled>Select sender</option>
+        <option *ngFor="let c of clients" [ngValue]="c.id">
+          {{ c.firstName }} {{ c.lastName }}
+        </option>
+      </select>
+    </label>
 
-  <label>
-    Amount
-    <input type="number" [(ngModel)]="form.sentAmount">
-  </label>
+    <!-- BENEFICIARY -->
+    <label>
+      <span>Beneficiary</span>
+      <select [(ngModel)]="form.beneficiaryId">
+        <option [ngValue]="0" disabled>Select beneficiary</option>
+        <option *ngFor="let c of clients" [ngValue]="c.id">
+          {{ c.firstName }} {{ c.lastName }}
+        </option>
+      </select>
+    </label>
 
-  <label>
-    Sending Currency ID
-    <input type="number" [(ngModel)]="form.sendingCurrencyId">
-  </label>
+    <!-- AMOUNT -->
+    <label>
+      <span>Amount</span>
+      <input type="number" [(ngModel)]="form.sentAmount">
+    </label>
 
-  <label>
-    Receiving Currency ID
-    <input type="number" [(ngModel)]="form.receivedCurrencyId">
-  </label>
+    <!-- SENDING CURRENCY -->
+    <label>
+      <span>Sending Currency</span>
+      <select [(ngModel)]="form.sendingCurrencyId">
+        <option [ngValue]="0" disabled>Select currency</option>
+        <option *ngFor="let currency of currencies" [ngValue]="currency.id">
+          {{ currency.code }}
+        </option>
+      </select>
+    </label>
 
-  <button (click)="submit()">
-    Create Transfer
+    <!-- RECEIVING CURRENCY -->
+    <label>
+      <span>Receiving Currency</span>
+      <select [(ngModel)]="form.receivedCurrencyId">
+        <option [ngValue]="0" disabled>Select currency</option>
+        <option *ngFor="let currency of currencies" [ngValue]="currency.id">
+          {{ currency.code }}
+        </option>
+      </select>
+    </label>
+
+    <!-- PAYOUT -->
+    <label>
+      <span>Payout Method</span>
+      <select [(ngModel)]="form.payoutMethod">
+        <option value="CASH">CASH</option>
+        <option value="MOBILE_MONEY">MOBILE MONEY</option>
+      </select>
+    </label>
+
+  </div>
+
+  <!-- BUTTON -->
+  <button (click)="submit()" [disabled]="loading">
+    {{ loading ? 'Creating...' : 'Create Transfer' }}
   </button>
+
+  <!-- SUCCESS -->
+  <p class="success" *ngIf="successMessage">
+    {{ successMessage }}
+  </p>
+
+  <!-- ERROR -->
+  <p class="error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </p>
 
 </section>
