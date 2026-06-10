@@ -17,7 +17,6 @@ export class TransferHistoryPage implements OnInit {
   transfers: TransferResponse[] = [];
 
   loading = false;
-
   successMessage = '';
   errorMessage = '';
 
@@ -31,7 +30,6 @@ export class TransferHistoryPage implements OnInit {
   }
 
   loadTransfers(): void {
-
     this.loading = true;
     this.errorMessage = '';
 
@@ -40,53 +38,40 @@ export class TransferHistoryPage implements OnInit {
         this.transfers = data;
         this.loading = false;
       },
-
       error: (err) => {
         console.error(err);
-        this.errorMessage = 'Unable to load transfers';
+        this.errorMessage = err.error?.message || 'Unable to load transfers';
         this.loading = false;
       }
     });
   }
 
   cancelTransfer(id: number): void {
-
-    if (!confirm('Cancel this transfer ?')) {
-      return;
-    }
+    if (!confirm('Cancel this transfer ?')) return;
 
     this.transferService.cancelTransfer(id).subscribe({
-
       next: () => {
-
         this.successMessage = 'Transfer canceled successfully';
-
         this.loadTransfers();
 
         setTimeout(() => {
           this.successMessage = '';
-        }, 3000);
+        }, 2500);
       },
-
       error: (err) => {
-
         console.error(err);
-
-        this.errorMessage =
-          err.error?.message ??
-          'Unable to cancel transfer';
+        this.errorMessage = err.error?.message || 'Unable to cancel transfer';
 
         setTimeout(() => {
           this.errorMessage = '';
-        }, 3000);
+        }, 2500);
       }
     });
   }
 
   goToPayPage(payoutCode: string): void {
-    this.router.navigate([
-      '/agent/transfers/pay',
-      payoutCode
-    ]);
+    this.router.navigate(['/agent/transfers/receive'], {
+      queryParams: { code: payoutCode }
+    });
   }
 }

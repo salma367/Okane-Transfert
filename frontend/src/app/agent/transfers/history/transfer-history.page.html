@@ -4,110 +4,67 @@
     <h2>Transfer History</h2>
   </div>
 
-  @if (successMessage) {
-    <p class="success">
-      {{ successMessage }}
-    </p>
-  }
-
-  @if (errorMessage) {
-    <p class="error">
-      {{ errorMessage }}
-    </p>
-  }
-
   @if (loading) {
+    <p class="loading">Loading transfers...</p>
+  }
 
-    <p>Loading transfers...</p>
+  @if (!loading && transfers.length === 0) {
+    <p class="empty">No transfers found</p>
+  }
 
-  } @else {
+  @if (!loading && transfers.length > 0) {
 
     <table class="table">
 
       <thead>
-
         <tr>
           <th>Code</th>
           <th>Sender</th>
           <th>Beneficiary</th>
-          <th>Sent</th>
-          <th>Received</th>
+          <th>Amount</th>
           <th>Cost</th>
           <th>Status</th>
           <th>Date</th>
           <th>Actions</th>
         </tr>
-
       </thead>
 
       <tbody>
 
-        @for (transfer of transfers; track transfer.id) {
+        @for (t of transfers; track t.id) {
 
           <tr>
 
+            <td>{{ t.payoutCode }}</td>
+            <td>{{ t.senderName }}</td>
+            <td>{{ t.beneficiaryName }}</td>
+
             <td>
-              {{ transfer.payoutCode }}
+              {{ t.sentAmount }} {{ t.sendingCurrency }}
             </td>
 
-            <td>
-              {{ transfer.senderName }}
-            </td>
+            <td>{{ t.cost }}</td>
 
             <td>
-              {{ transfer.beneficiaryName }}
-            </td>
-
-            <td>
-              {{ transfer.sentAmount }}
-              {{ transfer.sendingCurrency }}
-            </td>
-
-            <td>
-              {{ transfer.receivedAmount }}
-              {{ transfer.receivedCurrency }}
-            </td>
-
-            <td>
-              {{ transfer.cost }}
-            </td>
-
-            <td>
-
-              <span
-                class="status"
-                [class.pending]="transfer.status === 'PENDING'"
-                [class.paid]="transfer.status === 'PAID'"
-                [class.canceled]="transfer.status === 'CANCELED'">
-
-                {{ transfer.status }}
-
+              <span class="status" [class]="t.status.toLowerCase()">
+                {{ t.status }}
               </span>
-
             </td>
 
-            <td>
-              {{ transfer.createdAt | date:'short' }}
-            </td>
+            <td>{{ t.createdAt | date:'short' }}</td>
 
-            <td>
+            <td class="actions">
 
-              @if (transfer.status === 'PENDING') {
+              @if (t.status === 'PENDING') {
 
-                <button
-                  class="cancel-btn"
-                  (click)="cancelTransfer(transfer.id)">
-
+                <button class="btn cancel"
+                        (click)="cancelTransfer(t.id)">
                   Cancel
-
                 </button>
 
-                <button
-                  class="pay-btn"
-                  (click)="goToPayPage(transfer.payoutCode)">
-
+                <button class="btn pay"
+                        (click)="goToPayPage(t.payoutCode)">
                   Pay
-
                 </button>
 
               }
@@ -121,16 +78,6 @@
       </tbody>
 
     </table>
-
-    @if (transfers.length === 0) {
-
-      <p class="empty">
-
-        No transfers found.
-
-      </p>
-
-    }
 
   }
 
