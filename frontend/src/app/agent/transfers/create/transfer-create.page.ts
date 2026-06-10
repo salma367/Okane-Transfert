@@ -13,7 +13,7 @@ import { Currency } from '../../../shared/models/currency';
 @Component({
   selector: 'app-transfer-create-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './transfer-create.page.html',
   styleUrl: './transfer-create.page.css'
 })
@@ -75,7 +75,7 @@ export class TransferCreatePage implements OnInit {
     this.transferService.createTransfer(this.form).subscribe({
       next: (res) => {
 
-        this.successMessage = `Transfer created successfully. Code: ${res.payoutCode}`;
+        this.successMessage = `Transfer created successfully. Payout Code: ${res.payoutCode}`;
 
         // RESET PROPRE
         this.form = this.getEmptyForm();

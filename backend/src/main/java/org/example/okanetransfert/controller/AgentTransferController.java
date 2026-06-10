@@ -36,12 +36,12 @@ public class AgentTransferController {
         return transferService.getByCode(payoutCode);
     }
 
-    @GetMapping("/agent/{agentId}")
-    public List<TransferResponseDTO> getTransfersByAgent(
-            @PathVariable("agentId") Long agentId
-    ) {
-        return transferService.getByAgent(agentId);
-    }
+//    @GetMapping("/agent/{agentId}")
+//    public List<TransferResponseDTO> getTransfersByAgent(
+//            @PathVariable("agentId") Long agentId
+//    ) {
+//        return transferService.getByAgent(agentId);
+//    }
     // cancel only if the status is not paid
     // same as payment, we should know who can actually cancel the transfer
     @PatchMapping("/{transferId}/cancel")

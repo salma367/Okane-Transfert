@@ -1,24 +1,137 @@
 <section class="panel">
 
   <div class="header">
-    <div>
-      <h2>Historique transferts</h2>
-    </div>
-    <a routerLink="/agent" class="back-link">Retour</a>
+    <h2>Transfer History</h2>
   </div>
 
-  <div *ngFor="let t of transfers" class="row">
+  @if (successMessage) {
+    <p class="success">
+      {{ successMessage }}
+    </p>
+  }
 
-    <div>
-      <strong>{{ t.payoutCode }}</strong>
-      <p>
-        {{ t.senderName }} → {{ t.beneficiaryName }}
-        · {{ t.sentAmount }} {{ t.sendingCurrency }}
+  @if (errorMessage) {
+    <p class="error">
+      {{ errorMessage }}
+    </p>
+  }
+
+  @if (loading) {
+
+    <p>Loading transfers...</p>
+
+  } @else {
+
+    <table class="table">
+
+      <thead>
+
+        <tr>
+          <th>Code</th>
+          <th>Sender</th>
+          <th>Beneficiary</th>
+          <th>Sent</th>
+          <th>Received</th>
+          <th>Cost</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+
+      </thead>
+
+      <tbody>
+
+        @for (transfer of transfers; track transfer.id) {
+
+          <tr>
+
+            <td>
+              {{ transfer.payoutCode }}
+            </td>
+
+            <td>
+              {{ transfer.senderName }}
+            </td>
+
+            <td>
+              {{ transfer.beneficiaryName }}
+            </td>
+
+            <td>
+              {{ transfer.sentAmount }}
+              {{ transfer.sendingCurrency }}
+            </td>
+
+            <td>
+              {{ transfer.receivedAmount }}
+              {{ transfer.receivedCurrency }}
+            </td>
+
+            <td>
+              {{ transfer.cost }}
+            </td>
+
+            <td>
+
+              <span
+                class="status"
+                [class.pending]="transfer.status === 'PENDING'"
+                [class.paid]="transfer.status === 'PAID'"
+                [class.canceled]="transfer.status === 'CANCELED'">
+
+                {{ transfer.status }}
+
+              </span>
+
+            </td>
+
+            <td>
+              {{ transfer.createdAt | date:'short' }}
+            </td>
+
+            <td>
+
+              @if (transfer.status === 'PENDING') {
+
+                <button
+                  class="cancel-btn"
+                  (click)="cancelTransfer(transfer.id)">
+
+                  Cancel
+
+                </button>
+
+                <button
+                  class="pay-btn"
+                  (click)="goToPayPage(transfer.payoutCode)">
+
+                  Pay
+
+                </button>
+
+              }
+
+            </td>
+
+          </tr>
+
+        }
+
+      </tbody>
+
+    </table>
+
+    @if (transfers.length === 0) {
+
+      <p class="empty">
+
+        No transfers found.
+
       </p>
-    </div>
 
-    <span>{{ t.status }}</span>
+    }
 
-  </div>
+  }
 
 </section>

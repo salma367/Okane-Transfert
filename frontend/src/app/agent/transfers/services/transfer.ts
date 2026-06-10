@@ -18,19 +18,19 @@ export class TransferService {
     return this.api.get<TransferResponse>(`/transfers/code/${code}`);
   } 
 
-  getByAgent(agentId: number) {
-    return this.api.get<TransferResponse[]>(`/transfers/agent/${agentId}`);
-  }
-
-  payTransfer(code: string) {
-    return this.api.post<TransferResponse>(
-      `/transfers/pay?payoutCode=${code}`,
-      {}
-    );
+  getAgentTransfers() {
+    return this.api.get<TransferResponse[]>('/transfers/my-transfers');
   }
 
   cancelTransfer(id: number) {
-    return this.api.put<TransferResponse>(`/transfers/${id}/cancel`, {});
+    return this.api.put(`/transfers/${id}/cancel`, {});
+  }
+
+  payTransfer(payoutCode: string) {
+    return this.api.post(
+      `/transfers/pay?payoutCode=${payoutCode}`,
+      {}
+    );
   }
 
   getAll() {

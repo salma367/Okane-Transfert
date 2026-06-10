@@ -98,8 +98,22 @@ public class TransferServiceImpl implements TransferService {
     @Override
     public TransferResponseDTO payTransfer(String payoutCode) {
 
+        Authentication auth =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        String email = auth.getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Agent not found"));
+
+        Agent agent = (Agent) user;
+
         Transfer transfer = transferRepository.findByPayoutCode(payoutCode)
                 .orElseThrow(() -> new RuntimeException("Transfer not found"));
+
+        if (!transfer.getAgent().getId().equals(agent.getId())) {
+            throw new RuntimeException("You cannot pay this transfer");
+        }
 
         if (transfer.getStatus() != TransferStatus.PENDING) {
             throw new RuntimeException("Transfer cannot be paid! Only pending transfers can be paid.");
@@ -113,8 +127,22 @@ public class TransferServiceImpl implements TransferService {
     @Override
     public TransferResponseDTO cancelTransfer(Long transferId) {
 
+        Authentication auth =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        String email = auth.getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Agent not found"));
+
+        Agent agent = (Agent) user;
+
         Transfer transfer = transferRepository.findById(transferId)
                 .orElseThrow(() -> new RuntimeException("Transfer not found"));
+
+        if (!transfer.getAgent().getId().equals(agent.getId())) {
+            throw new RuntimeException("You cannot cancel this transfer");
+        }
 
         if (transfer.getStatus() == TransferStatus.PAID) {
             throw new RuntimeException("Cannot cancel a paid transfer! Only pending transfers can be canceled");
@@ -161,9 +189,22 @@ public class TransferServiceImpl implements TransferService {
                 .toList();
     }
 
+    // To get Agent's transfers
     @Override
-    public List<TransferResponseDTO> getByAgent(Long agentId) {
-        return transferRepository.findByAgent_Id(agentId)
+    public List<TransferResponseDTO> getAgentTransfers() {
+
+        Authentication auth =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        String email = auth.getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Agent not found"));
+
+        Agent agent = (Agent) user;
+
+        return transferRepository
+                .findByAgent_IdOrderByCreatedAtDesc(agent.getId())
                 .stream()
                 .map(TransferMapper::toDTO)
                 .toList();

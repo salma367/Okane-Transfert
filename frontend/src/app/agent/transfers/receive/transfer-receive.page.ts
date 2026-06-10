@@ -17,11 +17,4 @@ export class TransferReceivePage {
 
   constructor(private transferService: TransferService) {}
 
-  payTransfer() {
-    this.transferService.payTransfer(this.payoutCode).subscribe({
-      next: (res) => {
-        alert('Paid: ' + res.payoutCode);
-      }
-    });
-  }
 }
