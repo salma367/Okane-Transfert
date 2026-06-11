@@ -20,4 +20,6 @@ public interface TransferRepository extends JpaRepository<Transfer, Long> {
     List<Transfer> findByAgent_Id(Long agentId);
 
     List<Transfer> findByAgent_IdOrderByCreatedAtDesc(Long agentId);
+
+    List<Transfer> findBySender_IdOrBeneficiary_Id(Long senderId, Long beneficiaryId);
 }

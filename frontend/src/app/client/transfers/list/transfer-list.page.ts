@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TransferService } from '../../../agent/transfers/services/transfer';
-import { TransferResponse } from '../../../agent/transfers/models/transfer-response';
+import { Router } from '@angular/router';
+import { TransferService } from '../services/transfer';
+import { TransferResponse } from '../models/transfer-response';
 
 @Component({
   selector: 'app-transfer-list-page',
@@ -13,29 +14,32 @@ import { TransferResponse } from '../../../agent/transfers/models/transfer-respo
 export class TransferListPage implements OnInit {
 
   transfers: TransferResponse[] = [];
+  loading = false;
 
-  constructor(private transferService: TransferService) {}
+  constructor(
+    private transferService: TransferService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
-    this.loadTransfers();
+    this.load();
   }
 
-  loadTransfers() {
-    this.transferService.getAll().subscribe({
-      next: (data) => this.transfers = data,
-      error: (err) => console.error(err)
+  load() {
+    this.loading = true;
+
+    this.transferService.getMyTransfers().subscribe({
+      next: (data) => {
+        this.transfers = data;
+        this.loading = false;
+      },
+      error: () => {
+        this.loading = false;
+      }
     });
   }
 
-  pay(code: string) {
-    this.transferService.payTransfer(code).subscribe({
-      next: () => this.loadTransfers()
-    });
-  }
-
-  cancel(id: number) {
-    this.transferService.cancelTransfer(id).subscribe({
-      next: () => this.loadTransfers()
-    });
+  goDetails(code: string) {
+    this.router.navigate(['/client/transfers/details', code]);
   }
 }

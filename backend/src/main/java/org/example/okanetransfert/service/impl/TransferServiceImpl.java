@@ -189,6 +189,24 @@ public class TransferServiceImpl implements TransferService {
                 .toList();
     }
 
+    public List<TransferResponseDTO> getClientTransfers() {
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Client client = (Client) user;
+
+        return transferRepository.findBySender_IdOrBeneficiary_Id(
+                        client.getId(),
+                        client.getId()
+                ).stream()
+                .map(TransferMapper::toDTO)
+                .toList();
+    }
+
     // To get Agent's transfers
     @Override
     public List<TransferResponseDTO> getAgentTransfers() {

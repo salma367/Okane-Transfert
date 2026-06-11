@@ -57,6 +57,11 @@ public class TransferController {
         return transferService.getAgentTransfers();
     }
 
+    @GetMapping("/my-client-transfers")
+    public List<TransferResponseDTO> getMyClientTransfers() {
+        return transferService.getClientTransfers();
+    }
+
     // GET BY SENDER
     @GetMapping("/sender/{senderId}")
     public List<TransferResponseDTO> getBySender(

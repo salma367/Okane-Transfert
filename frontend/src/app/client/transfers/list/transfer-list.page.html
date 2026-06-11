@@ -1,17 +1,62 @@
-<div class="panel">
-  <h2>Mes transferts</h2>
-  <div class="row">
-    <div>
-      <strong>TR-3001</strong>
-      <p>Paris → Dakar</p>
-    </div>
-    <span>En attente</span>
+<section class="panel">
+
+  <div class="header">
+    <h2>My Transfers</h2>
   </div>
-  <div class="row">
-    <div>
-      <strong>TR-3002</strong>
-      <p>Lyon → Bamako</p>
-    </div>
-    <span>Validé</span>
-  </div>
-</div>
+
+  @if (loading) {
+    <p>Loading...</p>
+  } @else {
+
+    <table class="table">
+
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Beneficiary</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        @for (t of transfers; track t.id) {
+          <tr>
+
+            <td>{{ t.payoutCode }}</td>
+            <td>{{ t.beneficiaryName }}</td>
+
+            <td>
+              {{ t.sentAmount }} {{ t.sendingCurrency }}
+            </td>
+
+            <td>
+              <span class="status"
+                [class.pending]="t.status === 'PENDING'"
+                [class.paid]="t.status === 'PAID'"
+                [class.canceled]="t.status === 'CANCELED'">
+                {{ t.status }}
+              </span>
+            </td>
+
+            <td>{{ t.createdAt | date:'short' }}</td>
+
+            <td>
+              <button (click)="goDetails(t.payoutCode)">
+                Details
+              </button>
+            </td>
+
+          </tr>
+        }
+
+      </tbody>
+
+    </table>
+
+  }
+
+</section>

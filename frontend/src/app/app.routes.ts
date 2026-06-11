@@ -178,12 +178,14 @@ export const routes: Routes = [
           {
             path: '',
             loadComponent: () =>
-              import('./client/transfers/list/transfer-list.page').then(m => m.TransferListPage)
+              import('./client/transfers/list/transfer-list.page')
+                .then(m => m.TransferListPage)
           },
           {
-            path: 'details',
+            path: 'details/:code',
             loadComponent: () =>
-              import('./client/transfers/details/transfer-details.page').then(m => m.TransferDetailsPage)
+              import('./client/transfers/details/transfer-details.page')
+                .then(m => m.TransferDetailsPage)
           }
         ]
       },
