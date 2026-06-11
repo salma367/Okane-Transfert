@@ -5,6 +5,7 @@ target/
 .kotlin
 
 src/main/resources/application.properties
+src/main/resources/application.proprities
 
 ### IntelliJ IDEA ###
 .idea/modules.xml
