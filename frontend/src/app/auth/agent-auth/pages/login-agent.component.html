@@ -7,17 +7,47 @@
 
   <section class="card">
     <h2>Connexion agent</h2>
-    <label>
-      <span>Email</span>
-      <input type="email" placeholder="agent@okanetransfert.com" />
-    </label>
 
-    <label>
-      <span>Mot de passe</span>
-      <input type="password" placeholder="••••••••" />
-    </label>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label>
+        <span>Email</span>
+        <input
+          type="email"
+          placeholder="agent@okanetransfert.com"
+          formControlName="email"
+        />
+      </label>
 
-    <button type="button">Se connecter</button>
-    <a routerLink="/agent">Accéder au dashboard</a>
+      <small
+        class="error"
+        *ngIf="form.controls.email.touched && form.controls.email.invalid"
+      >
+        Email obligatoire et valide.
+      </small>
+
+      <label>
+        <span>Mot de passe</span>
+        <input
+          type="password"
+          placeholder="••••••••"
+          formControlName="password"
+        />
+      </label>
+
+      <small
+        class="error"
+        *ngIf="form.controls.password.touched && form.controls.password.invalid"
+      >
+        Mot de passe obligatoire.
+      </small>
+
+      <p class="error" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </p>
+
+      <button type="submit" [disabled]="loading">
+        {{ loading ? 'Connexion...' : 'Se connecter' }}
+      </button>
+    </form>
   </section>
 </div>
