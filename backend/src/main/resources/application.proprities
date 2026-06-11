@@ -1,0 +1,10 @@
+app.datasource.driver-class-name=org.postgresql.Driver
+app.datasource.url=jdbc:postgresql://localhost:5432/okanetransfert
+app.datasource.username=postgres
+app.datasource.password=tifawt
+app.jpa.dialect=org.hibernate.dialect.PostgreSQLDialect
+app.jpa.hbm2ddl.auto=update
+app.jpa.show-sql=true
+# JWT Configuration
+jwt.secret=thisIsMysecregtfrdesww233eggtffeeddgkjjhhtdhttebd54ndhdhfhhhshs8877465sbbdd
+jwt.expiration=3600000
