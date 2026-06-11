@@ -1,53 +1,83 @@
-<div class="page-header">
-  <div>
-    <h2>Dashboard admin</h2>
-    <p>Vue d’ensemble de l’activité Okane Transfert.</p>
+<ng-container *ngIf="vm$ | async as vm; else loading">
+  <div class="page-header">
+    <div>
+      <h2>Dashboard admin</h2>
+      <p>Vue d'ensemble de l'activite Okane Transfert.</p>
+    </div>
   </div>
-</div>
 
-<div class="stats-grid">
-  <div class="stat-card">
-    <span>Transferts</span>
-    <strong>128</strong>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span>Total Agencies</span>
+      <strong>{{ vm.totalAgencies }}</strong>
+    </div>
+    <div class="stat-card">
+      <span>Total Agents</span>
+      <strong>{{ vm.totalAgents }}</strong>
+    </div>
+    <div class="stat-card">
+      <span>Total Transfers</span>
+      <strong>{{ vm.totalTransfers }}</strong>
+    </div>
+    <div class="stat-card">
+      <span>Total Revenue</span>
+      <strong>{{ vm.totalRevenue | number:'1.0-2' }}</strong>
+    </div>
   </div>
-  <div class="stat-card">
-    <span>Clients actifs</span>
-    <strong>54</strong>
-  </div>
-  <div class="stat-card">
-    <span>Agences</span>
-    <strong>12</strong>
-  </div>
-  <div class="stat-card">
-    <span>Revenus</span>
-    <strong>€24.8k</strong>
-  </div>
-</div>
 
-<div class="panel">
-  <h3>Activité récente</h3>
-  <table>
-    <thead>
-      <tr>
-        <th>Réf</th>
-        <th>Client</th>
-        <th>Montant</th>
-        <th>Statut</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>TR-1024</td>
-        <td>Jean Dupont</td>
-        <td>€450</td>
-        <td><span class="badge success">Validé</span></td>
-      </tr>
-      <tr>
-        <td>TR-1025</td>
-        <td>Amina Diallo</td>
-        <td>€120</td>
-        <td><span class="badge warning">En attente</span></td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+  <div class="dashboard-grid">
+    <div class="panel">
+      <h3>Transferts recents</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Ref</th>
+            <th>Client</th>
+            <th>Montant</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let transfer of vm.recentTransfers">
+            <td>{{ transfer.payoutCode || transfer.id }}</td>
+            <td>{{ transfer.senderName || '-' }}</td>
+            <td>{{ transfer.sentAmount || 0 }} {{ transfer.sendingCurrency || '' }}</td>
+            <td><span class="badge">{{ transfer.status || '-' }}</span></td>
+          </tr>
+          <tr *ngIf="vm.recentTransfers.length === 0">
+            <td colspan="4" class="placeholder">Aucun transfert trouve.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h3>Journal audit recent</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Action</th>
+            <th>Agent</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let audit of vm.recentAudits">
+            <td>{{ audit.action }}</td>
+            <td>{{ audit.agentCode || '-' }}</td>
+            <td>{{ audit.timeStamp | date:'short' }}</td>
+          </tr>
+          <tr *ngIf="vm.recentAudits.length === 0">
+            <td colspan="3" class="placeholder">Aucune entree audit trouvee.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</ng-container>
+
+<ng-template #loading>
+  <div class="panel">
+    <div class="placeholder">Chargement du dashboard...</div>
+  </div>
+</ng-template>

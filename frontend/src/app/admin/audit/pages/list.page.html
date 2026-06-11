@@ -2,14 +2,36 @@
   <div class="row">
     <h2>Audit</h2>
   </div>
-  <table class="data-table">
-    <thead><tr><th>ID</th><th>Action</th><th>Utilisateur</th></tr></thead>
+
+  <table class="data-table" *ngIf="events$ | async as events; else loading">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Action</th>
+        <th>Detail</th>
+        <th>Agence</th>
+        <th>Agent</th>
+        <th>Transfert</th>
+        <th>Date</th>
+      </tr>
+    </thead>
     <tbody>
-      <tr *ngFor="let e of events">
-        <td>{{e.id}}</td>
-        <td>{{e.action}}</td>
-        <td>{{e.user}}</td>
+      <tr *ngFor="let event of events">
+        <td>{{ event.id }}</td>
+        <td>{{ event.action }}</td>
+        <td>{{ event.detail || '-' }}</td>
+        <td>{{ event.agencyId || '-' }}</td>
+        <td>{{ event.agentCode || '-' }}</td>
+        <td>{{ event.transferId || '-' }}</td>
+        <td>{{ event.timeStamp | date:'short' }}</td>
+      </tr>
+      <tr *ngIf="events.length === 0">
+        <td colspan="7" class="placeholder">Aucune entree audit trouvee.</td>
       </tr>
     </tbody>
   </table>
+
+  <ng-template #loading>
+    <div class="placeholder">Chargement du journal audit...</div>
+  </ng-template>
 </section>

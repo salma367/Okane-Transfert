@@ -68,8 +68,53 @@ export const routes: Routes = [
       },
       {
         path: 'agencies',
-        loadComponent: () =>
-          import('./admin/agencies/pages/list.page').then(m => m.AgenciesListPage)
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./admin/agencies/components/agency-list/agency-list.component').then(m => m.AgencyListComponent)
+          },
+          {
+            path: 'new',
+            loadComponent: () =>
+              import('./admin/agencies/components/agency-form/agency-form.component').then(m => m.AgencyFormComponent)
+          },
+          {
+            path: 'edit/:id',
+            loadComponent: () =>
+              import('./admin/agencies/components/agency-form/agency-form.component').then(m => m.AgencyFormComponent)
+          },
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('./admin/agencies/components/agency-details/agency-details.component').then(m => m.AgencyDetailsComponent)
+          }
+        ]
+      },
+      {
+        path: 'agents',
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./admin/agents/components/agent-list/agent-list.component').then(m => m.AgentListComponent)
+          },
+          {
+            path: 'new',
+            loadComponent: () =>
+              import('./admin/agents/components/agent-form/agent-form.component').then(m => m.AgentFormComponent)
+          },
+          {
+            path: 'edit/:id',
+            loadComponent: () =>
+              import('./admin/agents/components/agent-form/agent-form.component').then(m => m.AgentFormComponent)
+          },
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('./admin/agents/components/agent-details/agent-details.component').then(m => m.AgentDetailsComponent)
+          }
+        ]
       },
       {
         path: 'corridors',

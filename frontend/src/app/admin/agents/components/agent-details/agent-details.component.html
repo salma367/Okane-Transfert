@@ -1,0 +1,53 @@
+<section class="panel">
+  <div class="page-header">
+    <div>
+      <h2>Detail agent</h2>
+      <p>Informations, statut et agence d affectation.</p>
+    </div>
+    <a class="secondary-btn" routerLink="/admin/agents">Retour</a>
+  </div>
+
+  <div class="placeholder" *ngIf="isLoading">Chargement de l agent...</div>
+  <div class="error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <ng-container *ngIf="agent as item">
+    <dl class="details-grid">
+      <div>
+        <dt>ID</dt>
+        <dd>{{ item.id }}</dd>
+      </div>
+      <div>
+        <dt>Nom complet</dt>
+        <dd>{{ item.firstName }} {{ item.lastName }}</dd>
+      </div>
+      <div>
+        <dt>Code agent</dt>
+        <dd>{{ item.agentCode || '-' }}</dd>
+      </div>
+      <div>
+        <dt>Email</dt>
+        <dd>{{ item.email }}</dd>
+      </div>
+      <div>
+        <dt>Telephone</dt>
+        <dd>{{ item.phone || '-' }}</dd>
+      </div>
+      <div>
+        <dt>Agence</dt>
+        <dd>{{ item.agencyName || item.agencyId || '-' }}</dd>
+      </div>
+      <div>
+        <dt>Statut</dt>
+        <dd>{{ item.status ? 'Actif' : 'Inactif' }}</dd>
+      </div>
+    </dl>
+
+    <div class="actions">
+      <a class="primary-btn" [routerLink]="['/admin/agents/edit', item.id]">Modifier</a>
+      <button class="secondary-btn" type="button" (click)="toggleStatus()">
+        {{ item.status ? 'Desactiver' : 'Activer' }}
+      </button>
+      <button class="danger-btn" type="button" (click)="deleteAgent()">Supprimer</button>
+    </div>
+  </ng-container>
+</section>

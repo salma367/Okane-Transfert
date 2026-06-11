@@ -1,0 +1,74 @@
+<section class="panel">
+  <div class="page-header">
+    <div>
+      <h2>{{ isEditMode ? 'Modifier agent' : 'Nouvel agent' }}</h2>
+      <p>Renseignez les informations et l agence d affectation.</p>
+    </div>
+    <a class="secondary-btn" routerLink="/admin/agents">Retour</a>
+  </div>
+
+  <div class="placeholder" *ngIf="isLoading">Chargement de l agent...</div>
+
+  <form class="agent-form" [formGroup]="form" (ngSubmit)="submit()" *ngIf="!isLoading">
+    <label>
+      <span>Prenom</span>
+      <input type="text" formControlName="firstName" />
+      <small *ngIf="form.controls.firstName.touched && form.controls.firstName.invalid">Prenom obligatoire.</small>
+    </label>
+
+    <label>
+      <span>Nom</span>
+      <input type="text" formControlName="lastName" />
+      <small *ngIf="form.controls.lastName.touched && form.controls.lastName.invalid">Nom obligatoire.</small>
+    </label>
+
+    <label>
+      <span>Email</span>
+      <input type="email" formControlName="email" />
+      <small *ngIf="form.controls.email.touched && form.controls.email.invalid">Email valide obligatoire.</small>
+    </label>
+
+    <label>
+      <span>Telephone</span>
+      <input type="tel" formControlName="phone" />
+      <small *ngIf="form.controls.phone.touched && form.controls.phone.invalid">Telephone obligatoire.</small>
+    </label>
+
+    <label>
+      <span>Code agent</span>
+      <input type="text" formControlName="agentCode" placeholder="AG-0001" />
+      <small *ngIf="form.controls.agentCode.touched && form.controls.agentCode.invalid">Code agent obligatoire.</small>
+    </label>
+
+    <label>
+      <span>Agence</span>
+      <select formControlName="agencyId">
+        <option [ngValue]="0">Selectionner une agence</option>
+        <option *ngFor="let agency of agencies$ | async" [ngValue]="agency.id">
+          {{ agency.name }}
+        </option>
+      </select>
+      <small *ngIf="form.controls.agencyId.touched && form.controls.agencyId.invalid">Agence obligatoire.</small>
+    </label>
+
+    <label *ngIf="!isEditMode">
+      <span>Mot de passe</span>
+      <input type="password" formControlName="password" />
+      <small *ngIf="form.controls.password.touched && form.controls.password.invalid">Minimum 6 caracteres.</small>
+    </label>
+
+    <label class="checkbox-row">
+      <input type="checkbox" formControlName="status" />
+      <span>Agent actif</span>
+    </label>
+
+    <div class="error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+    <div class="actions">
+      <a class="secondary-btn" routerLink="/admin/agents">Annuler</a>
+      <button class="primary-btn" type="submit" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</section>

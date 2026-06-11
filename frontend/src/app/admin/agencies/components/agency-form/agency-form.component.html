@@ -1,0 +1,55 @@
+<section class="panel">
+  <div class="page-header">
+    <div>
+      <h2>{{ isEditMode ? 'Modifier agence' : 'Nouvelle agence' }}</h2>
+      <p>Renseignez les informations administratives de l agence.</p>
+    </div>
+    <a class="secondary-btn" routerLink="/admin/agencies">Retour</a>
+  </div>
+
+  <div class="placeholder" *ngIf="isLoading">Chargement de l agence...</div>
+
+  <form class="agency-form" [formGroup]="form" (ngSubmit)="submit()" *ngIf="!isLoading">
+    <label>
+      <span>Nom</span>
+      <input type="text" formControlName="name" />
+      <small *ngIf="form.controls.name.touched && form.controls.name.invalid">Nom obligatoire.</small>
+    </label>
+
+    <label>
+      <span>Adresse</span>
+      <input type="text" formControlName="address" />
+      <small *ngIf="form.controls.address.touched && form.controls.address.invalid">Adresse obligatoire.</small>
+    </label>
+
+    <label class="checkbox-row">
+      <input type="checkbox" formControlName="active" />
+      <span>Agence active</span>
+    </label>
+
+    <label>
+      <span>Limite journaliere</span>
+      <input type="number" min="0" formControlName="dailyLimit" />
+      <small *ngIf="form.controls.dailyLimit.touched && form.controls.dailyLimit.invalid">Limite obligatoire et positive.</small>
+    </label>
+
+    <label>
+      <span>IDs pays</span>
+      <input type="text" formControlName="countryIds" placeholder="1, 2, 3" />
+    </label>
+
+    <label>
+      <span>Codes agents</span>
+      <input type="text" formControlName="agentCodes" placeholder="AG-0001, AG-0002" />
+    </label>
+
+    <div class="error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+    <div class="actions">
+      <a class="secondary-btn" routerLink="/admin/agencies">Annuler</a>
+      <button class="primary-btn" type="submit" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</section>
