@@ -1,6 +1,6 @@
 package org.example.okanetransfert.controller;
 
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
+import org.springframework.web.bind.annotation.RequestBody;
 import jakarta.validation.Valid;
 import org.example.okanetransfert.dto.request.NotificationRequestDTO;
 import org.example.okanetransfert.dto.response.NotificationResponseDTO;
