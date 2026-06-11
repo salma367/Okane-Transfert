@@ -38,7 +38,7 @@ public class CurrencyServiceImpl implements CurrencyService {
     public CurrencyResponseDTO getCurrencyById(Long id) {
 
         Currency currency =
-                currencyRepository.findByCode(id)
+                currencyRepository.findById(id)
                         .orElseThrow(() ->
                                 new RuntimeException("Currency not found"));
 
@@ -56,7 +56,7 @@ public class CurrencyServiceImpl implements CurrencyService {
     @Override
     public CurrencyResponseDTO updateCurrency(Long id, CurrencyRequestDTO dto) {
 
-        Currency currency = currencyRepository.findByCode(id)
+        Currency currency = currencyRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Currency not found"));
 
         if(dto.getCode() != null){
