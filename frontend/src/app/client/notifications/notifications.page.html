@@ -1,5 +1,13 @@
 <div class="panel">
   <h2>Notifications</h2>
-  <div class="item">Votre transfert TR-3001 est en attente.</div>
-  <div class="item">Votre profil a été mis à jour.</div>
+
+  <div *ngFor="let n of notifications" class="item">
+
+    <strong>{{ n.type }}</strong>
+
+    <p>{{ n.message }}</p>
+
+    <small>{{ n.sentAt }}</small>
+
+  </div>
 </div>

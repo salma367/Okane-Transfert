@@ -34,7 +34,8 @@ export class ClientDashboardPage implements OnInit {
 			next: (data: any[]) => {
 				this.sentTransfers = data;
 				this.computeStats();
-			}
+			},
+			error: (err) => console.error('Erreur chargement envoyés:', err)
 		});
 	}
 
@@ -43,9 +44,11 @@ export class ClientDashboardPage implements OnInit {
 			next: (data: any[]) => {
 				this.receivedTransfers = data;
 				this.computeStats();
-			}
+			},
+			error: (err) => console.error('Erreur chargement reçus:', err)
 		});
 	}
+
 
 	computeStats() {
 
