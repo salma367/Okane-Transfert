@@ -16,7 +16,7 @@
 
     <p><b>Status:</b> {{ transfer.status }}</p>
 
-    <p><b>Date:</b> {{ transfer.createdAt | date:'full' }}</p>
+    <p><b>Date:</b> {{ formatTransferDate(transfer.createdAt) }}</p>
 
   }
 

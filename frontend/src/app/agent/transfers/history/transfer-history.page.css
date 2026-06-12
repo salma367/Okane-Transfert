@@ -18,11 +18,15 @@ h2 {
 }
 
 /* TABLE */
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
   margin-top: 10px;
-  overflow: hidden;
   border-radius: 12px;
 }
 

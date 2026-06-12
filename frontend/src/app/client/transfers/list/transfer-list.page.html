@@ -4,10 +4,9 @@
     <h2>My Transfers</h2>
   </div>
 
-  @if (loading) {
-    <p>Loading...</p>
-  } @else {
+  <p *ngIf="loading">Loading...</p>
 
+  <div *ngIf="!loading" class="table-wrapper">
     <table class="table">
 
       <thead>
@@ -23,8 +22,7 @@
 
       <tbody>
 
-        @for (t of transfers; track t.id) {
-          <tr>
+          <tr *ngFor="let t of transfers; let i = index; trackBy: trackByIndex">
 
             <td>{{ t.payoutCode }}</td>
             <td>{{ t.beneficiaryName }}</td>
@@ -42,7 +40,7 @@
               </span>
             </td>
 
-            <td>{{ t.createdAt | date:'short' }}</td>
+            <td>{{ formatTransferDate(t.createdAt) }}</td>
 
             <td>
               <button (click)="goDetails(t.payoutCode)">
@@ -51,12 +49,10 @@
             </td>
 
           </tr>
-        }
 
       </tbody>
 
     </table>
-
-  }
+  </div>
 
 </section>

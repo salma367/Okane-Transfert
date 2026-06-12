@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Api } from '../../../core/services/api';
-import { TransferResponse } from '../../../agent/transfers/models/transfer-response';
+import { TransferResponse } from '../models/transfer-response';
 
 @Injectable({
   providedIn: 'root'

@@ -12,8 +12,8 @@ export interface TransferResponse {
   status: 'PENDING' | 'PAID' | 'CANCELED';
   payoutMethod: 'CASH' | 'MOBILE_MONEY';
 
-  createdAt: string;
-  expiredAt: string;
+  createdAt: string | number[];
+  expiredAt: string | number[];
 
   senderName: string;
   beneficiaryName: string;
