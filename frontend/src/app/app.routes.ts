@@ -155,6 +155,16 @@ export const routes: Routes = [
         component: ClientDashboardPage,
       },
       {
+        path: 'profile',
+        loadComponent: () =>
+          import('./client/profile/edit-profile.component').then(m => m.EditProfileComponent)
+      },
+      {
+        path: 'notifications',
+        loadComponent: () =>
+          import('./client/notifications/notifications.page').then(m => m.NotificationsPage)
+      },
+      {
         path: 'transfers',
         children: [
           {
@@ -166,11 +176,6 @@ export const routes: Routes = [
             path: 'details',
             loadComponent: () =>
               import('./client/transfers/details/transfer-details.page').then(m => m.TransferDetailsPage)
-          },
-          {
-            path: 'create',
-            loadComponent: () =>
-              import('./client/transfers/create/transfer-create/transfer-create').then(m => m.TransferCreatePage)
           }
         ]
       },

@@ -9,10 +9,6 @@ export class TransferService {
 
   constructor(private http: HttpClient) {}
 
-  createTransfer(dto: any) {
-    return this.http.post(`${this.base}`, dto);
-  }
-
   getAll() {
     return this.http.get(`${this.base}`);
   }
