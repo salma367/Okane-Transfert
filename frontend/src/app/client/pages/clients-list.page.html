@@ -1,0 +1,23 @@
+﻿<div class="clients-list">
+  <h2>Clients</h2>
+  <div class="controls">
+    <input [(ngModel)]="query" placeholder="Recherche par nom, email ou CIN" />
+    <button (click)="search()">Rechercher</button>
+    <a routerLink="/clients/add" class="btn">Ajouter</a>
+  </div>
+  <table>
+    <thead><tr><th>Nom</th><th>Email</th><th>CIN</th><th>Actions</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let c of clients">
+        <td>{{c.firstName}} {{c.lastName}}</td>
+        <td>{{c.email}}</td>
+        <td>{{c.cin}}</td>
+        <td>
+          <a [routerLink]="['/clients', c.id]">Voir</a> |
+          <a [routerLink]="['/clients', c.id, 'edit']">Éditer</a> |
+          <a (click)="delete(c.id)" style="cursor: pointer;">Supprimer</a>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

@@ -1,17 +1,28 @@
 <div class="panel">
-  <h2>Mes transferts</h2>
-  <div class="row">
+
+  <h2>Transferts envoyés</h2>
+
+  <div *ngFor="let t of sentTransfers" class="row">
     <div>
-      <strong>TR-3001</strong>
-      <p>Paris → Dakar</p>
+      <strong>{{ t.payoutCode }}</strong>
+      <p>{{ t.sourceCountry }} → {{ t.destinationCountry }}</p>
     </div>
-    <span>En attente</span>
+    <span>{{ t.status }}</span>
   </div>
-  <div class="row">
+
+</div>
+
+
+<div class="panel">
+
+  <h2>Transferts reçus</h2>
+
+  <div *ngFor="let t of receivedTransfers" class="row">
     <div>
-      <strong>TR-3002</strong>
-      <p>Lyon → Bamako</p>
+      <strong>{{ t.payoutCode }}</strong>
+      <p>{{ t.sourceCountry }} → {{ t.destinationCountry }}</p>
     </div>
-    <span>Validé</span>
+    <span>{{ t.status }}</span>
   </div>
+
 </div>

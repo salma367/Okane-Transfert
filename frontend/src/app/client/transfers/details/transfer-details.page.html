@@ -1,6 +1,13 @@
-<div class="panel">
+<div class="panel" *ngIf="transfer">
+
   <h2>Détail transfert</h2>
-  <p>Référence: TR-3001</p>
-  <p>Statut: En attente</p>
-  <p>Montant: €250</p>
+
+  <p>Référence: {{ transfer.payoutCode }}</p>
+
+  <p>Statut: {{ transfer.status }}</p>
+
+  <p>Montant envoyé: {{ transfer.sentAmount }}</p>
+
+  <p>Montant reçu: {{ transfer.receivedAmount }}</p>
+
 </div>

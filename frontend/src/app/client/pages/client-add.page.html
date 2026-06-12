@@ -1,0 +1,10 @@
+﻿<div class="client-add">
+  <h2>Ajouter un client</h2>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <label>Prénom <input formControlName="firstName" /></label>
+    <label>Nom <input formControlName="lastName" /></label>
+    <label>Email <input formControlName="email" /></label>
+    <label>CIN <input formControlName="cin" /></label>
+    <button type="submit">Enregistrer</button>
+  </form>
+</div>

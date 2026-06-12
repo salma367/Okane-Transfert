@@ -1,0 +1,32 @@
+<div class="panel">
+  <h2>Nouveau transfert</h2>
+
+  <label>
+    <span>ID Récepteur</span>
+    <input type="number" [(ngModel)]="transfer.receiverId">
+  </label>
+
+  <label>
+    <span>Montant</span>
+    <input type="number" [(ngModel)]="transfer.amount">
+  </label>
+
+  <label>
+    <span>Devise</span>
+    <input type="text" [(ngModel)]="transfer.currency">
+  </label>
+
+  <label>
+    <span>Méthode paiement</span>
+    <select [(ngModel)]="transfer.payoutMethod">
+      <option value="CASH">CASH</option>
+      <option value="MOBILE_MONEY">MOBILE_MONEY</option>
+    </select>
+  </label>
+
+  <button (click)="createTransfer()">
+    Envoyer
+  </button>
+
+  <p *ngIf="loading">Création en cours...</p>
+</div>

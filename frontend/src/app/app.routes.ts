@@ -31,8 +31,7 @@ export const routes: Routes = [
         pathMatch: 'full',
         loadComponent: () =>
           import('./admin/dashboard/pages/dashboard.page').then(m => m.DashboardPage)
-      }
-      ,
+      },
       {
         path: 'agencies',
         loadComponent: () => import('./admin/agencies/pages/list.page').then(m => m.AgenciesListPage)
@@ -60,6 +59,36 @@ export const routes: Routes = [
       {
         path: 'audit',
         loadComponent: () => import('./admin/audit/pages/list.page').then(m => m.AuditListPage)
+      }
+    ]
+  },
+  {
+    path: 'clients',
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./client/pages/clients-list.page').then(m => m.ClientsListPage)
+      },
+      {
+        path: 'add',
+        loadComponent: () =>
+          import('./client/pages/client-add.page').then(m => m.ClientAddPage)
+      },
+      {
+        path: ':id',
+        loadComponent: () =>
+          import('./client/pages/client-profile.page').then(m => m.ClientProfilePage)
+      },
+      {
+        path: ':id/edit',
+        loadComponent: () =>
+          import('./client/pages/client-edit.page').then(m => m.ClientEditPage)
+      },
+      {
+        path: ':id/history',
+        loadComponent: () =>
+          import('./client/pages/client-history.page').then(m => m.ClientHistoryPage)
       }
     ]
   },
@@ -134,6 +163,11 @@ export const routes: Routes = [
             path: 'details',
             loadComponent: () =>
               import('./client/transfers/details/transfer-details.page').then(m => m.TransferDetailsPage)
+          },
+          {
+            path: 'create',
+            loadComponent: () =>
+              import('./client/transfers/create/transfer-create/transfer-create').then(m => m.TransferCreatePage)
           }
         ]
       },

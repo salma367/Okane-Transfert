@@ -1,0 +1,14 @@
+﻿<div class="client-history">
+  <h2>Historique des opérations</h2>
+  <table>
+    <thead><tr><th>Code</th><th>Montant</th><th>Date</th><th>Type</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let t of transfers">
+        <td>{{t.payoutCode}}</td>
+        <td>{{t.amount}}</td>
+        <td>{{t.createdAt}}</td>
+        <td>{{t.type}}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,7 @@
+﻿<div class="client-profile" *ngIf="client">
+  <h2>Profil de {{client.firstName}} {{client.lastName}}</h2>
+  <p>Email: {{client.email}}</p>
+  <p>CIN: {{client.cin}}</p>
+  <a [routerLink]="['/clients', client.id, 'edit']">Éditer</a> |
+  <a [routerLink]="['/clients', client.id, 'history']">Historique</a>
+</div>
