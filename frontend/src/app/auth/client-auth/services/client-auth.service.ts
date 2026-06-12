@@ -1,12 +1,16 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { AuthService } from '../../../core/auth/services/auth';
+import {
+  AuthService,
+  RegisterClientResponse,
+} from '../../../core/auth/services/auth';
+
 import {
   ClientRegisterRequest,
-  ClientResponse,
   LoginRequest,
 } from '../../../core/auth/models/auth';
+
 import { AuthUser } from '../../../core/auth/models/user';
 
 @Injectable({
@@ -19,7 +23,7 @@ export class ClientAuthService {
     return this.authService.login(request, 'CLIENT');
   }
 
-  register(request: ClientRegisterRequest): Observable<ClientResponse> {
+  register(request: ClientRegisterRequest): Observable<RegisterClientResponse> {
     return this.authService.registerClient(request);
   }
 

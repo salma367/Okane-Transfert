@@ -9,3 +9,12 @@ app.jpa.show-sql=true
 # JWT Configuration
 jwt.secret=your_secret_key_here
 jwt.expiration=3600000
+
+app.frontend-url=http://localhost:4200
+
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=ur_name@gmail.com
+spring.mail.password=ur_app_password
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true

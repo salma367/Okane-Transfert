@@ -2,6 +2,7 @@
   display: block;
   min-height: 100vh;
 }
+
 .error {
   color: #dc2626;
   font-size: 0.85rem;
@@ -18,6 +19,7 @@ button:disabled {
   opacity: 0.65;
   cursor: not-allowed;
 }
+
 .auth-shell {
   min-height: 100vh;
   display: grid;
@@ -99,6 +101,35 @@ a {
   color: #2563eb;
   text-decoration: none;
   font-weight: 600;
+}
+
+.verification-success {
+  background: #ecfdf5;
+  border: 1px solid #bbf7d0;
+  border-radius: 14px;
+  padding: 14px 16px;
+  color: #166534;
+  margin: 12px 0;
+}
+
+.verification-success p {
+  margin: 0 0 6px;
+  color: #166534;
+  font-weight: 600;
+}
+
+.verification-success small {
+  display: block;
+  color: #15803d;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+.verification-success a {
+  display: inline-block;
+  color: #166534;
+  font-weight: 700;
+  text-decoration: underline;
 }
 
 @media (max-width: 900px) {

@@ -82,6 +82,7 @@ public class AuthTokenFilter extends OncePerRequestFilter {
                 || path.startsWith("/configuration")
                 || path.startsWith("/WEB-INF/jsp")
                 || path.equals("/api/auth/register")
-                || path.equals("/api/auth/login");
+                || path.equals("/api/auth/login")
+                || path.equals("/api/auth/verify-email");
     }
 }

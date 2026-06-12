@@ -21,6 +21,15 @@ import {
 import { AuthUser, UserRole } from '../models/user';
 import { TokenService } from './token';
 
+export interface RegisterClientResponse {
+  message: string;
+  client: ClientResponse;
+}
+
+export interface ApiMessageResponse {
+  message: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -59,10 +68,20 @@ export class AuthService {
       );
   }
 
-  registerClient(request: ClientRegisterRequest): Observable<ClientResponse> {
-    return this.http.post<ClientResponse>(
+  registerClient(
+    request: ClientRegisterRequest
+  ): Observable<RegisterClientResponse> {
+    return this.http.post<RegisterClientResponse>(
       `${API_BASE_URL}${AUTH_ENDPOINTS.REGISTER}`,
       request
+    );
+  }
+
+  verifyEmail(token: string): Observable<ApiMessageResponse> {
+    return this.http.get<ApiMessageResponse>(
+      `${API_BASE_URL}${AUTH_ENDPOINTS.VERIFY_EMAIL}?token=${encodeURIComponent(
+        token
+      )}`
     );
   }
 

@@ -11,5 +11,7 @@ public interface AuthService {
 
     LoginResponseDTO login(LoginRequestDTO request);
 
+    void verifyEmail(String token);
+
     void logout();
 }

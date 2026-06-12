@@ -39,6 +39,12 @@ export const routes: Routes = [
     path: 'auth/client/signup',
     component: SignupClientComponent,
   },
+  {
+  path: 'auth/verify-email',
+  loadComponent: () =>
+    import('./auth/client-auth/pages/verify-email/verify-email.component')
+      .then(m => m.VerifyEmailComponent),
+},
 
   // ADMIN PROTECTED ROUTES
   {
