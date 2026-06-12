@@ -31,6 +31,9 @@ public class OpenApiController {
         Paths paths = buildAgencyPaths();
         buildNotificationPaths().forEach(paths::addPathItem);
         buildAuditPaths().forEach(paths::addPathItem);
+        buildCurrencyPaths().forEach(paths::addPathItem);
+        buildCorridorPaths().forEach(paths::addPathItem);
+        buildPricingGridPaths().forEach(paths::addPathItem);
 
         OpenAPI openAPI = new OpenAPI()
                 .info(new Info()
@@ -59,6 +62,12 @@ public class OpenApiController {
                                 .bearerFormat("JWT")
                                 .description("JWT Bearer token for authentication")
                         )
+                        .addSchemas("CurrencyRequestDTO", currencyRequestSchema())
+                        .addSchemas("CurrencyResponseDTO", currencyResponseSchema())
+                        .addSchemas("CorridorRequestDTO", corridorRequestSchema())
+                        .addSchemas("CorridorResponseDTO", corridorResponseSchema())
+                        .addSchemas("PricingGridRequestDTO", pricingGridRequestSchema())
+                        .addSchemas("PricingGridResponseDTO", pricingGridResponseSchema())
                 )
                 .addSecurityItem(new SecurityRequirement().addList("bearer"));
 
@@ -657,6 +666,67 @@ public class OpenApiController {
         return schema;
     }
 
+    private Schema<?> currencyRequestSchema() {
+        ObjectSchema schema = new ObjectSchema();
+        schema.addProperty("code", new StringSchema().example("MAD"));
+        schema.addProperty("name", new StringSchema().example("Moroccan Dirham"));
+        schema.addProperty("active", new Schema<>().type("boolean").example(true));
+        schema.addProperty("exchangeRate", new Schema<>().type("number").format("double").example(1.0));
+        return schema;
+    }
+
+    private Schema<?> currencyResponseSchema() {
+        ObjectSchema schema = new ObjectSchema();
+        schema.addProperty("id", new Schema<>().type("integer").format("int64"));
+        schema.addProperty("code", new StringSchema());
+        schema.addProperty("name", new StringSchema());
+        schema.addProperty("active", new Schema<>().type("boolean"));
+        schema.addProperty("exchangeRate", new Schema<>().type("number").format("double"));
+        return schema;
+    }
+
+    private Schema<?> corridorRequestSchema() {
+        ObjectSchema schema = new ObjectSchema();
+        schema.addProperty("sourceCountryId", new Schema<>().type("integer").format("int64").example(1));
+        schema.addProperty("destinationCountryId", new Schema<>().type("integer").format("int64").example(2));
+        schema.addProperty("active", new Schema<>().type("boolean").example(true));
+        return schema;
+    }
+
+    private Schema<?> corridorResponseSchema() {
+        ObjectSchema schema = new ObjectSchema();
+        schema.addProperty("id", new Schema<>().type("integer").format("int64"));
+        schema.addProperty("sourceCountryName", new StringSchema());
+        schema.addProperty("destinationCountryName", new StringSchema());
+        schema.addProperty("active", new Schema<>().type("boolean"));
+        return schema;
+    }
+
+    private Schema<?> pricingGridRequestSchema() {
+        ObjectSchema schema = new ObjectSchema();
+        schema.addProperty("corridorId", new Schema<>().type("integer").format("int64"));
+        schema.addProperty("amountMin", new Schema<>().type("number").format("double").example(0));
+        schema.addProperty("amountMax", new Schema<>().type("number").format("double").example(1000));
+        schema.addProperty("fixedCost", new Schema<>().type("number").format("double").example(10));
+        schema.addProperty("percentageFee", new Schema<>().type("number").format("double").example(2.5));
+        schema.addProperty("agencyShare", new Schema<>().type("number").format("double").example(1.0));
+        return schema;
+    }
+
+    private Schema<?> pricingGridResponseSchema() {
+        ObjectSchema schema = new ObjectSchema();
+        schema.addProperty("id", new Schema<>().type("integer").format("int64"));
+        schema.addProperty("corridorId", new Schema<>().type("integer").format("int64"));
+        schema.addProperty("sourceCountry", new StringSchema());
+        schema.addProperty("destinationCountry", new StringSchema());
+        schema.addProperty("amountMin", new Schema<>().type("number").format("double"));
+        schema.addProperty("amountMax", new Schema<>().type("number").format("double"));
+        schema.addProperty("fixedCost", new Schema<>().type("number").format("double"));
+        schema.addProperty("percentageFee", new Schema<>().type("number").format("double"));
+        schema.addProperty("agencyShare", new Schema<>().type("number").format("double"));
+        return schema;
+    }
+
     // ── Helpers ────────────────────────────────
 
     private RequestBody jsonBody(String schemaName) {
@@ -674,4 +744,143 @@ public class OpenApiController {
                 .schema(new Schema<>().type("integer").format("int64"));
     }
 
-}
+    //Currency
+    private Paths buildCurrencyPaths() {
+        Paths paths = new Paths();
+
+        paths.addPathItem("/api/currencies", new PathItem()
+                .post(new Operation()
+                        .summary("Create currency")
+                        .description("Create a new currency")
+                        .tags(List.of("Currency"))
+                        .requestBody(jsonBody("CurrencyRequestDTO"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("201", new ApiResponse().description("Currency created")
+                                        .content(new Content().addMediaType("application/json",
+                                                new MediaType().schema(new Schema<>().$ref("#/components/schemas/CurrencyResponseDTO")))))
+                                .addApiResponse("400", new ApiResponse().description("Invalid input"))))
+                .get(new Operation()
+                        .summary("Get all currencies")
+                        .description("Retrieve all currencies")
+                        .tags(List.of("Currency"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("200", new ApiResponse().description("Currencies retrieved"))))
+        );
+        paths.addPathItem("/api/currencies/{id}", new PathItem()
+                .get(new Operation()
+                        .summary("Get currency by ID")
+                        .tags(List.of("Currency"))
+                        .addParametersItem(pathParam("id", "Currency ID"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("200", new ApiResponse().description("Currency retrieved")
+                                        .content(new Content().addMediaType("application/json",
+                                                new MediaType().schema(new Schema<>().$ref("#/components/schemas/CurrencyResponseDTO")))))
+                                .addApiResponse("404", new ApiResponse().description("Currency not found"))))
+                .put(new Operation()
+                        .summary("Update currency")
+                        .tags(List.of("Currency"))
+                        .addParametersItem(pathParam("id", "Currency ID"))
+                        .requestBody(jsonBody("CurrencyRequestDTO"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("200", new ApiResponse().description("Currency updated"))))
+                .delete(new Operation()
+                        .summary("Delete currency")
+                        .tags(List.of("Currency"))
+                        .addParametersItem(pathParam("id", "Currency ID"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("204", new ApiResponse().description("Currency deleted"))))
+        );
+
+        return paths;
+    }
+
+    //Corridor
+    private Paths buildCorridorPaths() {
+        Paths paths = new Paths();
+
+        paths.addPathItem("/api/corridors", new PathItem()
+                .post(new Operation()
+                        .summary("Create corridor")
+                        .description("Create a new transfer corridor")
+                        .tags(List.of("Corridor"))
+                        .requestBody(jsonBody("CorridorRequestDTO"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("201", new ApiResponse().description("Corridor created")
+                                        .content(new Content().addMediaType("application/json",
+                                                new MediaType().schema(new Schema<>().$ref("#/components/schemas/CorridorResponseDTO")))))))
+                .get(new Operation()
+                        .summary("Get all corridors")
+                        .tags(List.of("Corridor"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("200", new ApiResponse().description("Corridors retrieved"))))
+        );
+        paths.addPathItem("/api/corridors/{id}", new PathItem()
+                .get(new Operation()
+                        .summary("Get corridor by ID")
+                        .tags(List.of("Corridor"))
+                        .addParametersItem(pathParam("id", "Corridor ID"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("200", new ApiResponse().description("Corridor retrieved")
+                                        .content(new Content().addMediaType("application/json",
+                                                new MediaType().schema(new Schema<>().$ref("#/components/schemas/CorridorResponseDTO")))))))
+                .delete(new Operation()
+                        .summary("Delete corridor")
+                        .tags(List.of("Corridor"))
+                        .addParametersItem(pathParam("id", "Corridor ID"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("204", new ApiResponse().description("Corridor deleted"))))
+        );
+        return paths;
+
+    }
+
+    //Pricing grid
+    private Paths buildPricingGridPaths() {
+        Paths paths = new Paths();
+
+        paths.addPathItem("/api/pricing-grids", new PathItem()
+                .post(new Operation()
+                        .summary("Create pricing grid")
+                        .description("Create a new pricing grid")
+                        .tags(List.of("Pricing Grid"))
+                        .requestBody(jsonBody("PricingGridRequestDTO"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("201", new ApiResponse().description("Pricing grid created")
+                                        .content(new Content().addMediaType("application/json",
+                                                new MediaType().schema(new Schema<>().$ref("#/components/schemas/PricingGridResponseDTO")))))))
+                .get(new Operation()
+                        .summary("Get all pricing grids")
+                        .tags(List.of("Pricing Grid"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("200", new ApiResponse().description("Pricing grids retrieved"))))
+        );
+        paths.addPathItem("/api/pricing-grids/{id}", new PathItem()
+                .get(new Operation()
+                        .summary("Get pricing grid by ID")
+                        .tags(List.of("Pricing Grid"))
+                        .addParametersItem(pathParam("id", "Pricing grid ID"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("200", new ApiResponse().description("Pricing grid retrieved")
+                                        .content(new Content().addMediaType("application/json",
+                                                new MediaType().schema(new Schema<>().$ref("#/components/schemas/PricingGridResponseDTO")))))))
+                .put(new Operation()
+                        .summary("Update pricing grid")
+                        .tags(List.of("Pricing Grid"))
+                        .addParametersItem(pathParam("id", "Pricing grid ID"))
+                        .requestBody(jsonBody("PricingGridRequestDTO"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("200", new ApiResponse().description("Pricing grid updated"))))
+                .delete(new Operation()
+                        .summary("Delete pricing grid")
+                        .tags(List.of("Pricing Grid"))
+                        .addParametersItem(pathParam("id", "Pricing grid ID"))
+                        .responses(new ApiResponses()
+                                .addApiResponse("204", new ApiResponse().description("Pricing grid deleted"))))
+        );
+
+        return paths;
+    }
+
+
+
+    }
