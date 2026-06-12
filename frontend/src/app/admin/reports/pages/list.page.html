@@ -6,7 +6,7 @@
     </div>
   </div>
 
-  <ng-container *ngIf="report$ | async as report; else loading">
+  @if (report$ | async; as report) {
     <form class="filters" [formGroup]="filtersForm">
       <label>
         <span>Du</span>
@@ -22,9 +22,11 @@
         <span>Agence</span>
         <select formControlName="agencyId">
           <option [ngValue]="0">Toutes les agences</option>
-          <option *ngFor="let agency of report.agencies" [ngValue]="agency.id">
+          @for (agency of report.agencies; track agency.id) {
+          <option [ngValue]="agency.id">
             {{ agency.name }}
           </option>
+          }
         </select>
       </label>
 
@@ -40,6 +42,7 @@
       </label>
 
       <button class="secondary-btn" type="button" (click)="resetFilters()">Reinitialiser</button>
+      <button class="primary-btn" type="button" (click)="generatePdf(report)">Generer PDF</button>
     </form>
 
     <div class="summary-grid">
@@ -61,44 +64,12 @@
       </div>
     </div>
 
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Reference</th>
-          <th>Agence</th>
-          <th>Agent</th>
-          <th>Client</th>
-          <th>Beneficiaire</th>
-          <th>Statut</th>
-          <th>Montant</th>
-          <th>Revenu</th>
-          <th>Commission</th>
-          <th>Retrait</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let row of report.rows">
-          <td>{{ row.createdAt | date:'shortDate' }}</td>
-          <td>{{ row.payoutCode }}</td>
-          <td>{{ row.agencyName }}</td>
-          <td>{{ row.agentName }}</td>
-          <td>{{ row.senderName }}</td>
-          <td>{{ row.beneficiaryName }}</td>
-          <td><span class="status">{{ row.status }}</span></td>
-          <td>{{ row.sentAmount | number:'1.0-2' }} {{ row.currency }}</td>
-          <td>{{ row.revenue | number:'1.0-2' }}</td>
-          <td>{{ row.commission | number:'1.0-2' }}</td>
-          <td>{{ row.withdrawal | number:'1.0-2' }}</td>
-        </tr>
-        <tr *ngIf="report.rows.length === 0">
-          <td colspan="11" class="placeholder">Aucun resultat pour ces filtres.</td>
-        </tr>
-      </tbody>
-    </table>
-  </ng-container>
-
-  <ng-template #loading>
+    @if (report.rows.length === 0) {
+    <div class="placeholder">
+      Aucun resultat pour ces filtres.
+    </div>
+    }
+  } @else {
     <div class="placeholder">Chargement des rapports...</div>
-  </ng-template>
+  }
 </section>

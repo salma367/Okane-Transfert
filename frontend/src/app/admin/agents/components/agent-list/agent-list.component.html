@@ -11,9 +11,12 @@
     <input type="search" [formControl]="searchControl" placeholder="Rechercher par nom ou email" />
   </div>
 
-  <div class="error" *ngIf="errorMessage">{{ errorMessage }}</div>
+  @if (errorMessage) {
+  <div class="error">{{ errorMessage }}</div>
+  }
 
-  <table class="data-table" *ngIf="filteredAgents$ | async as agents; else loading">
+  @if (filteredAgents$ | async; as agents) {
+  <table class="data-table">
     <thead>
       <tr>
         <th>ID</th>
@@ -27,7 +30,8 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let agent of agents">
+      @for (agent of agents; track agent.id) {
+      <tr>
         <td>{{ agent.id }}</td>
         <td>{{ agent.agentCode || '-' }}</td>
         <td>{{ agent.firstName }} {{ agent.lastName }}</td>
@@ -48,13 +52,15 @@
           <button class="danger-btn" type="button" (click)="deleteAgent(agent)">Supprimer</button>
         </td>
       </tr>
-      <tr *ngIf="agents.length === 0">
+      }
+      @if (agents.length === 0) {
+      <tr>
         <td colspan="8" class="placeholder">Aucun agent trouve.</td>
       </tr>
+      }
     </tbody>
   </table>
-
-  <ng-template #loading>
+  } @else {
     <div class="placeholder">Chargement des agents...</div>
-  </ng-template>
+  }
 </section>

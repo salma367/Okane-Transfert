@@ -7,10 +7,14 @@
     <a class="secondary-btn" routerLink="/admin/agencies">Retour</a>
   </div>
 
-  <div class="placeholder" *ngIf="isLoading">Chargement de l agence...</div>
-  <div class="error" *ngIf="errorMessage">{{ errorMessage }}</div>
+  @if (isLoading) {
+  <div class="placeholder">Chargement de l agence...</div>
+  }
+  @if (errorMessage) {
+  <div class="error">{{ errorMessage }}</div>
+  }
 
-  <ng-container *ngIf="agency as item">
+  @if (agency; as item) {
     <dl class="details-grid">
       <div>
         <dt>ID</dt>
@@ -49,5 +53,5 @@
       </button>
       <button class="danger-btn" type="button" (click)="deleteAgency()">Supprimer</button>
     </div>
-  </ng-container>
+  }
 </section>

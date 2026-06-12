@@ -3,7 +3,8 @@
     <h2>Agences</h2>
   </div>
 
-  <table class="data-table" *ngIf="agencies$ | async as agencies; else loading">
+  @if (agencies$ | async; as agencies) {
+  <table class="data-table">
     <thead>
       <tr>
         <th>ID</th>
@@ -16,7 +17,8 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let agency of agencies">
+      @for (agency of agencies; track agency.id) {
+      <tr>
         <td>{{ agency.id }}</td>
         <td>{{ agency.name }}</td>
         <td>{{ agency.address || '-' }}</td>
@@ -25,13 +27,15 @@
         <td>{{ agency.countryIds.length || 0 }}</td>
         <td>{{ agency.active ? 'Active' : 'Inactive' }}</td>
       </tr>
-      <tr *ngIf="agencies.length === 0">
+      }
+      @if (agencies.length === 0) {
+      <tr>
         <td colspan="7" class="placeholder">Aucune agence trouvee.</td>
       </tr>
+      }
     </tbody>
   </table>
-
-  <ng-template #loading>
+  } @else {
     <div class="placeholder">Chargement des agences...</div>
-  </ng-template>
+  }
 </section>

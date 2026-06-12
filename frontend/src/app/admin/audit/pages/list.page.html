@@ -3,7 +3,8 @@
     <h2>Audit</h2>
   </div>
 
-  <table class="data-table" *ngIf="events$ | async as events; else loading">
+  @if (events$ | async; as events) {
+  <table class="data-table">
     <thead>
       <tr>
         <th>ID</th>
@@ -11,27 +12,34 @@
         <th>Detail</th>
         <th>Agence</th>
         <th>Agent</th>
-        <th>Transfert</th>
+        <th>Reference</th>
+        <th>Statut</th>
+        <th>Montant</th>
         <th>Date</th>
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let event of events">
+      @for (event of events; track event.id) {
+      <tr>
         <td>{{ event.id }}</td>
         <td>{{ event.action }}</td>
-        <td>{{ event.detail || '-' }}</td>
-        <td>{{ event.agencyId || '-' }}</td>
-        <td>{{ event.agentCode || '-' }}</td>
-        <td>{{ event.transferId || '-' }}</td>
+        <td>{{ event.detail }}</td>
+        <td>{{ event.agencyName }}</td>
+        <td>{{ event.agentCode }}</td>
+        <td>{{ event.transferReference }}</td>
+        <td><span class="status">{{ event.transferStatus }}</span></td>
+        <td>{{ event.transferAmount }}</td>
         <td>{{ event.timeStamp | date:'short' }}</td>
       </tr>
-      <tr *ngIf="events.length === 0">
-        <td colspan="7" class="placeholder">Aucune entree audit trouvee.</td>
+      }
+      @if (events.length === 0) {
+      <tr>
+        <td colspan="9" class="placeholder">Aucune entree audit trouvee.</td>
       </tr>
+      }
     </tbody>
   </table>
-
-  <ng-template #loading>
+  } @else {
     <div class="placeholder">Chargement du journal audit...</div>
-  </ng-template>
+  }
 </section>

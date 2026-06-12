@@ -16,9 +16,11 @@
     </div>
   </div>
 
-  <div class="topbar-center" *ngIf="showSearch">
+  @if (showSearch) {
+  <div class="topbar-center">
     <input type="text" [placeholder]="searchPlaceholder" />
   </div>
+  }
 
   <div class="topbar-right">
     <button type="button" class="logout-btn" (click)="logout()">

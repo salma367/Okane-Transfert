@@ -26,9 +26,11 @@
         />
       </label>
 
-      <p class="error" *ngIf="errorMessage">
+      @if (errorMessage) {
+      <p class="error">
         {{ errorMessage }}
       </p>
+      }
 
       <button type="submit" [disabled]="loading">
         {{ loading ? 'Connexion...' : 'Se connecter' }}

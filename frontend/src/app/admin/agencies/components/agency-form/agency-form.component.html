@@ -7,19 +7,26 @@
     <a class="secondary-btn" routerLink="/admin/agencies">Retour</a>
   </div>
 
-  <div class="placeholder" *ngIf="isLoading">Chargement de l agence...</div>
+  @if (isLoading) {
+  <div class="placeholder">Chargement de l agence...</div>
+  }
 
-  <form class="agency-form" [formGroup]="form" (ngSubmit)="submit()" *ngIf="!isLoading">
+  @if (!isLoading) {
+  <form class="agency-form" [formGroup]="form" (ngSubmit)="submit()">
     <label>
       <span>Nom</span>
       <input type="text" formControlName="name" />
-      <small *ngIf="form.controls.name.touched && form.controls.name.invalid">Nom obligatoire.</small>
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+      <small>Nom obligatoire.</small>
+      }
     </label>
 
     <label>
       <span>Adresse</span>
       <input type="text" formControlName="address" />
-      <small *ngIf="form.controls.address.touched && form.controls.address.invalid">Adresse obligatoire.</small>
+      @if (form.controls.address.touched && form.controls.address.invalid) {
+      <small>Adresse obligatoire.</small>
+      }
     </label>
 
     <label class="checkbox-row">
@@ -30,7 +37,9 @@
     <label>
       <span>Limite journaliere</span>
       <input type="number" min="0" formControlName="dailyLimit" />
-      <small *ngIf="form.controls.dailyLimit.touched && form.controls.dailyLimit.invalid">Limite obligatoire et positive.</small>
+      @if (form.controls.dailyLimit.touched && form.controls.dailyLimit.invalid) {
+      <small>Limite obligatoire et positive.</small>
+      }
     </label>
 
     <label>
@@ -43,7 +52,9 @@
       <input type="text" formControlName="agentCodes" placeholder="AG-0001, AG-0002" />
     </label>
 
-    <div class="error" *ngIf="errorMessage">{{ errorMessage }}</div>
+    @if (errorMessage) {
+    <div class="error">{{ errorMessage }}</div>
+    }
 
     <div class="actions">
       <a class="secondary-btn" routerLink="/admin/agencies">Annuler</a>
@@ -52,4 +63,5 @@
       </button>
     </div>
   </form>
+  }
 </section>

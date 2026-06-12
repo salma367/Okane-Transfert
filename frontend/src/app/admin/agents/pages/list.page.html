@@ -3,7 +3,8 @@
     <h2>Agents</h2>
   </div>
 
-  <table class="data-table" *ngIf="agents$ | async as agents; else loading">
+  @if (agents$ | async; as agents) {
+  <table class="data-table">
     <thead>
       <tr>
         <th>ID</th>
@@ -16,7 +17,8 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let agent of agents">
+      @for (agent of agents; track agent.id) {
+      <tr>
         <td>{{ agent.id }}</td>
         <td>{{ agent.agentCode || '-' }}</td>
         <td>{{ (agent.firstName || '') + ' ' + (agent.lastName || '') }}</td>
@@ -25,13 +27,15 @@
         <td>{{ agent.agencyName || agent.agencyId || '-' }}</td>
         <td>{{ agent.status ? 'Actif' : 'Inactif' }}</td>
       </tr>
-      <tr *ngIf="agents.length === 0">
+      }
+      @if (agents.length === 0) {
+      <tr>
         <td colspan="7" class="placeholder">Aucun agent trouve.</td>
       </tr>
+      }
     </tbody>
   </table>
-
-  <ng-template #loading>
+  } @else {
     <div class="placeholder">Chargement des agents...</div>
-  </ng-template>
+  }
 </section>

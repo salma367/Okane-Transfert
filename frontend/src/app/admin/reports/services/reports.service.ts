@@ -82,6 +82,10 @@ export class ReportsService {
     return this.http.get<JournalAudit[]>(this.baseUrl);
   }
 
+  getTransfers(): Observable<ReportTransfer[]> {
+    return this.http.get<ReportTransfer[]>(`${API_BASE_URL}/transfers`);
+  }
+
   getTransferReport(filters: ReportFilters): Observable<ReportResult> {
     return forkJoin({
       transfers: this.getTransfers(),
@@ -104,8 +108,119 @@ export class ReportsService {
     );
   }
 
-  private getTransfers(): Observable<ReportTransfer[]> {
-    return this.http.get<ReportTransfer[]>(`${API_BASE_URL}/transfers`);
+  toMarkdownReport(report: ReportResult, filters: ReportFilters): string {
+    const generatedAt = new Date().toLocaleString();
+    const selectedAgency = filters.agencyId
+      ? report.agencies.find((agency) => agency.id === filters.agencyId)?.name || `Agence #${filters.agencyId}`
+      : 'Toutes les agences';
+
+    const rows = report.rows.map((row) =>
+      [
+        this.markdownCell(this.formatDate(row.createdAt)),
+        this.markdownCell(row.payoutCode),
+        this.markdownCell(row.agencyName),
+        this.markdownCell(row.agentName),
+        this.markdownCell(row.senderName),
+        this.markdownCell(row.beneficiaryName),
+        this.markdownCell(row.status),
+        this.markdownCell(`${this.formatNumber(row.sentAmount)} ${row.currency}`.trim()),
+        this.markdownCell(this.formatNumber(row.revenue)),
+        this.markdownCell(this.formatNumber(row.commission)),
+        this.markdownCell(this.formatNumber(row.withdrawal)),
+      ].join(' | ')
+    );
+
+    return [
+      '# Rapport des transferts',
+      '',
+      `Genere le: ${generatedAt}`,
+      '',
+      '## Filtres',
+      '',
+      `- Du: ${filters.startDate || 'Debut'}`,
+      `- Au: ${filters.endDate || 'Aujourd hui'}`,
+      `- Agence: ${selectedAgency}`,
+      `- Statut: ${filters.status || 'Tous les statuts'}`,
+      '',
+      '## Resume',
+      '',
+      `- Total transfers: ${report.summary.totalTransfers}`,
+      `- Total revenue: ${this.formatNumber(report.summary.totalRevenue)}`,
+      `- Total commissions: ${this.formatNumber(report.summary.totalCommissions)}`,
+      `- Total withdrawals: ${this.formatNumber(report.summary.totalWithdrawals)}`,
+      '',
+      '## Details',
+      '',
+      '| Date | Reference | Agence | Agent | Client | Beneficiaire | Statut | Montant | Revenu | Commission | Retrait |',
+      '| --- | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: |',
+      ...(rows.length ? rows.map((row) => `| ${row} |`) : ['| Aucun resultat | - | - | - | - | - | - | - | - | - | - |']),
+      '',
+    ].join('\n');
+  }
+
+  markdownToHtml(markdown: string): string {
+    const lines = markdown.split('\n');
+    const html: string[] = [];
+    let inList = false;
+    let inTable = false;
+
+    lines.forEach((line) => {
+      if (line.startsWith('|')) {
+        if (!inTable) {
+          html.push('<table>');
+          inTable = true;
+        }
+
+        if (/^\|\s*-+/.test(line)) {
+          return;
+        }
+
+        const cells = line
+          .slice(1, -1)
+          .split('|')
+          .map((cell) => cell.trim());
+        const tag = html[html.length - 1] === '<table>' ? 'th' : 'td';
+        html.push(`<tr>${cells.map((cell) => `<${tag}>${this.escapeHtml(cell)}</${tag}>`).join('')}</tr>`);
+        return;
+      }
+
+      if (inTable) {
+        html.push('</table>');
+        inTable = false;
+      }
+
+      if (line.startsWith('- ')) {
+        if (!inList) {
+          html.push('<ul>');
+          inList = true;
+        }
+        html.push(`<li>${this.escapeHtml(line.slice(2))}</li>`);
+        return;
+      }
+
+      if (inList) {
+        html.push('</ul>');
+        inList = false;
+      }
+
+      if (line.startsWith('# ')) {
+        html.push(`<h1>${this.escapeHtml(line.slice(2))}</h1>`);
+      } else if (line.startsWith('## ')) {
+        html.push(`<h2>${this.escapeHtml(line.slice(3))}</h2>`);
+      } else if (line.trim()) {
+        html.push(`<p>${this.escapeHtml(line)}</p>`);
+      }
+    });
+
+    if (inTable) {
+      html.push('</table>');
+    }
+
+    if (inList) {
+      html.push('</ul>');
+    }
+
+    return html.join('\n');
   }
 
   private mapAgencyIdsByTransfer(audits: JournalAudit[]): Map<number, number> {
@@ -189,5 +304,29 @@ export class ReportsService {
         totalWithdrawals: 0,
       }
     );
+  }
+
+  private formatDate(value?: string): string {
+    return value ? new Date(value).toLocaleDateString() : '-';
+  }
+
+  private formatNumber(value: number): string {
+    return new Intl.NumberFormat('fr-FR', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }).format(value || 0);
+  }
+
+  private markdownCell(value: string): string {
+    return value.replace(/\|/g, '\\|');
+  }
+
+  private escapeHtml(value: string): string {
+    return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
   }
 }

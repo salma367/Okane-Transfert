@@ -1,4 +1,4 @@
-<ng-container *ngIf="vm$ | async as vm; else loading">
+@if (vm$ | async; as vm) {
   <div class="page-header">
     <div>
       <h2>Dashboard admin</h2>
@@ -38,15 +38,19 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let transfer of vm.recentTransfers">
+          @for (transfer of vm.recentTransfers; track transfer.id) {
+          <tr>
             <td>{{ transfer.payoutCode || transfer.id }}</td>
             <td>{{ transfer.senderName || '-' }}</td>
             <td>{{ transfer.sentAmount || 0 }} {{ transfer.sendingCurrency || '' }}</td>
             <td><span class="badge">{{ transfer.status || '-' }}</span></td>
           </tr>
-          <tr *ngIf="vm.recentTransfers.length === 0">
+          }
+          @if (vm.recentTransfers.length === 0) {
+          <tr>
             <td colspan="4" class="placeholder">Aucun transfert trouve.</td>
           </tr>
+          }
         </tbody>
       </table>
     </div>
@@ -62,22 +66,24 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let audit of vm.recentAudits">
+          @for (audit of vm.recentAudits; track audit.id) {
+          <tr>
             <td>{{ audit.action }}</td>
             <td>{{ audit.agentCode || '-' }}</td>
             <td>{{ audit.timeStamp | date:'short' }}</td>
           </tr>
-          <tr *ngIf="vm.recentAudits.length === 0">
+          }
+          @if (vm.recentAudits.length === 0) {
+          <tr>
             <td colspan="3" class="placeholder">Aucune entree audit trouvee.</td>
           </tr>
+          }
         </tbody>
       </table>
     </div>
   </div>
-</ng-container>
-
-<ng-template #loading>
+} @else {
   <div class="panel">
     <div class="placeholder">Chargement du dashboard...</div>
   </div>
-</ng-template>
+}

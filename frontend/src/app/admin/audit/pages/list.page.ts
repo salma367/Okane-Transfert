@@ -2,8 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { AuditService } from '../services/audit.service';
-import { JournalAudit } from '../../reports/services/reports.service';
+import { AuditRow, AuditService } from '../services/audit.service';
 
 @Component({
   selector: 'app-admin-audit-list-page',
@@ -15,5 +14,5 @@ import { JournalAudit } from '../../reports/services/reports.service';
 export class AuditListPage {
   private auditService = inject(AuditService);
 
-  events$: Observable<JournalAudit[]> = this.auditService.getAll();
+  events$: Observable<AuditRow[]> = this.auditService.getRows();
 }

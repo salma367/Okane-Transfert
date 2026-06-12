@@ -6,11 +6,13 @@
   <table class="data-table">
     <thead><tr><th>ID</th><th>Pair</th><th>Valeur</th></tr></thead>
     <tbody>
-      <tr *ngFor="let r of rates">
+      @for (r of rates; track r.id) {
+      <tr>
         <td>{{r.id}}</td>
         <td>{{r.pair}}</td>
         <td>{{r.rate}}</td>
       </tr>
+      }
     </tbody>
   </table>
 </section>
