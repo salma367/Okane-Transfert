@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { AgentAuthService } from '../services/agent-auth.service';
+import { getLoginErrorMessage } from '../../../core/utils/helpers';
 
 @Component({
   selector: 'app-login-agent',
@@ -46,11 +47,9 @@ export class LoginAgentComponent {
       },
       error: (error) => {
         this.loading = false;
-        this.errorMessage =
-          error?.error?.message ||
-          error?.message ||
-          'Invalid agent credentials.';
-      },
+        console.error('AGENT LOGIN ERROR:', error);
+        this.errorMessage = getLoginErrorMessage(error);
+}
     });
   }
 }
