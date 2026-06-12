@@ -28,23 +28,54 @@
     <div class="panel-header">
       <p class="eyebrow">Welcome back</p>
       <h2>Sign in to admin</h2>
-      <p>Static UI only. No authentication logic included.</p>
+      <p>Use your administrator credentials to access the back-office.</p>
     </div>
 
-    <form class="login-form">
+    <form class="login-form" [formGroup]="form" (ngSubmit)="submit()">
       <label class="field">
         <span>Email address</span>
-        <input type="email" placeholder="admin@okanetransfert.com" />
+        <input
+          type="email"
+          placeholder="admin@okanetransfert.com"
+          formControlName="email"
+        />
       </label>
+
+      <small
+        class="field-error"
+        *ngIf="form.controls.email.touched && form.controls.email.invalid"
+      >
+        Please enter a valid email address.
+      </small>
 
       <label class="field">
         <span>Password</span>
-        <input type="password" placeholder="Enter your password" />
+        <input
+          type="password"
+          placeholder="Enter your password"
+          formControlName="password"
+        />
       </label>
 
+      <small
+        class="field-error"
+        *ngIf="form.controls.password.touched && form.controls.password.invalid"
+      >
+        Password is required.
+      </small>
+
+      <p class="field-error" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </p>
+
       <div class="form-actions">
-        <button type="submit" class="primary-btn">Enter admin portal</button>
-        <button type="button" class="secondary-btn">Reset password</button>
+        <button type="submit" class="primary-btn" [disabled]="loading">
+          {{ loading ? 'Signing in...' : 'Enter admin portal' }}
+        </button>
+
+        <button type="button" class="secondary-btn" disabled>
+          Reset password
+        </button>
       </div>
     </form>
 

@@ -8,32 +8,132 @@
   <section class="card">
     <h2>Inscription client</h2>
 
-    <label>
-      <span>Nom complet</span>
-      <input type="text" placeholder="Prénom Nom" />
-    </label>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label>
+        <span>Prénom</span>
+        <input
+          type="text"
+          placeholder="Yassine"
+          formControlName="firstName"
+        />
+      </label>
 
-    <label>
-      <span>Email</span>
-      <input type="email" placeholder="client@example.com" />
-    </label>
+      <small
+        class="error"
+        *ngIf="form.controls.firstName.touched && form.controls.firstName.invalid"
+      >
+        Le prénom est obligatoire.
+      </small>
 
-    <label>
-      <span>Téléphone</span>
-      <input type="tel" placeholder="+33 6 00 00 00 00" />
-    </label>
+      <label>
+        <span>Nom</span>
+        <input
+          type="text"
+          placeholder="Ait Lfakir"
+          formControlName="lastName"
+        />
+      </label>
 
-    <label>
-      <span>Mot de passe</span>
-      <input type="password" placeholder="••••••••" />
-    </label>
+      <small
+        class="error"
+        *ngIf="form.controls.lastName.touched && form.controls.lastName.invalid"
+      >
+        Le nom est obligatoire.
+      </small>
 
-    <label>
-      <span>Confirmer le mot de passe</span>
-      <input type="password" placeholder="••••••••" />
-    </label>
+      <label>
+        <span>Email</span>
+        <input
+          type="email"
+          placeholder="client@example.com"
+          formControlName="email"
+        />
+      </label>
 
-    <button type="button">Créer mon compte</button>
-    <a routerLink="/login-client">J’ai déjà un compte</a>
+      <small
+        class="error"
+        *ngIf="form.controls.email.touched && form.controls.email.invalid"
+      >
+        Email obligatoire et valide.
+      </small>
+
+      <label>
+        <span>CIN</span>
+        <input
+          type="text"
+          placeholder="AB123456"
+          formControlName="cin"
+        />
+      </label>
+
+      <small
+        class="error"
+        *ngIf="form.controls.cin.touched && form.controls.cin.invalid"
+      >
+        CIN obligatoire.
+      </small>
+
+      <label>
+        <span>Téléphone</span>
+        <input
+          type="tel"
+          placeholder="+212 6 00 00 00 00"
+          formControlName="phoneNumber"
+        />
+      </label>
+
+      <small
+        class="error"
+        *ngIf="form.controls.phoneNumber.touched && form.controls.phoneNumber.invalid"
+      >
+        Téléphone obligatoire.
+      </small>
+
+      <label>
+        <span>Mot de passe</span>
+        <input
+          type="password"
+          placeholder="••••••••"
+          formControlName="password"
+        />
+      </label>
+
+      <small
+        class="error"
+        *ngIf="form.controls.password.touched && form.controls.password.invalid"
+      >
+        Le mot de passe doit contenir au moins 6 caractères.
+      </small>
+
+      <label>
+        <span>Confirmer le mot de passe</span>
+        <input
+          type="password"
+          placeholder="••••••••"
+          formControlName="confirmPassword"
+        />
+      </label>
+
+      <small
+        class="error"
+        *ngIf="form.errors?.['passwordsMismatch'] && form.controls.confirmPassword.touched"
+      >
+        Les mots de passe ne correspondent pas.
+      </small>
+
+      <p class="error" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </p>
+
+      <p class="success" *ngIf="successMessage">
+        {{ successMessage }}
+      </p>
+
+      <button type="submit" [disabled]="loading">
+        {{ loading ? 'Création...' : 'Créer mon compte' }}
+      </button>
+    </form>
+
+    <a routerLink="/auth/client/login">J’ai déjà un compte</a>
   </section>
 </div>

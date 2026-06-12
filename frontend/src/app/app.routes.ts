@@ -1,36 +1,60 @@
 import { Routes } from '@angular/router';
 
+import { authRoleGuard, authRoleChildGuard } from './core/auth/guards/auth-guard';
+
+import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
+import { AgentLayoutComponent } from './layouts/agent-layout/agent-layout.component';
+import { ClientLayoutComponent } from './layouts/client-layout/client-layout.component';
+
+import { LoginAdminComponent } from './auth/admin-auth/pages/login-admin.component';
+import { LoginAgentComponent } from './auth/agent-auth/pages/login-agent.component';
+import { LoginClientComponent } from './auth/client-auth/pages/login-client.component';
+import { SignupClientComponent } from './auth/client-auth/pages/signup-client.component';
+
+import { DashboardPage as AdminDashboardPage } from './admin/dashboard/pages/dashboard.page';
+import { AgentDashboardPage } from './agent/dashboard/dashboard.page';
+import { ClientDashboardPage } from './client/dashboard/dashboard.page';
+
 export const routes: Routes = [
   {
-    path: 'login-admin',
-    loadComponent: () =>
-      import('./auth/admin-auth/pages/login-admin.component').then(m => m.LoginAdminComponent)
+    path: '',
+    redirectTo: 'auth/client/login',
+    pathMatch: 'full',
+  },
+
+  // PUBLIC AUTH ROUTES
+  {
+    path: 'auth/admin/login',
+    component: LoginAdminComponent,
   },
   {
-    path: 'login-agent',
-    loadComponent: () =>
-      import('./auth/agent-auth/pages/login-agent.component').then(m => m.LoginAgentComponent)
+    path: 'auth/agent/login',
+    component: LoginAgentComponent,
   },
   {
-    path: 'login-client',
-    loadComponent: () =>
-      import('./auth/client-auth/pages/login-client.component').then(m => m.LoginClientComponent)
+    path: 'auth/client/login',
+    component: LoginClientComponent,
   },
   {
-    path: 'signup-client',
-    loadComponent: () =>
-      import('./auth/client-auth/pages/signup-client.component').then(m => m.SignupClientComponent)
+    path: 'auth/client/signup',
+    component: SignupClientComponent,
   },
+
+  // ADMIN PROTECTED ROUTES
   {
     path: 'admin',
-    loadComponent: () =>
-      import('./layouts/admin-layout/admin-layout.component').then(m => m.AdminLayoutComponent),
+    component: AdminLayoutComponent,
+    canActivate: [authRoleGuard(['ADMIN'])],
+    canActivateChild: [authRoleChildGuard(['ADMIN'])],
     children: [
       {
         path: '',
+        redirectTo: 'dashboard',
         pathMatch: 'full',
-        loadComponent: () =>
-          import('./admin/dashboard/pages/dashboard.page').then(m => m.DashboardPage)
+      },
+      {
+        path: 'dashboard',
+        component: AdminDashboardPage,
       },
       {
         path: 'agencies',
@@ -62,6 +86,8 @@ export const routes: Routes = [
       }
     ]
   },
+
+  // CLIENTS MANAGEMENT (ADMIN/AGENT)
   {
     path: 'clients',
     children: [
@@ -92,64 +118,41 @@ export const routes: Routes = [
       }
     ]
   },
+
+  // AGENT PROTECTED ROUTES
   {
     path: 'agent',
-    loadComponent: () =>
-      import('./layouts/agent-layout/agent-layout.component').then(m => m.AgentLayoutComponent),
+    component: AgentLayoutComponent,
+    canActivate: [authRoleGuard(['AGENT'])],
+    canActivateChild: [authRoleChildGuard(['AGENT'])],
     children: [
       {
         path: '',
+        redirectTo: 'dashboard',
         pathMatch: 'full',
-        loadComponent: () =>
-          import('./agent/dashboard/dashboard.page').then(m => m.AgentDashboardPage)
       },
       {
-        path: 'transfers',
-        children: [
-          {
-            path: 'create',
-            loadComponent: () =>
-              import('./agent/transfers/create/transfer-create.page').then(m => m.TransferCreatePage)
-          },
-          {
-            path: 'receive',
-            loadComponent: () =>
-              import('./agent/transfers/receive/transfer-receive.page').then(m => m.TransferReceivePage)
-          },
-          {
-            path: 'history',
-            loadComponent: () =>
-              import('./agent/transfers/history/transfer-history.page').then(m => m.TransferHistoryPage)
-          }
-        ]
+        path: 'dashboard',
+        component: AgentDashboardPage,
       },
-      {
-        path: 'cash',
-        children: [
-          {
-            path: '',
-            loadComponent: () =>
-              import('./agent/cash/cash-management.component').then(m => m.CashManagementComponent)
-          },
-          {
-            path: 'close',
-            loadComponent: () =>
-              import('./agent/cash/close-cash.component').then(m => m.CloseCashComponent)
-          }
-        ]
-      }
-    ]
+    ],
   },
+
+  // CLIENT PROTECTED ROUTES
   {
     path: 'client',
-    loadComponent: () =>
-      import('./layouts/client-layout/client-layout.component').then(m => m.ClientLayoutComponent),
+    component: ClientLayoutComponent,
+    canActivate: [authRoleGuard(['CLIENT'])],
+    canActivateChild: [authRoleChildGuard(['CLIENT'])],
     children: [
       {
         path: '',
+        redirectTo: 'dashboard',
         pathMatch: 'full',
-        loadComponent: () =>
-          import('./client/dashboard/dashboard.page').then(m => m.ClientDashboardPage)
+      },
+      {
+        path: 'dashboard',
+        component: ClientDashboardPage,
       },
       {
         path: 'transfers',
@@ -171,17 +174,20 @@ export const routes: Routes = [
           }
         ]
       },
-      {
-        path: 'notifications',
-        loadComponent: () =>
-          import('./client/notifications/notifications.page').then(m => m.NotificationsPage)
-      },
-      {
-        path: 'profile',
-        loadComponent: () =>
-          import('./client/profile/edit-profile.component').then(m => m.EditProfileComponent)
-      }
-    ]
+    ],
   },
-  { path: '', redirectTo: 'login-client', pathMatch: 'full' }
+
+  // UNAUTHORIZED PAGE
+  {
+    path: 'unauthorized',
+    loadComponent: () =>
+      import('./shared/components/unauthorized/unauthorized.component')
+        .then(m => m.UnauthorizedComponent),
+  },
+
+  // FALLBACK
+  {
+    path: '**',
+    redirectTo: 'auth/client/login',
+  },
 ];
