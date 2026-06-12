@@ -1,0 +1,28 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="icon-btn" type="button" (click)="toggleSidebar()">
+      ☰
+    </button>
+
+    <div class="profile">
+      <div class="avatar">
+        {{ avatarText }}
+      </div>
+
+      <div>
+        <strong>{{ userTitle }}</strong>
+        <small>{{ userSubtitle }}</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="topbar-center" *ngIf="showSearch">
+    <input type="text" [placeholder]="searchPlaceholder" />
+  </div>
+
+  <div class="topbar-right">
+    <button type="button" class="logout-btn" (click)="logout()">
+      Logout
+    </button>
+  </div>
+</header>

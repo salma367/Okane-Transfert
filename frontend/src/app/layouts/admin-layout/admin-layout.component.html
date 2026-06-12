@@ -22,19 +22,13 @@
   </aside>
 
   <div class="main">
-    <header class="topbar">
-      <button class="icon-btn" type="button" (click)="toggleSidebar()">☰</button>
-      <div class="search">
-        <input type="text" placeholder="Rechercher..." />
-      </div>
-      <div class="profile">
-        <div class="avatar">AD</div>
-        <div>
-          <strong>Admin</strong>
-          <small>Superviseur</small>
-        </div>
-      </div>
-    </header>
+    <app-navbar
+      avatarText="AD"
+      userTitle="Admin"
+      userSubtitle="Superviseur"
+      searchPlaceholder="Rechercher..."
+      (sidebarToggle)="toggleSidebar()"
+    ></app-navbar>
 
     <main class="content">
       <router-outlet></router-outlet>
