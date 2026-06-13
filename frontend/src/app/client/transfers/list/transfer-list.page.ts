@@ -14,9 +14,13 @@ import { TransferResponse } from '../models/transfer-response';
 })
 export class TransferListPage implements OnInit {
 
-  transfers: TransferResponse[] = [];
+  sentTransfers: TransferResponse[] = [];
+  receivedTransfers: TransferResponse[] = [];
+  activeView: 'sent' | 'received' = 'sent';
   searchTerm = '';
   loading = false;
+  errorMessage = '';
+  private pendingRequests = 0;
 
   constructor(
     private transferService: TransferService,
@@ -31,19 +35,37 @@ export class TransferListPage implements OnInit {
 
   load() {
     this.loading = true;
+    this.errorMessage = '';
+    this.pendingRequests = 2;
 
-    this.transferService.getMyTransfers().subscribe({
-      next: (data) => {
+    this.transferService.getSentTransfers().subscribe({
+      next: (sent) => {
         this.ngZone.run(() => {
-          this.transfers = this.sortByNewest(data);
-          this.loading = false;
-          this.cdr.detectChanges();
+          this.sentTransfers = this.sortByNewest(sent, 'createdAt');
+          this.finishRequest();
         });
       },
-      error: () => {
+      error: (err) => {
+        console.error(err);
         this.ngZone.run(() => {
-          this.loading = false;
-          this.cdr.detectChanges();
+          this.errorMessage = 'Unable to load sent transfers';
+          this.finishRequest();
+        });
+      }
+    });
+
+    this.transferService.getReceivedTransfers().subscribe({
+      next: (received) => {
+        this.ngZone.run(() => {
+          this.receivedTransfers = this.sortByNewest(received, 'paidAt');
+          this.finishRequest();
+        });
+      },
+      error: (err) => {
+        console.error(err);
+        this.ngZone.run(() => {
+          this.errorMessage = 'Unable to load received transfers';
+          this.finishRequest();
         });
       }
     });
@@ -55,14 +77,36 @@ export class TransferListPage implements OnInit {
 
   get filteredTransfers(): TransferResponse[] {
     const term = this.searchTerm.trim().toLowerCase();
+    const transfers = this.activeView === 'sent' ? this.sentTransfers : this.receivedTransfers;
 
     if (!term) {
-      return this.transfers;
+      return transfers;
     }
 
-    return this.transfers.filter((transfer) =>
+    return transfers.filter((transfer) =>
       transfer.payoutCode?.toLowerCase().includes(term)
     );
+  }
+
+  get hasTransfers(): boolean {
+    return this.sentTransfers.length > 0 || this.receivedTransfers.length > 0;
+  }
+
+  setActiveView(view: 'sent' | 'received') {
+    this.activeView = view;
+    this.searchTerm = '';
+  }
+
+  transferAmount(transfer: TransferResponse): string {
+    if (this.activeView === 'received') {
+      return `${transfer.receivedAmount} ${transfer.receivedCurrency}`;
+    }
+
+    return `${transfer.sentAmount} ${transfer.sendingCurrency}`;
+  }
+
+  transferDate(transfer: TransferResponse): string {
+    return this.formatTransferDate(this.activeView === 'received' ? transfer.paidAt : transfer.createdAt);
   }
 
   formatTransferDate(value: string | number[] | null | undefined): string {
@@ -81,9 +125,12 @@ export class TransferListPage implements OnInit {
     }).format(date);
   }
 
-  private sortByNewest(transfers: TransferResponse[]): TransferResponse[] {
+  private sortByNewest(
+    transfers: TransferResponse[],
+    dateField: 'createdAt' | 'paidAt'
+  ): TransferResponse[] {
     return [...transfers].sort((a, b) => {
-      return this.getDateTime(b.createdAt) - this.getDateTime(a.createdAt);
+      return this.getDateTime(b[dateField]) - this.getDateTime(a[dateField]);
     });
   }
 
@@ -105,6 +152,15 @@ export class TransferListPage implements OnInit {
     const date = new Date(normalized);
 
     return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  private finishRequest() {
+    this.pendingRequests -= 1;
+
+    if (this.pendingRequests <= 0) {
+      this.loading = false;
+      this.cdr.detectChanges();
+    }
   }
 
   goDetails(code: string) {

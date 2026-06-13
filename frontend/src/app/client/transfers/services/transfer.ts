@@ -9,8 +9,12 @@ export class TransferService {
 
   constructor(private api: Api) {}
 
-  getMyTransfers() {
-    return this.api.get<TransferResponse[]>('/transfers/my-client-transfers');
+  getSentTransfers() {
+    return this.api.get<TransferResponse[]>('/clients/me/transfers/sent');
+  }
+
+  getReceivedTransfers() {
+    return this.api.get<TransferResponse[]>('/clients/me/transfers/received');
   }
 
   getByCode(code: string) {

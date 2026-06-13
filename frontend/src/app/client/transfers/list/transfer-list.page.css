@@ -11,6 +11,11 @@
 
 .header {
   margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 h2 {
@@ -80,6 +85,25 @@ h2 {
   color: #991b1b;
 }
 
+.tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: #f1f5f9;
+  border-radius: 10px;
+}
+
+.tabs button {
+  background: transparent;
+  color: #475569;
+  box-shadow: none;
+}
+
+.tabs button.active {
+  background: #2563eb;
+  color: #fff;
+}
+
 .status.expired {
   background: #e2e8f0;
   color: #475569;
@@ -109,6 +133,15 @@ button:active {
 /* LOADING */
 p {
   color: #64748b;
+}
+
+.empty-state {
+  margin: 16px 0 0;
+}
+
+.error {
+  color: #b91c1c;
+  font-weight: 600;
 }
 
 .search {

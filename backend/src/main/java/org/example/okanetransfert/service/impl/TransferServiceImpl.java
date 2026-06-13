@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -219,6 +220,15 @@ public class TransferServiceImpl implements TransferService {
                 .toList();
     }
 
+    @Override
+    public List<TransferResponseDTO> getPaidByBeneficiaryCin(String beneficiaryCin) {
+        return transferRepository
+                .findByBeneficiary_CinIgnoreCaseAndStatus(beneficiaryCin, TransferStatus.PAID)
+                .stream()
+                .map(TransferMapper::toDTO)
+                .toList();
+    }
+
     public List<TransferResponseDTO> getClientTransfers() {
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -229,10 +239,12 @@ public class TransferServiceImpl implements TransferService {
 
         Client client = (Client) user;
 
-        return transferRepository.findBySender_IdOrBeneficiary_Id(
-                        client.getId(),
-                        client.getId()
-                ).stream()
+        Stream<Transfer> sentTransfers = transferRepository.findBySender_Id(client.getId()).stream();
+        Stream<Transfer> paidReceivedTransfers = transferRepository
+                .findByBeneficiary_CinIgnoreCaseAndStatus(client.getCin(), TransferStatus.PAID)
+                .stream();
+
+        return Stream.concat(sentTransfers, paidReceivedTransfers)
                 .peek(this::refreshExpiration)
                 .map(TransferMapper::toDTO)
                 .toList();

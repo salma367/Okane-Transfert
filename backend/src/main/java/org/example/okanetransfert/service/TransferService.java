@@ -21,6 +21,8 @@ public interface TransferService {
 
     List<TransferResponseDTO> getByBeneficiary(Long beneficiaryId);
 
+    List<TransferResponseDTO> getPaidByBeneficiaryCin(String beneficiaryCin);
+
     List<TransferResponseDTO> getAgentTransfers();
 
     List<TransferResponseDTO> getClientTransfers();

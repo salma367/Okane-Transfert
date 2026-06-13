@@ -47,8 +47,9 @@ public class ClientTransferController {
             @AuthenticationPrincipal CustomUserDetails currentUser
     ) {
         Long clientId = clientService.getCurrentClientId(currentUser);
+        String clientCin = clientService.getClientById(clientId).getCin();
 
-        return transferService.getByBeneficiary(clientId);
+        return transferService.getPaidByBeneficiaryCin(clientCin);
     }
 
     /*
