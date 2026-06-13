@@ -1,17 +1,22 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection  } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 
 import { routes } from './app.routes';
-import { provideClientHydration, withEventReplay, withNoHttpTransferCache } from '@angular/platform-browser';
-import { errorInterceptor } from './core/interceptors/error-interceptor';
 import { jwtInterceptor } from './core/interceptors/jwt-interceptor';
-import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { errorInterceptor } from './core/interceptors/error-interceptor';
+
+
+import { provideClientHydration, withEventReplay, withNoHttpTransferCache } from '@angular/platform-browser';
+
+
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    provideRouter(routes),
+
     provideBrowserGlobalErrorListeners(),
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes), 
     provideClientHydration(withEventReplay(), withNoHttpTransferCache()),
     provideHttpClient(
       withFetch(),
@@ -20,5 +25,5 @@ export const appConfig: ApplicationConfig = {
         errorInterceptor,
       ])
     ),
-  ]
+  ],
 };

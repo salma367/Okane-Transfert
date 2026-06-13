@@ -162,6 +162,12 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
+    public void deleteUser(Long id) {
+        User user = findUserOrThrow(id);
+        userRepository.delete(user);
+    }
+
+    @Override
     public void activateUser(Long id) {
         User user = findUserOrThrow(id);
         user.setStatus(true);
@@ -235,7 +241,7 @@ public class AdminServiceImpl implements AdminService {
 
     private void validateAgentCreation(AdminCreateUserRequestDTO request) {
         if (request.getAgentCode() == null || request.getAgentCode().isBlank()) {
-            throw new RuntimeException("Agent code is required for agent");
+            request.setAgentCode(generateAgentCode());
         }
 
         if (agentRepository.existsByAgentCode(request.getAgentCode())) {
@@ -245,6 +251,17 @@ public class AdminServiceImpl implements AdminService {
         if (request.getAgencyId() == null) {
             throw new RuntimeException("Agency is required for agent");
         }
+    }
+
+    private String generateAgentCode() {
+        long sequence = agentRepository.count() + 1;
+        String code;
+
+        do {
+            code = String.format("AG-%04d", sequence++);
+        } while (agentRepository.existsByAgentCode(code));
+
+        return code;
     }
 
     private void validateClientCreation(AdminCreateUserRequestDTO request) {

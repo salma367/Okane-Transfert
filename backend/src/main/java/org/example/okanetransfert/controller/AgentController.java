@@ -16,13 +16,13 @@ public class AgentController {
 
     private final AgentService agentService;
 
-    /*
+    /**
      * GET /api/agents
-
+     */
     @GetMapping
     public List<AgentResponseDTO> getAllAgents() {
         return agentService.getAllAgents();
-    }*/
+    }
 
     /*
      * GET /api/agents/{id}
@@ -35,16 +35,15 @@ public class AgentController {
         return agentService.getAgentById(agentId);
     }
 
-    /*
+    /**
      * GET /api/agents/code/AG-0001
-
+     */
     @GetMapping("/code/{agentCode}")
     public AgentResponseDTO getAgentByCode(
             @PathVariable("agentCode") String agentCode
     ) {
         return agentService.getAgentByCode(agentCode);
     }
-    */
 
 
     /*

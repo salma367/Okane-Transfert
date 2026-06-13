@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { ClientAuthService } from '../services/client-auth.service';
+import { getLoginErrorMessage } from '../../../core/utils/helpers';
 
 @Component({
   selector: 'app-login-client',
@@ -27,33 +28,28 @@ export class LoginClientComponent {
   });
 
   submit(): void {
-    this.errorMessage = '';
+  this.errorMessage = '';
 
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-
-    this.loading = true;
-
-    this.clientAuthService.login(this.form.getRawValue()).subscribe({
-      next: () => {
-        this.loading = false;
-
-        const returnUrl =
-          this.route.snapshot.queryParamMap.get('returnUrl') ||
-          '/client/dashboard';
-
-        this.router.navigateByUrl(returnUrl);
-      },
-      error: (error) => {
-        this.loading = false;
-
-        this.errorMessage =
-          error?.error?.message ||
-          error?.message ||
-          'Email ou mot de passe incorrect, ou ce compte n’est pas un compte client.';
-      },
-    });
+  if (this.form.invalid) {
+    this.form.markAllAsTouched();
+    return;
   }
+
+  this.loading = true;
+
+  this.clientAuthService.login(this.form.getRawValue()).subscribe({
+    next: () => {
+      const returnUrl =
+        this.route.snapshot.queryParamMap.get('returnUrl') ||
+        '/client/dashboard';
+
+      this.router.navigateByUrl(returnUrl);
+    },
+    error: (error) => {
+      this.loading = false;
+      console.error('CLIENT LOGIN ERROR:', error);
+      this.errorMessage = getLoginErrorMessage(error);
+    }
+  });
+}
 }

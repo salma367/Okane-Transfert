@@ -1,16 +1,18 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import { AuditRow, AuditService } from '../services/audit.service';
 
 @Component({
-	selector: 'app-admin-audit-list-page',
-	standalone: true,
-	imports: [CommonModule],
-	templateUrl: './list.page.html',
-	styleUrls: ['./list.page.css']
+  selector: 'app-admin-audit-list-page',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './list.page.html',
+  styleUrls: ['./list.page.css'],
 })
 export class AuditListPage {
-	events = [
-		{ id: 1, action: 'CREATE_AGENCY', user: 'admin' },
-		{ id: 2, action: 'UPDATE_RATE', user: 'system' }
-	];
+  private auditService = inject(AuditService);
+
+  events$: Observable<AuditRow[]> = this.auditService.getRows();
 }

@@ -25,6 +25,9 @@ public class AgencyResponseDTO {
     @Builder.Default
     private Set<String> agentCodes = new HashSet<>();
 
+    @Builder.Default
+    private Set<CashRegisterResponseDTO> cashRegisters = new HashSet<>();
+
     // On utilise JournalAuditDTO (et non AgencyAuditResponseDTO)
     private JournalAuditResponseDTO audit;
 }

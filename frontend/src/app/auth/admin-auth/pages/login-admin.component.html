@@ -41,12 +41,11 @@
         />
       </label>
 
-      <small
-        class="field-error"
-        *ngIf="form.controls.email.touched && form.controls.email.invalid"
-      >
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+      <small class="field-error">
         Please enter a valid email address.
       </small>
+      }
 
       <label class="field">
         <span>Password</span>
@@ -57,16 +56,17 @@
         />
       </label>
 
-      <small
-        class="field-error"
-        *ngIf="form.controls.password.touched && form.controls.password.invalid"
-      >
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+      <small class="field-error">
         Password is required.
       </small>
+      }
 
-      <p class="field-error" *ngIf="errorMessage">
+      @if (errorMessage) {
+      <p class="field-error">
         {{ errorMessage }}
       </p>
+      }
 
       <div class="form-actions">
         <button type="submit" class="primary-btn" [disabled]="loading">

@@ -57,6 +57,14 @@ public class AdminController {
         return adminService.updateUser(id, request);
     }
 
+    // delete a user
+    @DeleteMapping("/users/{id}")
+    public void deleteUser(
+            @PathVariable("id") Long id
+    ) {
+        adminService.deleteUser(id);
+    }
+
     // set a user's staatus as true
     @PatchMapping("/users/{id}/activate")
     public void activateUser(

@@ -60,4 +60,9 @@ public class Agency {
     @ToString.Exclude
     @Builder.Default
     private Set<Agent> agents = new HashSet<>();
+
+    @OneToMany(mappedBy = "agency", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @ToString.Exclude
+    @Builder.Default
+    private Set<CashRegister> cashRegisters = new HashSet<>();
 }

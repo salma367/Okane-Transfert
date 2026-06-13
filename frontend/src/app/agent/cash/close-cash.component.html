@@ -1,22 +1,42 @@
 <section class="panel">
   <div class="header">
     <div>
-      <h2>Clôturer la caisse</h2>
-      <p>Résumé final avant fin de service.</p>
+      <h2>Close cash register</h2>
+      <p>Count cash and confirm the end-of-day drawer balance.</p>
     </div>
-    <a routerLink="/agent/cash" class="back-link">Retour</a>
+    <a routerLink="/agent/cash" class="back-link">Back</a>
   </div>
 
-  <div class="summary">
-    <div><span>Solde attendu</span><strong>€6.800</strong></div>
-    <div><span>Espèces comptées</span><strong>€6.760</strong></div>
-    <div><span>Écart</span><strong>-€40</strong></div>
-  </div>
+  @if (errorMessage) {
+    <div class="error">{{ errorMessage }}</div>
+  }
 
-  <label>
-    <span>Commentaire de clôture</span>
-    <textarea rows="4" placeholder="Ajouter une remarque..."></textarea>
-  </label>
+  @if (isLoading) {
+    <div class="placeholder">Loading cash register...</div>
+  } @else if (cashRegister?.status === 'OPEN') {
+    <form [formGroup]="closeForm" (ngSubmit)="closeCashRegister()">
+      <div class="summary">
+        <div><span>System balance</span><strong>{{ cashRegister?.currentBalance | currency:'MAD':'symbol':'1.2-2' }}</strong></div>
+        <div>
+          <span>Counted cash</span>
+          <input type="number" min="0" step="0.01" formControlName="countedCash" />
+        </div>
+        <div>
+          <span>Difference</span>
+          <strong [class.negative]="discrepancy < 0" [class.positive]="discrepancy > 0">
+            {{ discrepancy | currency:'MAD':'symbol':'1.2-2' }}
+          </strong>
+        </div>
+      </div>
 
-  <button type="button">Valider la clôture</button>
+      <label>
+        <span>Closure comment</span>
+        <textarea rows="4" formControlName="reason" placeholder="Optional reason for discrepancy"></textarea>
+      </label>
+
+      <button type="submit" [disabled]="isSubmitting">Confirm closure</button>
+    </form>
+  } @else {
+    <div class="placeholder">No open cash register to close.</div>
+  }
 </section>

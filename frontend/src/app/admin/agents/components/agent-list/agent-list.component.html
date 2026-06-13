@@ -1,0 +1,66 @@
+<section class="panel">
+  <div class="page-header">
+    <div>
+      <h2>Agents</h2>
+      <p>Gestion des agents et de leurs affectations.</p>
+    </div>
+    <a class="primary-btn" routerLink="/admin/agents/new">Nouvel agent</a>
+  </div>
+
+  <div class="toolbar">
+    <input type="search" [formControl]="searchControl" placeholder="Rechercher par nom ou email" />
+  </div>
+
+  @if (errorMessage) {
+  <div class="error">{{ errorMessage }}</div>
+  }
+
+  @if (filteredAgents$ | async; as agents) {
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Code</th>
+        <th>Nom</th>
+        <th>Email</th>
+        <th>Telephone</th>
+        <th>Agence</th>
+        <th>Statut</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (agent of agents; track agent.id) {
+      <tr>
+        <td>{{ agent.id }}</td>
+        <td>{{ agent.agentCode || '-' }}</td>
+        <td>{{ agent.firstName }} {{ agent.lastName }}</td>
+        <td>{{ agent.email }}</td>
+        <td>{{ agent.phone || '-' }}</td>
+        <td>{{ agent.agencyName || agent.agencyId || '-' }}</td>
+        <td>
+          <span class="status" [class.inactive]="!agent.status">
+            {{ agent.status ? 'Actif' : 'Inactif' }}
+          </span>
+        </td>
+        <td class="actions-cell">
+          <a class="link-btn" [routerLink]="['/admin/agents', agent.id]">Voir</a>
+          <a class="link-btn" [routerLink]="['/admin/agents/edit', agent.id]">Modifier</a>
+          <button class="link-btn" type="button" (click)="toggleStatus(agent)">
+            {{ agent.status ? 'Desactiver' : 'Activer' }}
+          </button>
+          <button class="danger-btn" type="button" (click)="deleteAgent(agent)">Supprimer</button>
+        </td>
+      </tr>
+      }
+      @if (agents.length === 0) {
+      <tr>
+        <td colspan="8" class="placeholder">Aucun agent trouve.</td>
+      </tr>
+      }
+    </tbody>
+  </table>
+  } @else {
+    <div class="placeholder">Chargement des agents...</div>
+  }
+</section>
