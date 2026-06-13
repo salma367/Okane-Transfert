@@ -102,7 +102,6 @@ export class NotificationsPage implements OnInit {
     }
   }
 
-
   getTypeLabel(type: string): string {
     switch(type?.toUpperCase()) {
       case 'TRANSFER_CREATED': return 'Transfert créé';
