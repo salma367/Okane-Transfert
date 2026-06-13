@@ -1,6 +1,6 @@
-
 package org.example.okanetransfert.service;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.example.okanetransfert.dto.request.CashRegisterMouvementRequestDTO;
 import org.example.okanetransfert.dto.response.CashRegisterMouvementResponseDTO;
@@ -24,23 +24,39 @@ public class CashRegisterMovementService {
 
     @Transactional
     public CashRegisterMouvementResponseDTO add(CashRegisterMouvementRequestDTO request) {
-        // findById est annotée @Lock(PESSIMISTIC_WRITE) dans le repository
-        CashRegister cashRegister = cashRegisterRepository.findById(request.getCashRegisterId())
-                .orElseThrow(() -> new RuntimeException("CashRegister not found with id: " + request.getCashRegisterId()));
 
+        // 1. Vérifier existence caisse
+        CashRegister cashRegister = cashRegisterRepository.findById(request.getCashRegisterId())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "CashRegister not found with id: " + request.getCashRegisterId()
+                ));
+
+        // 2. Vérifier état caisse
         if (cashRegister.isClosed()) {
-            throw new RuntimeException("Cannot add mouvement to a closed CashRegister");
+            throw new IllegalStateException("Cannot add movement to a closed CashRegister");
         }
 
-        CashRegisterMovement entity = CashRegisterMovementMapper.toEntity(request, cashRegister);
-        // s'assurer que la relation est persistée correctement
+        // 3. Validation montant
+        if (request.getAmount() == null || request.getAmount().doubleValue() <= 0) {
+            throw new IllegalArgumentException("Amount must be greater than 0");
+        }
+
+        // 4. Création entité
+        CashRegisterMovement entity =
+                CashRegisterMovementMapper.toEntity(request, cashRegister);
+
+        // 5. Sauvegarde
         CashRegisterMovement saved = mouvementRepository.save(entity);
+
+        // 6. Retour DTO
         return CashRegisterMovementMapper.toDTO(saved);
     }
 
+    @Transactional(readOnly = true)
     public List<CashRegisterMouvementResponseDTO> getByCashRegisterId(Long cashRegisterId) {
+
         if (!cashRegisterRepository.existsById(cashRegisterId)) {
-            throw new RuntimeException("CashRegister not found with id: " + cashRegisterId);
+            throw new EntityNotFoundException("CashRegister not found with id: " + cashRegisterId);
         }
 
         return mouvementRepository.findByCashRegisterId(cashRegisterId)
@@ -49,23 +65,26 @@ public class CashRegisterMovementService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public CashRegisterMouvementResponseDTO getById(Long id) {
+
         CashRegisterMovement entity = mouvementRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Mouvement not found with id: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Movement not found with id: " + id));
+
         return CashRegisterMovementMapper.toDTO(entity);
     }
 
     @Transactional
     public void delete(Long id) {
-        CashRegisterMovement entity = mouvementRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Mouvement not found with id: " + id));
 
-        // recharger la caisse avec verrou pessimiste pour vérifier l'état de fermeture de façon sûre
+        CashRegisterMovement entity = mouvementRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Movement not found with id: " + id));
+
         CashRegister cashRegister = cashRegisterRepository.findById(entity.getCashRegister().getId())
-                .orElseThrow(() -> new RuntimeException("CashRegister not found"));
+                .orElseThrow(() -> new EntityNotFoundException("CashRegister not found"));
 
         if (cashRegister.isClosed()) {
-            throw new RuntimeException("Cannot delete mouvement from a closed CashRegister");
+            throw new IllegalStateException("Cannot delete movement from a closed CashRegister");
         }
 
         mouvementRepository.delete(entity);

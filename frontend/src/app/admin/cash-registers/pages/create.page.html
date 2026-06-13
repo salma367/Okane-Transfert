@@ -1,0 +1,45 @@
+<section class="panel">
+  <div class="page-header">
+    <div>
+      <h2>Nouvelle caisse</h2>
+      <p>Selectionnez un agent. La caisse sera rattachee automatiquement a son agence.</p>
+    </div>
+    <a class="secondary-btn" routerLink="/admin/cash-registers">Retour</a>
+  </div>
+
+  @if (isLoading) {
+  <div class="placeholder">Chargement des agents...</div>
+  }
+
+  @if (!isLoading) {
+  <form class="cash-register-form" [formGroup]="form" (ngSubmit)="submit()">
+    <label>
+      <span>Agent</span>
+      <select formControlName="agentCode">
+        <option value="">Selectionner un agent</option>
+        @for (agent of agents; track agent.id) {
+        <option [value]="agent.agentCode">{{ formatAgent(agent) }}</option>
+        }
+      </select>
+      @if (form.controls.agentCode.touched && form.controls.agentCode.invalid) {
+      <small>Agent obligatoire.</small>
+      }
+    </label>
+
+    @if (agents.length === 0) {
+    <div class="placeholder">Aucun agent actif avec agence disponible.</div>
+    }
+
+    @if (errorMessage) {
+    <div class="error">{{ errorMessage }}</div>
+    }
+
+    <div class="actions">
+      <a class="secondary-btn" routerLink="/admin/cash-registers">Annuler</a>
+      <button class="primary-btn" type="submit" [disabled]="isSubmitting || agents.length === 0">
+        {{ isSubmitting ? 'Creation...' : 'Creer la caisse' }}
+      </button>
+    </div>
+  </form>
+  }
+</section>

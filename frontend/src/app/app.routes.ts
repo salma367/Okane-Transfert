@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { authRoleGuard, authRoleChildGuard } from './core/auth/guards/auth-guard';
+import { openCashRegisterGuard } from './core/auth/guards/cash-register.guard';
 
 import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
 import { AgentLayoutComponent } from './layouts/agent-layout/agent-layout.component';
@@ -129,6 +130,26 @@ export const routes: Routes = [
         import('./admin/fees/pages/list.page').then(m => m.FeesListPage)
     },
     {
+      path: 'cash-registers',
+      children: [
+        {
+          path: '',
+          loadComponent: () =>
+            import('./admin/cash-registers/pages/list.page').then(m => m.AdminCashRegisterListPage)
+        },
+        {
+          path: 'new',
+          loadComponent: () =>
+            import('./admin/cash-registers/pages/create.page').then(m => m.AdminCashRegisterCreatePage)
+        },
+        {
+          path: ':id',
+          loadComponent: () =>
+            import('./admin/cash-registers/pages/detail.page').then(m => m.AdminCashRegisterDetailPage)
+        }
+      ]
+    },
+    {
       path: 'reports',
       loadComponent: () =>
         import('./admin/reports/pages/list.page').then(m => m.ReportsListPage)
@@ -156,6 +177,33 @@ export const routes: Routes = [
       {
         path: 'dashboard',
         component: AgentDashboardPage,
+      },
+      {
+        path: 'transfers/create',
+        canActivate: [openCashRegisterGuard],
+        loadComponent: () =>
+          import('./agent/transfers/create/transfer-create.page').then(m => m.TransferCreatePage),
+      },
+      {
+        path: 'transfers/receive',
+        canActivate: [openCashRegisterGuard],
+        loadComponent: () =>
+          import('./agent/transfers/receive/transfer-receive.page').then(m => m.TransferReceivePage),
+      },
+      {
+        path: 'transfers/history',
+        loadComponent: () =>
+          import('./agent/transfers/history/transfer-history.page').then(m => m.TransferHistoryPage),
+      },
+      {
+        path: 'cash',
+        loadComponent: () =>
+          import('./agent/cash/cash-management.component').then(m => m.CashManagementComponent),
+      },
+      {
+        path: 'cash/close',
+        loadComponent: () =>
+          import('./agent/cash/close-cash.component').then(m => m.CloseCashComponent),
       },
     ],
   },

@@ -12,6 +12,7 @@ export interface Agency {
   dailyLimit: number;
   countryIds: number[];
   agentCodes: string[];
+  cashRegisters?: AgencyCashRegister[];
 }
 
 export interface AgencyRequest {
@@ -21,6 +22,28 @@ export interface AgencyRequest {
   dailyLimit: number;
   countryIds: number[];
   agentCodes: string[];
+  cashRegisterCount?: number;
+  cashRegisters?: AgencyCashRegisterRequest[];
+}
+
+export interface AgencyCashRegister {
+  id: number;
+  date?: string;
+  openingBalance: number;
+  closingBalance?: number;
+  closed: boolean;
+  agent?: {
+    id: number;
+    firstName?: string;
+    lastName?: string;
+    agentCode?: string;
+  };
+}
+
+export interface AgencyCashRegisterRequest {
+  id: number;
+  active: boolean;
+  agentCode: string;
 }
 
 @Injectable({
