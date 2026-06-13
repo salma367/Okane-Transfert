@@ -5,8 +5,9 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { timeout } from 'rxjs';
 
-import { Agent, AgentService } from '../../agents/services/agent.service';
+import { Agent } from '../../agents/services/agent.service';
 import { CashRegisterService } from '../../../core/services/cash-register.service';
+import { Agency, AgencyService } from '../../agencies/services/agencies.service';
 
 @Component({
   selector: 'app-admin-cash-register-create',
@@ -18,21 +19,24 @@ import { CashRegisterService } from '../../../core/services/cash-register.servic
 export class AdminCashRegisterCreatePage implements OnInit {
   private fb = inject(FormBuilder);
   private router = inject(Router);
-  private agentService = inject(AgentService);
+  private agencyService = inject(AgencyService);
   private cashRegisterService = inject(CashRegisterService);
   private cdr = inject(ChangeDetectorRef);
 
+  agencies: Agency[] = [];
   agents: Agent[] = [];
-  isLoading = false;
+  isLoadingAgencies = false;
+  isLoadingAgents = false;
   isSubmitting = false;
   errorMessage = '';
 
   form = this.fb.nonNullable.group({
+    agencyId: [0, [Validators.required, Validators.min(1)]],
     agentCode: ['', Validators.required],
   });
 
   ngOnInit(): void {
-    this.loadAgents();
+    this.loadAgencies();
   }
 
   submit(): void {
@@ -41,7 +45,7 @@ export class AdminCashRegisterCreatePage implements OnInit {
       return;
     }
 
-    const { agentCode } = this.form.getRawValue();
+    const { agencyId, agentCode } = this.form.getRawValue();
 
     this.isSubmitting = true;
     this.errorMessage = '';
@@ -52,6 +56,7 @@ export class AdminCashRegisterCreatePage implements OnInit {
       closingBalance: null,
       closed: false,
       agentCode,
+      agencyId,
     }).subscribe({
       next: (cashRegister) => this.router.navigate(['/admin/cash-registers', cashRegister.id]),
       error: (error) => {
@@ -69,21 +74,54 @@ export class AdminCashRegisterCreatePage implements OnInit {
     return `${code}${fullName ? ' - ' + fullName : ''} (${agency})`;
   }
 
-  private loadAgents(): void {
-    this.isLoading = true;
+  onAgencyChange(): void {
+    const agencyId = this.form.controls.agencyId.value;
+    this.form.controls.agentCode.setValue('');
+    this.agents = [];
+    this.errorMessage = '';
 
-    this.agentService.getAll().pipe(
+    if (!agencyId) {
+      return;
+    }
+
+    this.loadAgentsByAgency(agencyId);
+  }
+
+  private loadAgencies(): void {
+    this.isLoadingAgencies = true;
+
+    this.agencyService.getAll().pipe(
+      timeout(10000)
+    ).subscribe({
+      next: (agencies) => {
+        this.agencies = agencies.filter((agency) => agency.active);
+        this.isLoadingAgencies = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.agencies = [];
+        this.isLoadingAgencies = false;
+        this.errorMessage = 'Impossible de charger les agences.';
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  private loadAgentsByAgency(agencyId: number): void {
+    this.isLoadingAgents = true;
+
+    this.agencyService.getAgents(agencyId).pipe(
       timeout(10000)
     ).subscribe({
       next: (agents) => {
-        this.agents = agents.filter((agent) => agent.status && Boolean(agent.agentCode) && agent.agencyId > 0);
-        this.isLoading = false;
+        this.agents = agents.filter((agent) => agent.status && Boolean(agent.agentCode));
+        this.isLoadingAgents = false;
         this.cdr.markForCheck();
       },
       error: () => {
         this.agents = [];
-        this.isLoading = false;
-        this.errorMessage = 'Impossible de charger les agents.';
+        this.isLoadingAgents = false;
+        this.errorMessage = 'Impossible de charger les agents de cette agence.';
         this.cdr.markForCheck();
       },
     });

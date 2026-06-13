@@ -18,6 +18,7 @@ export interface CashRegister {
   currentBalance: number;
   openedAt?: string;
   closedAt?: string;
+  movements?: CashMovement[];
 }
 
 export interface CashMovement {
@@ -154,6 +155,7 @@ export class CashRegisterService {
       currentBalance: this.resolveBalance(cashRegister),
       openedAt: cashRegister.openedAt || cashRegister.date,
       closedAt: cashRegister.closedAt,
+      movements: (cashRegister.movements || []).map((movement) => this.mapMovement(movement)),
     };
   }
 

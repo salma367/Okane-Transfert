@@ -1,8 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 import { API_BASE_URL } from '../../../core/utils/constants';
+import { Agent } from '../../agents/services/agent.service';
 
 export interface Agency {
   id: number;
@@ -46,6 +47,19 @@ export interface AgencyCashRegisterRequest {
   agentCode: string;
 }
 
+interface AgencyAgentApiResponse {
+  id: number;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  phoneNumber?: string;
+  agencyId?: number;
+  status?: boolean;
+  agentCode?: string;
+  agencyName?: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -59,6 +73,12 @@ export class AgencyService {
 
   getById(id: number): Observable<Agency> {
     return this.http.get<Agency>(`${this.baseUrl}/${id}`);
+  }
+
+  getAgents(agencyId: number): Observable<Agent[]> {
+    return this.http
+      .get<AgencyAgentApiResponse[]>(`${this.baseUrl}/${agencyId}/agents`)
+      .pipe(map((agents) => agents.map((agent) => this.mapAgent(agent))));
   }
 
   create(payload: AgencyRequest): Observable<Agency> {
@@ -79,6 +99,21 @@ export class AgencyService {
 
   deactivate(id: number): Observable<Agency> {
     return this.http.patch<Agency>(`${this.baseUrl}/${id}/deactivate`, {});
+  }
+
+  private mapAgent(agent: AgencyAgentApiResponse): Agent {
+    return {
+      id: agent.id,
+      firstName: agent.firstName || '',
+      lastName: agent.lastName || '',
+      email: agent.email || '',
+      phone: agent.phone || agent.phoneNumber || '',
+      phoneNumber: agent.phone || agent.phoneNumber || '',
+      agencyId: agent.agencyId || 0,
+      status: Boolean(agent.status),
+      agentCode: agent.agentCode,
+      agencyName: agent.agencyName,
+    };
   }
 }
 

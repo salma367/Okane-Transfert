@@ -2,20 +2,33 @@
   <div class="page-header">
     <div>
       <h2>Nouvelle caisse</h2>
-      <p>Selectionnez un agent. La caisse sera rattachee automatiquement a son agence.</p>
+      <p>Selectionnez une agence, puis un agent de cette agence.</p>
     </div>
     <a class="secondary-btn" routerLink="/admin/cash-registers">Retour</a>
   </div>
 
-  @if (isLoading) {
-  <div class="placeholder">Chargement des agents...</div>
+  @if (isLoadingAgencies) {
+  <div class="placeholder">Chargement des agences...</div>
   }
 
-  @if (!isLoading) {
+  @if (!isLoadingAgencies) {
   <form class="cash-register-form" [formGroup]="form" (ngSubmit)="submit()">
     <label>
+      <span>Agence</span>
+      <select formControlName="agencyId" (change)="onAgencyChange()">
+        <option [ngValue]="0">Selectionner une agence</option>
+        @for (agency of agencies; track agency.id) {
+        <option [ngValue]="agency.id">{{ agency.name }}</option>
+        }
+      </select>
+      @if (form.controls.agencyId.touched && form.controls.agencyId.invalid) {
+      <small>Agence obligatoire.</small>
+      }
+    </label>
+
+    <label>
       <span>Agent</span>
-      <select formControlName="agentCode">
+      <select formControlName="agentCode" [disabled]="!form.controls.agencyId.value || isLoadingAgents">
         <option value="">Selectionner un agent</option>
         @for (agent of agents; track agent.id) {
         <option [value]="agent.agentCode">{{ formatAgent(agent) }}</option>
@@ -26,8 +39,12 @@
       }
     </label>
 
-    @if (agents.length === 0) {
-    <div class="placeholder">Aucun agent actif avec agence disponible.</div>
+    @if (isLoadingAgents) {
+    <div class="placeholder">Chargement des agents...</div>
+    }
+
+    @if (form.controls.agencyId.value && !isLoadingAgents && agents.length === 0) {
+    <div class="placeholder">Aucun agent actif disponible pour cette agence.</div>
     }
 
     @if (errorMessage) {
@@ -36,7 +53,7 @@
 
     <div class="actions">
       <a class="secondary-btn" routerLink="/admin/cash-registers">Annuler</a>
-      <button class="primary-btn" type="submit" [disabled]="isSubmitting || agents.length === 0">
+      <button class="primary-btn" type="submit" [disabled]="isSubmitting || isLoadingAgents || agents.length === 0">
         {{ isSubmitting ? 'Creation...' : 'Creer la caisse' }}
       </button>
     </div>
