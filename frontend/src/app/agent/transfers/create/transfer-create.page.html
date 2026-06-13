@@ -7,23 +7,13 @@
   <div class="form-grid">
 
     <label>
-      <span>Sender</span>
-      <select [(ngModel)]="form.senderId">
-        <option [ngValue]="0" disabled>Select sender</option>
-        @for (c of clients; track c.id) {
-          <option [ngValue]="c.id">{{ c.firstName }} {{ c.lastName }}</option>
-        }
-      </select>
+      <span>Sender CIN</span>
+      <input type="text" [(ngModel)]="form.senderCin" placeholder="Enter sender CIN">
     </label>
 
     <label>
-      <span>Beneficiary</span>
-      <select [(ngModel)]="form.beneficiaryId">
-        <option [ngValue]="0" disabled>Select beneficiary</option>
-        @for (c of clients; track c.id) {
-          <option [ngValue]="c.id">{{ c.firstName }} {{ c.lastName }}</option>
-        }
-      </select>
+      <span>Beneficiary CIN</span>
+      <input type="text" [(ngModel)]="form.beneficiaryCin" placeholder="Enter beneficiary CIN">
     </label>
 
     <label>
@@ -47,6 +37,18 @@
         <option [ngValue]="0" disabled>Select currency</option>
         @for (currency of currencies; track currency.id) {
           <option [ngValue]="currency.id">{{ currency.code }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      <span>Corridor</span>
+      <select [(ngModel)]="form.corridorId">
+        <option [ngValue]="0" disabled>Select corridor</option>
+        @for (corridor of corridors; track corridor.id) {
+          <option [ngValue]="corridor.id">
+            {{ corridor.sourceCountryName }} -> {{ corridor.destinationCountryName }}
+          </option>
         }
       </select>
     </label>

@@ -133,6 +133,11 @@ export const routes: Routes = [
               import('./agent/transfers/receive/transfer-receive.page').then(m => m.TransferReceivePage)
           },
           {
+            path: 'receipt/:code',
+            loadComponent: () =>
+              import('./agent/transfers/receipt/transfer-receipt.page').then(m => m.TransferReceiptPage)
+          },
+          {
             path: 'history',
             loadComponent: () =>
               import('./agent/transfers/history/transfer-history.page').then(m => m.TransferHistoryPage)

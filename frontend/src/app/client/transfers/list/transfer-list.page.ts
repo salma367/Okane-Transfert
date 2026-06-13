@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, NgZone, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TransferService } from '../services/transfer';
 import { TransferResponse } from '../models/transfer-response';
@@ -7,13 +8,14 @@ import { TransferResponse } from '../models/transfer-response';
 @Component({
   selector: 'app-transfer-list-page',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './transfer-list.page.html',
   styleUrl: './transfer-list.page.css'
 })
 export class TransferListPage implements OnInit {
 
   transfers: TransferResponse[] = [];
+  searchTerm = '';
   loading = false;
 
   constructor(
@@ -49,6 +51,18 @@ export class TransferListPage implements OnInit {
 
   trackByIndex(index: number): number {
     return index;
+  }
+
+  get filteredTransfers(): TransferResponse[] {
+    const term = this.searchTerm.trim().toLowerCase();
+
+    if (!term) {
+      return this.transfers;
+    }
+
+    return this.transfers.filter((transfer) =>
+      transfer.payoutCode?.toLowerCase().includes(term)
+    );
   }
 
   formatTransferDate(value: string | number[] | null | undefined): string {

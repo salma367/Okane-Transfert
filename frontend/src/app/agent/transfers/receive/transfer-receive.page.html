@@ -2,18 +2,34 @@
 
   <div class="header">
     <div>
-      <h2>Receive Transfer</h2>
+      <h2>Payout</h2>
     </div>
     <a routerLink="/agent" class="back-link">Back</a>
   </div>
 
   <label>
     Payout Code
-    <input [(ngModel)]="payoutCode">
+    <input [(ngModel)]="payoutCode" placeholder="Enter payout code">
   </label>
 
-  <button >
-    Confirm
+  <button type="button" (click)="pay()" [disabled]="loading">
+    {{ loading ? 'Paying...' : 'Pay' }}
   </button>
+
+  @if (errorMessage) {
+    <p class="error">{{ errorMessage }}</p>
+  }
+
+  @if (successMessage) {
+    <div class="success">
+      <h3>{{ successMessage }}</h3>
+
+      @if (paidTransfer) {
+        <p><b>Beneficiary:</b> {{ paidTransfer.beneficiaryName }}</p>
+        <p><b>Payout Code:</b> {{ paidTransfer.payoutCode }}</p>
+        <p><b>Payment Date:</b> {{ formatTransferDate(paidTransfer.paidAt) }}</p>
+      }
+    </div>
+  }
 
 </section>

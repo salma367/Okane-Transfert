@@ -6,6 +6,11 @@
 
   <p *ngIf="loading">Loading...</p>
 
+  <label class="search" *ngIf="!loading && transfers.length > 0">
+    Search by code
+    <input type="search" [(ngModel)]="searchTerm" placeholder="Payout code">
+  </label>
+
   <div *ngIf="!loading" class="table-wrapper">
     <table class="table">
 
@@ -22,7 +27,7 @@
 
       <tbody>
 
-          <tr *ngFor="let t of transfers; let i = index; trackBy: trackByIndex">
+          <tr *ngFor="let t of filteredTransfers; let i = index; trackBy: trackByIndex">
 
             <td>{{ t.payoutCode }}</td>
             <td>{{ t.beneficiaryName }}</td>
@@ -35,6 +40,7 @@
               <span class="status"
                 [class.pending]="t.status === 'PENDING'"
                 [class.paid]="t.status === 'PAID'"
+                [class.expired]="t.status === 'EXPIRED'"
                 [class.canceled]="t.status === 'CANCELED'">
                 {{ t.status }}
               </span>

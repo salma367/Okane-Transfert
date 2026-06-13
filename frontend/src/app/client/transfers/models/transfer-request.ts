@@ -2,8 +2,8 @@ export interface TransferRequest {
   sentAmount: number;
   sendingCurrencyId: number;
   receivedCurrencyId: number;
-  senderId: number;
-  beneficiaryId: number;
-  pricingGridId: number;
+  senderCin: string;
+  beneficiaryCin: string;
+  corridorId: number;
   payoutMethod: 'CASH' | 'MOBILE_MONEY';
 }

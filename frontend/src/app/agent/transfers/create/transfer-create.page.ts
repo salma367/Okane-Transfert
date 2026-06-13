@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 
 import { TransferService } from '../services/transfer';
-import { ClientService } from '../../../shared/services/client.service';
 import { CurrencyService } from '../../../shared/services/currency.service';
+import { Corridor, CorridorsService } from '../../../admin/corridors/services/corridors.service';
 
 import { TransferRequest } from '../models/transfer-request';
 import { Currency } from '../../../shared/models/currency';
@@ -18,8 +19,8 @@ import { Currency } from '../../../shared/models/currency';
 })
 export class TransferCreatePage implements OnInit {
 
-  clients: any[] = [];
   currencies: Currency[] = [];
+  corridors: Corridor[] = [];
 
   loading = false;
 
@@ -30,20 +31,14 @@ export class TransferCreatePage implements OnInit {
 
   constructor(
     private transferService: TransferService,
-    private clientService: ClientService,
-    private currencyService: CurrencyService
+    private currencyService: CurrencyService,
+    private corridorsService: CorridorsService,
+    private router: Router
   ) {}
 
   ngOnInit() {
-    this.loadClients();
     this.loadCurrencies();
-  }
-
-  loadClients() {
-    this.clientService.getAllClients().subscribe({
-      next: (data) => this.clients = data,
-      error: (err) => console.error('Clients load error', err)
-    });
+    this.loadCorridors();
   }
 
   loadCurrencies() {
@@ -53,52 +48,57 @@ export class TransferCreatePage implements OnInit {
     });
   }
 
-  submit() {
+  loadCorridors() {
+    this.corridorsService.getAllCorridors().subscribe({
+      next: (data) => this.corridors = data.filter(c => c.active),
+      error: (err) => console.error('Corridors load error', err)
+    });
+  }
 
+  submit() {
     this.successMessage = '';
     this.errorMessage = '';
 
-    // FRONT VALIDATION
-    if (this.form.senderId === this.form.beneficiaryId) {
-      this.errorMessage = "Sender and beneficiary cannot be the same";
+    const senderCin = this.form.senderCin.trim();
+    const beneficiaryCin = this.form.beneficiaryCin.trim();
+
+    if (!senderCin || !beneficiaryCin) {
+      this.errorMessage = 'Sender CIN and beneficiary CIN are required';
+      return;
+    }
+
+    if (senderCin.toLowerCase() === beneficiaryCin.toLowerCase()) {
+      this.errorMessage = 'Sender and beneficiary cannot be the same';
       return;
     }
 
     if (this.form.sentAmount <= 0) {
-      this.errorMessage = "Amount must be greater than 0";
+      this.errorMessage = 'Amount must be greater than 0';
+      return;
+    }
+
+    if (!this.form.sendingCurrencyId || !this.form.receivedCurrencyId || !this.form.corridorId) {
+      this.errorMessage = 'Currency and corridor fields are required';
       return;
     }
 
     this.loading = true;
 
-    this.transferService.createTransfer(this.form).subscribe({
+    this.transferService.createTransfer({
+      ...this.form,
+      senderCin,
+      beneficiaryCin
+    }).subscribe({
       next: (res) => {
-
         this.successMessage = `Transfer created successfully. Payout Code: ${res.payoutCode}`;
-
-        // RESET PROPRE
-        this.form = this.getEmptyForm();
-
         this.loading = false;
+        this.router.navigate(['/agent/transfers/receipt', res.payoutCode], {
+          queryParams: { created: 'true' }
+        });
       },
-
       error: (err) => {
-
         this.loading = false;
-
-        if (err.status === 401) {
-          this.errorMessage = "Unauthorized - login required";
-        }
-        else if (err.status === 400) {
-          this.errorMessage = err.error?.message || "Bad request";
-        }
-        else if (err.error?.message) {
-          this.errorMessage = err.error.message;
-        }
-        else {
-          this.errorMessage = "Unexpected error occurred";
-        }
-
+        this.errorMessage = err.error?.message || 'Unexpected error occurred';
         console.error(err);
       }
     });
@@ -106,12 +106,12 @@ export class TransferCreatePage implements OnInit {
 
   private getEmptyForm(): TransferRequest {
     return {
-      senderId: 0,
-      beneficiaryId: 0,
+      senderCin: '',
+      beneficiaryCin: '',
       sentAmount: 0,
       sendingCurrencyId: 0,
       receivedCurrencyId: 0,
-      pricingGridId: 1,
+      corridorId: 0,
       payoutMethod: 'CASH'
     };
   }

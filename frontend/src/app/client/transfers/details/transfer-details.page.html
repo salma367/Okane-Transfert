@@ -9,14 +9,18 @@
     <p><b>Code:</b> {{ transfer.payoutCode }}</p>
     <p><b>Sender:</b> {{ transfer.senderName }}</p>
     <p><b>Beneficiary:</b> {{ transfer.beneficiaryName }}</p>
+    <p><b>Payout Code:</b> {{ transfer.payoutCode }}</p>
 
     <p><b>Amount:</b>
       {{ transfer.sentAmount }} {{ transfer.sendingCurrency }}
     </p>
 
+    <p><b>Cost:</b> {{ transfer.cost }} {{ transfer.sendingCurrency }}</p>
+    <p><b>Received:</b> {{ transfer.receivedAmount }} {{ transfer.receivedCurrency }}</p>
     <p><b>Status:</b> {{ transfer.status }}</p>
 
-    <p><b>Date:</b> {{ formatTransferDate(transfer.createdAt) }}</p>
+    <p><b>Sent Date:</b> {{ formatTransferDate(transfer.createdAt) }}</p>
+    <p><b>Expiration Date:</b> {{ formatTransferDate(transfer.expiredAt) }}</p>
 
   }
 

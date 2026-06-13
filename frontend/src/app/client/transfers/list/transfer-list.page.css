@@ -80,6 +80,11 @@ h2 {
   color: #991b1b;
 }
 
+.status.expired {
+  background: #e2e8f0;
+  color: #475569;
+}
+
 /* BUTTON */
 button {
   background: #2563eb;
@@ -104,4 +109,20 @@ button:active {
 /* LOADING */
 p {
   color: #64748b;
+}
+
+.search {
+  display: grid;
+  gap: 8px;
+  max-width: 360px;
+  margin-bottom: 14px;
+  color: #475569;
+  font-size: 14px;
+}
+
+.search input {
+  border: 1px solid #dbe3ef;
+  border-radius: 10px;
+  padding: 10px 12px;
+  outline: none;
 }

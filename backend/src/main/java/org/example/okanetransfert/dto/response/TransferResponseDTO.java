@@ -28,8 +28,12 @@ public class TransferResponseDTO {
 
     private LocalDateTime createdAt;
     private LocalDateTime expiredAt;
+    private LocalDateTime paidAt;
 
     private String senderName;
+    private String senderCin;
     private String beneficiaryName;
+    private String beneficiaryCin;
     private String agentName;
+    private String corridorLabel;
 }

@@ -9,13 +9,17 @@ export interface TransferResponse {
   sendingCurrency: string;
   receivedCurrency: string;
 
-  status: 'PENDING' | 'PAID' | 'CANCELED';
+  status: 'PENDING' | 'PAID' | 'EXPIRED' | 'CANCELED';
   payoutMethod: 'CASH' | 'MOBILE_MONEY';
 
   createdAt: string | number[];
   expiredAt: string | number[];
+  paidAt?: string | number[] | null;
 
   senderName: string;
+  senderCin: string;
   beneficiaryName: string;
+  beneficiaryCin: string;
   agentName: string;
+  corridorLabel: string;
 }

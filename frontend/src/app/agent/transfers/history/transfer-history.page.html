@@ -6,9 +6,14 @@
 
   <p *ngIf="loading" class="loading">Loading transfers...</p>
 
-  <p *ngIf="!loading && transfers.length === 0" class="empty">No transfers found</p>
+  <label class="search" *ngIf="!loading && transfers.length > 0">
+    Search by code
+    <input type="search" [(ngModel)]="searchTerm" placeholder="Payout code">
+  </label>
 
-  <div *ngIf="!loading && transfers.length > 0" class="table-wrapper">
+  <p *ngIf="!loading && filteredTransfers.length === 0" class="empty">No transfers found</p>
+
+  <div *ngIf="!loading && filteredTransfers.length > 0" class="table-wrapper">
     <table class="table">
 
       <thead>
@@ -26,7 +31,7 @@
 
       <tbody>
 
-          <tr *ngFor="let t of transfers; let i = index; trackBy: trackByIndex">
+          <tr *ngFor="let t of filteredTransfers; let i = index; trackBy: trackByIndex">
 
             <td>{{ t.payoutCode }}</td>
             <td>{{ t.senderName }}</td>
@@ -55,12 +60,11 @@
                   Cancel
                 </button>
 
-                <button class="btn pay"
-                        (click)="goToPayPage(t.payoutCode)">
-                  Pay
-                </button>
-
               }
+
+              <a class="btn info" [routerLink]="['/agent/transfers/receipt', t.payoutCode]">
+                Details
+              </a>
 
             </td>
 

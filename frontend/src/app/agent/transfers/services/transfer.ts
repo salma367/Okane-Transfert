@@ -27,7 +27,7 @@ export class TransferService {
   }
 
   payTransfer(payoutCode: string) {
-    return this.api.post(
+    return this.api.post<TransferResponse>(
       `/transfers/pay?payoutCode=${payoutCode}`,
       {}
     );
