@@ -14,7 +14,11 @@ public interface PricingGridService {
 
     List<PricingGridResponseDTO> getAllPricingGrids();
 
+    List<PricingGridResponseDTO> getByCorridorId(Long corridorId);
+
     PricingGridResponseDTO updatePricingGrid(Long id, PricingGridRequestDTO dto);
+
+    PricingGridResponseDTO toggleActive(Long id, boolean active);
 
     void deletePricingGrid(Long id);
 }

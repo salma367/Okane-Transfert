@@ -15,6 +15,7 @@ export class CorridorsListPage implements OnInit {
   corridors: Corridor[] = [];
   loading = true;
   error: string | null = null;
+  successMessage: string | null = null;
 
   constructor(private corridorsService: CorridorsService) {}
 
@@ -22,8 +23,11 @@ export class CorridorsListPage implements OnInit {
     this.loadCorridors();
   }
 
-  loadCorridors() {
-    this.loading = true;
+  loadCorridors(showLoading = true) {
+    if (showLoading) {
+      this.loading = true;
+    }
+    this.error = null;
     this.corridorsService.getAll().subscribe({
       next: (data) => {
         this.corridors = data;
@@ -40,20 +44,28 @@ export class CorridorsListPage implements OnInit {
   toggleActive(c: Corridor) {
     const newStatus = !c.active;
 
-    const message = newStatus
-      ? 'Activer ce corridor ?'
-      : 'Désactiver ce corridor ?';
+    this.error = null;
+    this.successMessage = null;
 
-    if (confirm(message)) {
-      this.corridorsService.toggleStatus(c.id!, newStatus).subscribe({
-        next: (updated) => {
-          c.active = updated.active;
-        },
-        error: (err) => {
-          console.error(err);
-          alert("Erreur lors de la mise à jour du statut");
-        }
-      });
-    }
+    // Mise à jour immédiate de l'affichage local
+    c.active = newStatus;
+
+    this.corridorsService.toggleStatus(c.id!, newStatus).subscribe({
+      next: () => {
+        this.successMessage = newStatus
+          ? 'Corridor activé avec succès. Les grilles tarifaires associées ont été réactivées.'
+          : 'Corridor désactivé avec succès. Les grilles tarifaires associées ont été désactivées.';
+        // Rechargement sans loading pour éviter le flash
+        this.loadCorridors(false);
+        setTimeout(() => this.successMessage = null, 4000);
+      },
+      error: (err) => {
+        console.error(err);
+        // Revenir à l'état précédent si l'appel a échoué
+        c.active = !newStatus;
+        this.error = err.error?.message || "Erreur lors de la mise à jour du statut";
+        setTimeout(() => this.error = null, 4000);
+      }
+    });
   }
 }

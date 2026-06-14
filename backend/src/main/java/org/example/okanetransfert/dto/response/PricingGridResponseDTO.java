@@ -21,9 +21,7 @@ public class PricingGridResponseDTO {
 
     private Double amountMax;
 
-    private Double fixedCost;
-
     private Double percentageFee;
 
-    private Double agencyShare;
+    private Boolean active;
 }

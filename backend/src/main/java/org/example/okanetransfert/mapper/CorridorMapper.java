@@ -16,6 +16,7 @@ public class CorridorMapper {
                 .sourceCountry(sourceCountry)
                 .destinationCountry(destinationCountry)
                 .active(dto.getActive())
+                .fixedCost(dto.getFixedCost() != null ? dto.getFixedCost() : 0.0)
                 .build();
     }
 
@@ -26,6 +27,7 @@ public class CorridorMapper {
         CorridorResponseDTO dto = new CorridorResponseDTO();
         dto.setId(entity.getId());
         dto.setActive(entity.isActive());
+        dto.setFixedCost(entity.getFixedCost());
 
         if (entity.getSourceCountry() != null) {
             dto.setSourceCountryName(entity.getSourceCountry().getName());

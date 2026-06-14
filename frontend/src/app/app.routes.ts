@@ -119,44 +119,14 @@ export const routes: Routes = [
         import('./admin/corridors/pages/create.page').then(m => m.CorridorsCreatePage)
     },
     {
-      path: 'currencies',
+      path: 'corridors/:id/edit',
       loadComponent: () =>
-        import('./admin/currencies/pages/list.page').then(m => m.CurrenciesListPage)
+        import('./admin/corridors/pages/edit.page').then(m => m.CorridorsEditPage)
     },
     {
-      path: 'currencies',
+      path: 'devises',
       loadComponent: () =>
-        import('./admin/currencies/pages/list.page').then(m => m.CurrenciesListPage)
-    },
-    {
-      path: 'currencies/create',
-      loadComponent: () =>
-        import('./admin/currencies/pages/create.page').then(m => m.CurrenciesCreatePage)
-    },
-    {
-      path: 'currencies/:id/edit',
-      loadComponent: () =>
-        import('./admin/currencies/pages/edit.page').then(m => m.CurrenciesEditPage)
-    },
-    {
-      path: 'rates',
-      loadComponent: () =>
-        import('./admin/rates/pages/list.page').then(m => m.RatesListPage)
-    },
-    {
-      path: 'rates',
-      loadComponent: () =>
-        import('./admin/rates/pages/list.page').then(m => m.RatesListPage)
-    },
-    {
-      path: 'rates/create',
-      loadComponent: () =>
-        import('./admin/rates/pages/create.page').then(m => m.RatesCreatePage)
-    },
-    {
-      path: 'rates/:id/edit',
-      loadComponent: () =>
-        import('./admin/rates/pages/edit.page').then(m => m.RatesEditPage)
+        import('./admin/currencies/pages/devises/devises.page').then(m => m.DevisesPage)
     },
     {
       path: 'fees',

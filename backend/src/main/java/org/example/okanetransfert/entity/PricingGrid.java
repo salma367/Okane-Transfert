@@ -26,13 +26,10 @@ public class PricingGrid {
     private double amountMax;
 
     @DecimalMin(value = "0.0", inclusive = true)
-    private double fixedCost;
-
-    @DecimalMin(value = "0.0", inclusive = true)
     private double percentageFee;
 
-    @DecimalMin(value = "0.0", inclusive = true)
-    private double agencyShare;
+    @Column(nullable = false)
+    private boolean active;
 
     @NotNull()
     @ManyToOne

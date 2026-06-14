@@ -62,8 +62,8 @@ public class TransferServiceImpl implements TransferService {
         PricingGrid grid = pricingGridRepository.findById(dto.getPricingGridId())
                 .orElseThrow(() -> new RuntimeException("Pricing grid not found"));
 
-        // BUSINESS LOGIC
-        double cost = grid.getFixedCost()
+        // BUSINESS LOGIC — fixedCost now comes from the corridor
+        double cost = grid.getCorridor().getFixedCost()
                 + (dto.getSentAmount() * grid.getPercentageFee() / 100);
 
         //this logic could be changed

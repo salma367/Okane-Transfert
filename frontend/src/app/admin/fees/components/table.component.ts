@@ -14,9 +14,8 @@ import { PricingGrid } from '../services/fees.service';
         <tr>
           <th>Corridor</th>
           <th>Montant min - max</th>
-          <th>Frais fixes</th>
           <th>Frais %</th>
-          <th>Commission</th>
+          <th>Statut</th>
           <th>Actions</th>
         </tr>
       </thead>
@@ -24,9 +23,8 @@ import { PricingGrid } from '../services/fees.service';
         <tr *ngFor="let fee of fees">
           <td>{{ fee.sourceCountry }} → {{ fee.destinationCountry }}</td>
           <td>{{ fee.amountMin }} - {{ fee.amountMax }}</td>
-          <td>{{ fee.fixedCost }}</td>
           <td>{{ fee.percentageFee }}%</td>
-          <td>{{ fee.agencyShare }}</td>
+          <td>{{ fee.active ? 'Actif' : 'Inactif' }}</td>
           <td>
             <a [routerLink]="['/admin/fees', fee.id, 'edit']" class="btn-edit">Éditer</a>
             <button (click)="onDelete.emit(fee.id)" class="btn-delete">Supprimer</button>

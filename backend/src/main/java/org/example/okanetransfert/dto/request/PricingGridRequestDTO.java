@@ -22,11 +22,5 @@ public class PricingGridRequestDTO {
     private Double amountMax;
 
     @PositiveOrZero
-    private Double fixedCost;
-
-    @PositiveOrZero
     private Double percentageFee;
-
-    @PositiveOrZero
-    private Double agencyShare;
 }

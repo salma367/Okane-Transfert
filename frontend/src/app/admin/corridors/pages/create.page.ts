@@ -12,19 +12,24 @@ import { CorridorsService } from '../services/corridors.service';
   templateUrl: './create.page.html'
 })
 export class CorridorsCreatePage {
+  successMessage: string | null = null;
+  error: string | null = null;
+
   constructor(
     private corridorsService: CorridorsService,
     private router: Router
   ) {}
 
   onSubmit(data: any) {
+    this.error = null;
+    this.successMessage = null;
     this.corridorsService.create(data).subscribe({
       next: () => {
-        alert('Corridor créé avec succès');
-        this.router.navigate(['/admin/corridors']);
+        this.successMessage = 'Corridor créé avec succès';
+        setTimeout(() => this.router.navigate(['/admin/corridors']), 1500);
       },
       error: (err) => {
-        alert('Erreur lors de la création');
+        this.error = err.error?.message || 'Erreur lors de la création du corridor';
         console.error(err);
       }
     });

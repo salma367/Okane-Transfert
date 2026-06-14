@@ -14,6 +14,8 @@ import { FeesService, PricingGrid } from '../services/fees.service';
 export class FeesEditPage implements OnInit {
   fee: PricingGrid | null = null;
   loading = true;
+  successMessage: string | null = null;
+  error: string | null = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -30,8 +32,9 @@ export class FeesEditPage implements OnInit {
           this.loading = false;
         },
         error: () => {
-          alert('Erreur lors du chargement');
-          this.router.navigate(['/admin/fees']);
+          this.error = 'Erreur lors du chargement de la grille tarifaire';
+          this.loading = false;
+          setTimeout(() => this.router.navigate(['/admin/fees']), 2000);
         }
       });
     }
@@ -40,13 +43,15 @@ export class FeesEditPage implements OnInit {
   onSubmit(data: any) {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
+      this.error = null;
+      this.successMessage = null;
       this.feesService.update(+id, data).subscribe({
         next: () => {
-          alert('Grille tarifaire mise à jour avec succès');
-          this.router.navigate(['/admin/fees']);
+          this.successMessage = 'Grille tarifaire mise à jour avec succès';
+          setTimeout(() => this.router.navigate(['/admin/fees']), 1500);
         },
         error: (err) => {
-          alert('Erreur lors de la mise à jour');
+          this.error = err.error?.message || 'Erreur lors de la mise à jour de la grille tarifaire';
           console.error(err);
         }
       });

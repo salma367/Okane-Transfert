@@ -12,19 +12,24 @@ import { FeesService } from '../services/fees.service';
   templateUrl: './create.page.html'
 })
 export class FeesCreatePage {
+  successMessage: string | null = null;
+  error: string | null = null;
+
   constructor(
     private feesService: FeesService,
     private router: Router
   ) {}
 
   onSubmit(data: any) {
+    this.error = null;
+    this.successMessage = null;
     this.feesService.create(data).subscribe({
       next: () => {
-        alert('Grille tarifaire créée avec succès');
-        this.router.navigate(['/admin/fees']);
+        this.successMessage = 'Grille tarifaire créée avec succès';
+        setTimeout(() => this.router.navigate(['/admin/fees']), 1500);
       },
       error: (err) => {
-        alert('Erreur lors de la création');
+        this.error = err.error?.message || 'Erreur lors de la création de la grille tarifaire';
         console.error(err);
       }
     });

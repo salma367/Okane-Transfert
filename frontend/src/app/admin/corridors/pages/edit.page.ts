@@ -14,6 +14,8 @@ import { CorridorsService, Corridor } from '../services/corridors.service';
 export class CorridorsEditPage implements OnInit {
   corridor: Corridor | null = null;
   loading = true;
+  successMessage: string | null = null;
+  error: string | null = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -29,9 +31,9 @@ export class CorridorsEditPage implements OnInit {
           this.corridor = data;
           this.loading = false;
         },
-        error: () => {
-          alert('Erreur lors du chargement');
-          this.router.navigate(['/admin/corridors']);
+        error: (err) => {
+          this.error = 'Erreur lors du chargement du corridor';
+          setTimeout(() => this.router.navigate(['/admin/corridors']), 2000);
         }
       });
     }
@@ -40,10 +42,18 @@ export class CorridorsEditPage implements OnInit {
   onSubmit(data: any) {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
-      // Corridor n'a pas d'update dans le backend, on crée seulement
-      this.router.navigate(['/admin/corridors']);
+      this.error = null;
+      this.successMessage = null;
+      this.corridorsService.update(+id, data).subscribe({
+        next: () => {
+          this.successMessage = 'Corridor mis à jour avec succès';
+          setTimeout(() => this.router.navigate(['/admin/corridors']), 1500);
+        },
+        error: (err) => {
+          this.error = err.error?.message || 'Erreur lors de la mise à jour du corridor';
+          console.error(err);
+        }
+      });
     }
   }
-
-
 }

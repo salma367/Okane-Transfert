@@ -10,6 +10,7 @@ export interface Corridor {
   sourceCountryName?: string;
   destinationCountryName?: string;
   active: boolean;
+  fixedCost: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -27,6 +28,7 @@ export class CorridorsService {
       { active }
     );
   }
-  //delete(id: number) { return this.http.delete(`${this.baseUrl}/${id}`); }
+  update(id: number, data: Corridor) { return this.http.put<Corridor>(`${this.baseUrl}/${id}`, data); }
+  delete(id: number) { return this.http.delete(`${this.baseUrl}/${id}`); }
 
 }

@@ -1,6 +1,7 @@
 package org.example.okanetransfert.controller;
 
 import org.example.okanetransfert.dto.request.CorridorRequestDTO;
+import org.example.okanetransfert.dto.request.StatusUpdateRequest;
 import org.example.okanetransfert.dto.response.CorridorResponseDTO;
 import org.example.okanetransfert.service.CorridorService;
 import org.springframework.web.bind.annotation.*;
@@ -33,10 +34,22 @@ public class CorridorController {
         return corridorService.getAllCorridors();
     }
 
-    @PatchMapping("/{id}/status")
-    public CorridorResponseDTO updateStatus(
+    @PutMapping("/{id}")
+    public CorridorResponseDTO update(
             @PathVariable Long id,
             @Valid @RequestBody CorridorRequestDTO dto) {
+        return corridorService.updateCorridor(id, dto);
+    }
+
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable("id") Long id) {
+        corridorService.deleteCorridor(id);
+    }
+
+    @PatchMapping("/{id}/status")
+    public CorridorResponseDTO updateStatus(
+            @PathVariable("id") Long id,
+            @RequestBody StatusUpdateRequest dto) {
         return corridorService.toggleActive(id, dto.getActive());
     }
 }

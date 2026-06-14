@@ -28,8 +28,10 @@ public class Corridor {
     @JoinColumn(name = "destination_country_id", nullable = false)
     private Country destinationCountry;
 
-
-    @Column(nullable = false) //empêcher : null ;"" ;" "
+    @Column(nullable = false)
     private boolean active;
+
+    @Column(nullable = false)
+    private double fixedCost;
 
 }

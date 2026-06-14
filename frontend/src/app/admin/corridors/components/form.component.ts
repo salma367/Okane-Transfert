@@ -3,7 +3,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Corridor } from '../services/corridors.service';
-import { CountryService } from '../../../shared/services/country.service'; // À créer si absent
+import { CountryService } from '../../../shared/services/country.service';
 
 @Component({
   selector: 'app-corridors-form',
@@ -28,6 +28,12 @@ import { CountryService } from '../../../shared/services/country.service'; // À
         </select>
         <span *ngIf="form.get('destinationCountryId')?.hasError('required')">Requis</span>
       </div>
+
+      <div class="form-group">
+        <label>Frais fixes:</label>
+        <input type="number" formControlName="fixedCost" step="0.01" />
+        <span *ngIf="form.get('fixedCost')?.hasError('min')">Valeur non négative</span>
+      </div>
       
       <div class="form-group">
         <label>
@@ -42,7 +48,7 @@ import { CountryService } from '../../../shared/services/country.service'; // À
   styles: [`
     .form-group { margin-bottom: 15px; }
     label { display: block; margin-bottom: 5px; }
-    select { width: 100%; padding: 8px; }
+    select, input { width: 100%; padding: 8px; }
     button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     span { color: red; font-size: 12px; }
@@ -61,7 +67,8 @@ export class CorridorsFormComponent implements OnInit {
     this.form = this.fb.group({
       sourceCountryId: ['', Validators.required],
       destinationCountryId: ['', Validators.required],
-      active: [true]
+      active: [true],
+      fixedCost: [0, Validators.min(0)]
     });
   }
 
