@@ -18,6 +18,7 @@ import org.example.okanetransfert.repository.AgencyRepository;
 import org.example.okanetransfert.repository.ClientRepository;
 import org.example.okanetransfert.repository.UserRepository;
 import org.example.okanetransfert.service.AdminService;
+import org.example.okanetransfert.service.RefreshTokenService;
 import org.example.okanetransfert.service.CashRegisterService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -36,6 +37,7 @@ public class AdminServiceImpl implements AdminService {
     private final AgencyRepository agencyRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final RefreshTokenService refreshTokenService;;
     private final CashRegisterService cashRegisterService;
 
     public AdminServiceImpl(
@@ -46,6 +48,7 @@ public class AdminServiceImpl implements AdminService {
             AgencyRepository agencyRepository,
             UserMapper userMapper,
             PasswordEncoder passwordEncoder,
+            RefreshTokenService refreshTokenService,
             CashRegisterService cashRegisterService
     ) {
         this.userRepository = userRepository;
@@ -55,6 +58,7 @@ public class AdminServiceImpl implements AdminService {
         this.agencyRepository = agencyRepository;
         this.userMapper = userMapper;
         this.passwordEncoder = passwordEncoder;
+        this.refreshTokenService = refreshTokenService;
         this.cashRegisterService = cashRegisterService;
     }
 
@@ -174,16 +178,37 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     public void activateUser(Long id) {
+        /*
+         * Reactivate the user account.
+         * We do not recreate refresh tokens here.
+         * The user must log in again to obtain a new session.
+         */
         User user = findUserOrThrow(id);
+
         user.setStatus(true);
+
+        userRepository.save(user);
         User savedUser = userRepository.save(user);
         reopenAgentCashRegistersIfReactivated(savedUser);
     }
 
     @Override
     public void deactivateUser(Long id) {
+        /*
+         * Deactivate the user account.
+         * The user should not be able to refresh their session anymore.
+         */
         User user = findUserOrThrow(id);
+
         user.setStatus(false);
+
+        /*
+         * Revoke all refresh tokens of this user.
+         * This prevents the user from getting a new access token.
+         */
+        refreshTokenService.revokeAllUserRefreshTokens(user);
+
+        userRepository.save(user);
         User savedUser = userRepository.save(user);
         closeAgentCashRegistersIfInactive(savedUser);
     }

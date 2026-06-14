@@ -7,7 +7,7 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 
 import { ClientAuthService } from '../services/client-auth.service';
 import { ClientRegisterRequest } from '../../../core/auth/models/auth';
@@ -22,7 +22,6 @@ import { ClientRegisterRequest } from '../../../core/auth/models/auth';
 export class SignupClientComponent {
   private fb = inject(FormBuilder);
   private clientAuthService = inject(ClientAuthService);
-  private router = inject(Router);
 
   loading = false;
   errorMessage = '';
@@ -55,32 +54,37 @@ export class SignupClientComponent {
     const rawValue = this.form.getRawValue();
 
     const payload: ClientRegisterRequest = {
-      firstName: rawValue.firstName,
-      lastName: rawValue.lastName,
-      email: rawValue.email,
-      cin: rawValue.cin,
-      phoneNumber: rawValue.phoneNumber,
+      firstName: rawValue.firstName.trim(),
+      lastName: rawValue.lastName.trim(),
+      email: rawValue.email.trim().toLowerCase(),
+      cin: rawValue.cin.trim(),
+      phoneNumber: rawValue.phoneNumber.trim(),
       password: rawValue.password,
     };
 
     this.loading = true;
 
     this.clientAuthService.register(payload).subscribe({
-      next: () => {
+      next: (response: any) => {
         this.loading = false;
-        this.successMessage = 'Compte client créé avec succès.';
 
-        setTimeout(() => {
-          this.router.navigateByUrl('/auth/client/login');
-        }, 800);
+        this.successMessage =
+          response?.message ||
+          'Compte client créé avec succès. Veuillez vérifier votre email avant de vous connecter.';
+
+        this.errorMessage = '';
+        this.form.reset();
       },
       error: (error) => {
         this.loading = false;
 
         this.errorMessage =
           error?.error?.message ||
+          error?.error?.error ||
           error?.message ||
           'Erreur lors de la création du compte client.';
+
+        this.successMessage = '';
       },
     });
   }

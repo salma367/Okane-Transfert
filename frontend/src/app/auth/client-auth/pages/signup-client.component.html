@@ -13,7 +13,7 @@
         <span>Prénom</span>
         <input
           type="text"
-          placeholder="Yassine"
+          placeholder="Nassima"
           formControlName="firstName"
         />
       </label>
@@ -120,11 +120,16 @@
       </p>
       }
 
-      @if (successMessage) {
-      <p class="success">
-        {{ successMessage }}
-      </p>
-      }
+      <div class="success verification-success" *ngIf="successMessage">
+        <p>{{ successMessage }}</p>
+        <small>
+          Vérifiez votre boîte mail. Si vous ne trouvez pas l’email, regardez aussi dans les spams.
+        </small>
+
+        <a routerLink="/auth/client/login">
+          Aller à la connexion
+        </a>
+      </div>
 
       <button type="submit" [disabled]="loading">
         {{ loading ? 'Création...' : 'Créer mon compte' }}

@@ -1,0 +1,29 @@
+<main class="verify-page">
+      <section class="verify-card">
+        <div class="icon" [class.success]="success" [class.error]="!success && !loading">
+          <span *ngIf="loading">...</span>
+          <span *ngIf="!loading && success">✓</span>
+          <span *ngIf="!loading && !success">!</span>
+        </div>
+
+        <h1>Email verification</h1>
+
+        <p *ngIf="loading" class="message">
+          Verifying your email, please wait...
+        </p>
+
+        <ng-container *ngIf="!loading">
+          <p class="message" [class.success-text]="success" [class.error-text]="!success">
+            {{ message }}
+          </p>
+
+          <a routerLink="/auth/client/login" class="btn" *ngIf="success">
+            Go to login
+          </a>
+
+          <a routerLink="/auth/client/login" class="btn secondary" *ngIf="!success">
+            Back to login
+          </a>
+        </ng-container>
+      </section>
+    </main>

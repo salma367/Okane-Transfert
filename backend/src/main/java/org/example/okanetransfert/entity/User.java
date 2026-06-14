@@ -24,6 +24,14 @@ public abstract class User {
     private String password;
     private String phoneNumber;
     private Boolean status;
+    @Column(name = "email_verified", nullable = false)
+    private boolean emailVerified = false;
+
+    @Column(name = "verification_token_hash", length = 64)
+    private String verificationTokenHash;
+
+    @Column(name = "verification_token_expires_at")
+    private LocalDateTime verificationTokenExpiresAt;
 
     private RoleUser role;
     @Column(name = "created_at", updatable = false)

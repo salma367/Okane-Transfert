@@ -7,9 +7,28 @@ export interface LoginRequest {
 
 export interface LoginResponse {
   id: number;
-  username: string;
+  username?: string;
+  email: string;
   role: UserRole | string;
-  token: string;
+  token?: string;
+  accessToken: string;
+  refreshToken: string;
+  tokenType: string;
+}
+
+export interface RefreshTokenRequest {
+  refreshToken: string;
+}
+
+export interface AuthTokensResponse {
+  token?: string;
+  accessToken: string;
+  refreshToken: string;
+  tokenType: string;
+}
+
+export interface LogoutRequest {
+  refreshToken: string;
 }
 
 export interface BaseUserRequest {

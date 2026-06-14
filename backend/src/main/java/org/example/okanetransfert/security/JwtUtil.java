@@ -17,17 +17,32 @@ public class JwtUtil {
     @Value("${jwt.secret}")
     private String jwtSecret;
 
-    @Value("${jwt.expiration}")
-    private Long jwtExpirationMs;
+    /*
+     * Access token lifetime in minutes.
+     * The access token should be short-lived because it cannot be easily revoked.
+     * Example: 15 minutes.
+     */
+    @Value("${jwt.access-token-expiration-minutes:15}")
+    private Long accessTokenExpirationMinutes;
 
     public String generateToken(String email, Long userId, RoleUser role) {
         Map<String, Object> claims = new HashMap<>();
 
+        /*
+         * Custom claims stored inside the JWT.
+         * These values allow the backend and frontend to identify the user role and id.
+         */
         claims.put("userId", userId);
         claims.put("role", role.name());
 
         Date now = new Date();
-        Date expiration = new Date(now.getTime() + jwtExpirationMs);
+
+        /*
+         * Convert minutes to milliseconds.
+         */
+        long expirationMs = accessTokenExpirationMinutes * 60 * 1000;
+
+        Date expiration = new Date(now.getTime() + expirationMs);
 
         return Jwts.builder()
                 .claims(claims)
@@ -62,9 +77,18 @@ public class JwtUtil {
 
     public boolean validateJwtToken(String token) {
         try {
+            /*
+             * If parsing succeeds, the token is valid:
+             * - signature is correct
+             * - expiration date is not passed
+             */
             getClaims(token);
             return true;
         } catch (Exception exception) {
+            /*
+             * If the token is expired, malformed, or signed with a wrong key,
+             * validation fails.
+             */
             return false;
         }
     }
@@ -78,7 +102,11 @@ public class JwtUtil {
     }
 
     private SecretKey getSigningKey() {
+        /*
+         * The secret must be Base64 encoded in application.properties.
+         */
         byte[] keyBytes = Decoders.BASE64.decode(jwtSecret);
+
         return Keys.hmacShaKeyFor(keyBytes);
     }
 }

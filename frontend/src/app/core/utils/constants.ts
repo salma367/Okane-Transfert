@@ -7,6 +7,8 @@ export const AUTH_ENDPOINTS = {
   REGISTER: '/auth/register',
   LOGIN: '/auth/login',
   LOGOUT: '/auth/logout',
+  VERIFY_EMAIL: '/auth/verify-email',
+   REFRESH: '/auth/refresh',
 };
 
 export const CLIENT_ENDPOINTS = {
@@ -26,6 +28,7 @@ export const ADMIN_ENDPOINTS = {
 
 export const STORAGE_KEYS = {
   TOKEN: 'okane_token',
+  REFRESH_TOKEN: 'okane_refresh_token',
   USER: 'okane_user',
 };
 
