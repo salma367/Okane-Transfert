@@ -4,6 +4,9 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.okanetransfert.dto.request.ClientRegisterRequestDTO;
 import org.example.okanetransfert.dto.request.LoginRequestDTO;
+import org.example.okanetransfert.dto.request.LogoutRequestDTO;
+import org.example.okanetransfert.dto.request.RefreshTokenRequestDTO;
+import org.example.okanetransfert.dto.response.AuthTokensResponseDTO;
 import org.example.okanetransfert.dto.response.ClientResponseDTO;
 import org.example.okanetransfert.dto.response.LoginResponseDTO;
 import org.example.okanetransfert.service.AuthService;
@@ -67,6 +70,15 @@ public class AuthController {
             ));
         }
     }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthTokensResponseDTO> refreshToken(
+            @Valid @RequestBody RefreshTokenRequestDTO request
+    ) {
+        AuthTokensResponseDTO response = authService.refreshToken(request);
+
+        return ResponseEntity.ok(response);
+    }
     @GetMapping("/ping")
     public ResponseEntity<?> ping() {
         System.out.println("AUTH CONTROLLER PING HIT");
@@ -88,8 +100,10 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<?> logout() {
-        authService.logout();
+    public ResponseEntity<?> logout(
+            @Valid @RequestBody LogoutRequestDTO request
+    ) {
+        authService.logout(request);
 
         return ResponseEntity.ok(Map.of(
                 "message", "Logged out successfully"
