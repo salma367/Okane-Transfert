@@ -3,11 +3,11 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 
-import { AuthService } from '../auth/services/auth';
+import { TokenService } from '../auth/services/token';
 
 export const errorInterceptor: HttpInterceptorFn = (request, next) => {
-  const authService = inject(AuthService);
   const router = inject(Router);
+  const tokenService = inject(TokenService);
 
   return next(request).pipe(
     catchError((error: HttpErrorResponse) => {
@@ -62,15 +62,13 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
           router.navigateByUrl(getLoginUrlByRole(user.role));
         } else if (currentUrl.startsWith('/admin')) {
           router.navigateByUrl('/auth/admin/login');
-        } else if (
-          currentUrl.startsWith('/auth/agent') ||
-          currentUrl.startsWith('/login-agent') ||
-          currentUrl.startsWith('/agent')
-        ) {
+        } else if (currentUrl.startsWith('/agent')) {
           router.navigateByUrl('/auth/agent/login');
         } else {
           router.navigateByUrl('/auth/client/login');
         }
+
+        return throwError(() => error);
       }
 
       return throwError(() => error);
