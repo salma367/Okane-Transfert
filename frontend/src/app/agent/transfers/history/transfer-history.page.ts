@@ -2,9 +2,12 @@ import { ChangeDetectorRef, Component, NgZone, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { timeout, catchError, of } from 'rxjs';
 
 import { TransferService } from '../services/transfer';
 import { TransferResponse } from '../models/transfer-response';
+
+type TransferStatus = 'ALL' | 'PENDING' | 'PAID' | 'EXPIRED' | 'CANCELED';
 
 @Component({
   selector: 'app-transfer-history-page',
@@ -17,10 +20,19 @@ export class TransferHistoryPage implements OnInit {
 
   transfers: TransferResponse[] = [];
   searchTerm = '';
+  statusFilter: TransferStatus = 'ALL';
 
   loading = false;
   successMessage = '';
   errorMessage = '';
+
+  readonly statusOptions: { value: TransferStatus; label: string }[] = [
+    { value: 'ALL', label: 'Tous' },
+    { value: 'PENDING', label: 'En attente' },
+    { value: 'PAID', label: 'Validé' },
+    { value: 'EXPIRED', label: 'Expiré' },
+    { value: 'CANCELED', label: 'Annulé' },
+  ];
 
   constructor(
     private transferService: TransferService,
@@ -36,7 +48,10 @@ export class TransferHistoryPage implements OnInit {
     this.loading = true;
     this.errorMessage = '';
 
-    this.transferService.getAgentTransfers().subscribe({
+    this.transferService.getAgentTransfers().pipe(
+      timeout(5000),
+      catchError(() => of([] as TransferResponse[]))
+    ).subscribe({
       next: (data) => {
         this.ngZone.run(() => {
           this.transfers = this.sortByNewest(data);
@@ -44,10 +59,9 @@ export class TransferHistoryPage implements OnInit {
           this.cdr.detectChanges();
         });
       },
-      error: (err) => {
+      error: () => {
         this.ngZone.run(() => {
-          console.error(err);
-          this.errorMessage = err.error?.message || 'Unable to load transfers';
+          this.errorMessage = 'Unable to load transfers';
           this.loading = false;
           this.cdr.detectChanges();
         });
@@ -55,20 +69,32 @@ export class TransferHistoryPage implements OnInit {
     });
   }
 
+  setStatusFilter(status: TransferStatus): void {
+    this.statusFilter = status;
+    this.searchTerm = '';
+  }
+
   trackByIndex(index: number): number {
     return index;
   }
 
   get filteredTransfers(): TransferResponse[] {
-    const term = this.searchTerm.trim().toLowerCase();
+    let result = this.transfers;
 
-    if (!term) {
-      return this.transfers;
+    // Filter by status
+    if (this.statusFilter !== 'ALL') {
+      result = result.filter((t) => t.status === this.statusFilter);
     }
 
-    return this.transfers.filter((transfer) =>
-      transfer.payoutCode?.toLowerCase().includes(term)
-    );
+    // Filter by search term
+    const term = this.searchTerm.trim().toLowerCase();
+    if (term) {
+      result = result.filter((t) =>
+        t.payoutCode?.toLowerCase().includes(term)
+      );
+    }
+
+    return result;
   }
 
   formatTransferDate(value: string | number[] | null | undefined): string {
@@ -116,7 +142,10 @@ export class TransferHistoryPage implements OnInit {
   cancelTransfer(id: number): void {
     if (!confirm('Cancel this transfer ?')) return;
 
-    this.transferService.cancelTransfer(id).subscribe({
+    this.transferService.cancelTransfer(id).pipe(
+      timeout(5000),
+      catchError(() => of(null))
+    ).subscribe({
       next: () => {
         this.successMessage = 'Transfer canceled successfully';
         this.loadTransfers();
@@ -125,9 +154,8 @@ export class TransferHistoryPage implements OnInit {
           this.successMessage = '';
         }, 2500);
       },
-      error: (err) => {
-        console.error(err);
-        this.errorMessage = err.error?.message || 'Unable to cancel transfer';
+      error: () => {
+        this.errorMessage = 'Unable to cancel transfer';
 
         setTimeout(() => {
           this.errorMessage = '';

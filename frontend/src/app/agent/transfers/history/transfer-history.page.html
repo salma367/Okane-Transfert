@@ -1,17 +1,30 @@
 <section class="panel">
 
   <div class="header">
-    <h2>Transfer History</h2>
+    <h2>Historique des transferts</h2>
   </div>
 
-  <p *ngIf="loading" class="loading">Loading transfers...</p>
+  <p *ngIf="loading" class="loading">Chargement...</p>
 
-  <label class="search" *ngIf="!loading && transfers.length > 0">
-    Search by code
-    <input type="search" [(ngModel)]="searchTerm" placeholder="Payout code">
-  </label>
+  <!-- Status filter -->
+  <div class="filter-bar" *ngIf="!loading && transfers.length > 0">
+    <div class="status-tabs">
+      <button
+        *ngFor="let opt of statusOptions"
+        type="button"
+        class="filter-btn"
+        [class.active]="statusFilter === opt.value"
+        (click)="setStatusFilter(opt.value)">
+        {{ opt.label }}
+      </button>
+    </div>
 
-  <p *ngIf="!loading && filteredTransfers.length === 0" class="empty">No transfers found</p>
+    <label class="search">
+      <input type="search" [(ngModel)]="searchTerm" placeholder="Rechercher par code">
+    </label>
+  </div>
+
+  <p *ngIf="!loading && filteredTransfers.length === 0" class="empty">Aucun transfert trouvé</p>
 
   <div *ngIf="!loading && filteredTransfers.length > 0" class="table-wrapper">
     <table class="table">

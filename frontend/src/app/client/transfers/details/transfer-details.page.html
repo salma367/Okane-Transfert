@@ -1,27 +1,98 @@
 <section class="panel">
 
   @if (!transfer) {
-    <p>Loading...</p>
+    <div class="loading-container">
+      <div class="spinner"></div>
+      <p>Chargement des détails...</p>
+    </div>
   } @else {
+    <div class="header">
+      <h2>Détails du transfert</h2>
+      <span class="status-badge" [class]="transfer.status.toLowerCase()">
+        {{ transfer.status === 'PENDING' ? 'En attente' : transfer.status === 'PAID' ? 'Validé' : transfer.status === 'EXPIRED' ? 'Expiré' : 'Annulé' }}
+      </span>
+    </div>
 
-    <h2>Transfer Details</h2>
+    <div class="detail-card">
+      <div class="detail-row">
+        <span class="label">Code de retrait</span>
+        <span class="value code">{{ transfer.payoutCode }}</span>
+      </div>
+    </div>
 
-    <p><b>Code:</b> {{ transfer.payoutCode }}</p>
-    <p><b>Sender:</b> {{ transfer.senderName }}</p>
-    <p><b>Beneficiary:</b> {{ transfer.beneficiaryName }}</p>
-    <p><b>Payout Code:</b> {{ transfer.payoutCode }}</p>
+    <div class="detail-grid">
+      <div class="detail-card">
+        <h3>Expéditeur</h3>
+        <div class="detail-row">
+          <span class="label">Nom</span>
+          <span class="value">{{ transfer.senderName }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">CIN</span>
+          <span class="value">{{ transfer.senderCin }}</span>
+        </div>
+      </div>
 
-    <p><b>Amount:</b>
-      {{ transfer.sentAmount }} {{ transfer.sendingCurrency }}
-    </p>
+      <div class="detail-card">
+        <h3>Bénéficiaire</h3>
+        <div class="detail-row">
+          <span class="label">Nom</span>
+          <span class="value">{{ transfer.beneficiaryName }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">CIN</span>
+          <span class="value">{{ transfer.beneficiaryCin }}</span>
+        </div>
+      </div>
+    </div>
 
-    <p><b>Cost:</b> {{ transfer.cost }} {{ transfer.sendingCurrency }}</p>
-    <p><b>Received:</b> {{ transfer.receivedAmount }} {{ transfer.receivedCurrency }}</p>
-    <p><b>Status:</b> {{ transfer.status }}</p>
+    <div class="detail-card">
+      <h3>Montants</h3>
+      <div class="amounts-grid">
+        <div class="amount-box">
+          <span class="amount-label">Envoyé</span>
+          <span class="amount-value">{{ transfer.sentAmount }} {{ transfer.sendingCurrency }}</span>
+        </div>
+        <div class="amount-box">
+          <span class="amount-label">Frais</span>
+          <span class="amount-value cost">{{ transfer.cost }} {{ transfer.sendingCurrency }}</span>
+        </div>
+        <div class="amount-box highlight">
+          <span class="amount-label">Reçu</span>
+          <span class="amount-value">{{ transfer.receivedAmount }} {{ transfer.receivedCurrency }}</span>
+        </div>
+      </div>
+    </div>
 
-    <p><b>Sent Date:</b> {{ formatTransferDate(transfer.createdAt) }}</p>
-    <p><b>Expiration Date:</b> {{ formatTransferDate(transfer.expiredAt) }}</p>
-
+    <div class="detail-card">
+      <h3>Informations</h3>
+      <div class="detail-row">
+        <span class="label">Corridor</span>
+        <span class="value">{{ transfer.corridorLabel || '-' }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Mode de paiement</span>
+        <span class="value">{{ transfer.payoutMethod === 'CASH' ? 'Espèces' : 'Mobile Money' }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Agent</span>
+        <span class="value">{{ transfer.agentName }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Date d'envoi</span>
+        <span class="value">{{ formatTransferDate(transfer.createdAt) }}</span>
+      </div>
+      @if (transfer.paidAt) {
+        <div class="detail-row">
+          <span class="label">Date de paiement</span>
+          <span class="value">{{ formatTransferDate(transfer.paidAt) }}</span>
+        </div>
+      }
+      <div class="detail-row">
+        <span class="label">Expire le</span>
+        <span class="value">{{ formatTransferDate(transfer.expiredAt) }}</span>
+      </div>
+    </div>
   }
 
 </section>

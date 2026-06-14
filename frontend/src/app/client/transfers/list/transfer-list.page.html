@@ -18,13 +18,25 @@
     </div>
   </div>
 
-  <p *ngIf="loading">Loading...</p>
+  <p *ngIf="loading">Chargement...</p>
   <p *ngIf="!loading && errorMessage" class="error">{{ errorMessage }}</p>
 
-  <label class="search" *ngIf="!loading && hasTransfers">
-    Search by code
-    <input type="search" [(ngModel)]="searchTerm" placeholder="Payout code">
-  </label>
+  <div class="filter-bar" *ngIf="!loading && hasTransfers">
+    <div class="status-tabs">
+      <button
+        *ngFor="let opt of statusOptions"
+        type="button"
+        class="filter-btn"
+        [class.active]="statusFilter === opt.value"
+        (click)="setStatusFilter(opt.value)">
+        {{ opt.label }}
+      </button>
+    </div>
+
+    <label class="search">
+      <input type="search" [(ngModel)]="searchTerm" placeholder="Rechercher par code">
+    </label>
+  </div>
 
   <div *ngIf="!loading" class="table-wrapper">
     <table class="table">

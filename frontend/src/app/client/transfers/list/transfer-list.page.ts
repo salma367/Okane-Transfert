@@ -6,6 +6,8 @@ import { TransferService } from '../services/transfer';
 import { TransferResponse } from '../models/transfer-response';
 import { timeout, catchError, of } from 'rxjs';
 
+type TransferStatus = 'ALL' | 'PENDING' | 'PAID' | 'EXPIRED' | 'CANCELED';
+
 @Component({
   selector: 'app-transfer-list-page',
   standalone: true,
@@ -19,9 +21,17 @@ export class TransferListPage implements OnInit {
   receivedTransfers: TransferResponse[] = [];
   activeView: 'sent' | 'received' = 'sent';
   searchTerm = '';
+  statusFilter: TransferStatus = 'ALL';
   loading = false;
   errorMessage = '';
   private pendingRequests = 0;
+
+  readonly statusOptions: { value: TransferStatus; label: string }[] = [
+    { value: 'ALL', label: 'Tous' },
+    { value: 'PENDING', label: 'En attente' },
+    { value: 'PAID', label: 'Validé' },
+    { value: 'CANCELED', label: 'Annulé' },
+  ];
 
   constructor(
     private transferService: TransferService,
@@ -74,30 +84,46 @@ export class TransferListPage implements OnInit {
     });
   }
 
+  setActiveView(view: 'sent' | 'received') {
+    this.activeView = view;
+    this.searchTerm = '';
+    this.statusFilter = 'ALL';
+  }
+
+  setStatusFilter(status: TransferStatus): void {
+    this.statusFilter = status;
+    this.searchTerm = '';
+  }
+
   trackByIndex(index: number): number {
     return index;
   }
 
-  get filteredTransfers(): TransferResponse[] {
-    const term = this.searchTerm.trim().toLowerCase();
-    const transfers = this.activeView === 'sent' ? this.sentTransfers : this.receivedTransfers;
+  get currentTransfers(): TransferResponse[] {
+    return this.activeView === 'sent' ? this.sentTransfers : this.receivedTransfers;
+  }
 
-    if (!term) {
-      return transfers;
+  get filteredTransfers(): TransferResponse[] {
+    let result = this.currentTransfers;
+
+    // Filter by status
+    if (this.statusFilter !== 'ALL') {
+      result = result.filter((t) => t.status === this.statusFilter);
     }
 
-    return transfers.filter((transfer) =>
-      transfer.payoutCode?.toLowerCase().includes(term)
-    );
+    // Filter by search term
+    const term = this.searchTerm.trim().toLowerCase();
+    if (term) {
+      result = result.filter((t) =>
+        t.payoutCode?.toLowerCase().includes(term)
+      );
+    }
+
+    return result;
   }
 
   get hasTransfers(): boolean {
     return this.sentTransfers.length > 0 || this.receivedTransfers.length > 0;
-  }
-
-  setActiveView(view: 'sent' | 'received') {
-    this.activeView = view;
-    this.searchTerm = '';
   }
 
   transferAmount(transfer: TransferResponse): string {
