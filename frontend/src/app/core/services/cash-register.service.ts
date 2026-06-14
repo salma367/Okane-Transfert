@@ -119,6 +119,18 @@ export class CashRegisterService {
       .pipe(map((cashRegister) => this.mapCashRegister(cashRegister)));
   }
 
+  closeById(id: number): Observable<CashRegister> {
+    return this.http
+      .post<CashRegisterApi>(`${this.cashRegistersUrl}/${id}/close`, {})
+      .pipe(map((cashRegister) => this.mapCashRegister(cashRegister)));
+  }
+
+  reopen(id: number): Observable<CashRegister> {
+    return this.http
+      .post<CashRegisterApi>(`${this.cashRegistersUrl}/${id}/reopen`, {})
+      .pipe(map((cashRegister) => this.mapCashRegister(cashRegister)));
+  }
+
   deposit(payload: CashOperationRequest): Observable<CashMovement> {
     return this.http
       .post<CashMovementApi>(`${this.cashOperationsUrl}/deposit`, payload)

@@ -11,6 +11,10 @@
     <div class="error">{{ errorMessage }}</div>
   }
 
+  @if (successMessage) {
+    <div class="success">{{ successMessage }}</div>
+  }
+
   @if (isLoading) {
     <div class="placeholder">Loading cash register...</div>
   } @else if (cashRegister) {
@@ -30,6 +34,18 @@
       <div><span>Agency</span><strong>{{ cashRegister.agencyName }}</strong></div>
       <div><span>Opening balance</span><strong>{{ cashRegister.openingBalance | currency:'MAD':'symbol':'1.2-2' }}</strong></div>
       <div><span>Opened</span><strong>{{ cashRegister.openedAt ? (cashRegister.openedAt | date:'short') : '-' }}</strong></div>
+    </div>
+
+    <div class="actions">
+      @if (cashRegister.status === 'OPEN') {
+        <button type="button" class="danger-btn" (click)="closeCashRegister()" [disabled]="isLoading">
+          {{ isLoading ? 'Fermeture...' : 'Fermer cette caisse' }}
+        </button>
+      } @else {
+        <button type="button" class="primary-btn" (click)="reopenCashRegister()" [disabled]="isLoading">
+          {{ isLoading ? 'Réouverture...' : 'Réouvrir cette caisse' }}
+        </button>
+      }
     </div>
   }
 </section>

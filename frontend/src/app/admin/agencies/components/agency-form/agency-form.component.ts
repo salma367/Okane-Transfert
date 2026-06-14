@@ -154,7 +154,7 @@ export class AgencyFormComponent implements OnInit {
       timeout(10000)
     ).subscribe({
       next: (agents) => {
-        this.agents = agents;
+        this.agents = agents.filter((agent) => agent.status);
         this.cdr.markForCheck();
       },
       error: () => {

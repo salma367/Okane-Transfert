@@ -18,6 +18,7 @@ export class AdminCashRegisterDetailPage implements OnInit {
   cashRegister: CashRegister | null = null;
   isLoading = false;
   errorMessage = '';
+  successMessage = '';
 
   ngOnInit(): void {
     this.loadDetails();
@@ -27,6 +28,7 @@ export class AdminCashRegisterDetailPage implements OnInit {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     this.isLoading = true;
     this.errorMessage = '';
+    this.successMessage = '';
 
     this.cashRegisterService.getById(id).subscribe({
       next: (cashRegister) => {
@@ -35,6 +37,46 @@ export class AdminCashRegisterDetailPage implements OnInit {
       },
       error: (error) => {
         this.errorMessage = this.readError(error, 'Unable to load cash register details.');
+        this.isLoading = false;
+      },
+    });
+  }
+
+  closeCashRegister(): void {
+    if (!this.cashRegister) return;
+    if (!confirm('Fermer cette caisse ? Le budget sera redistribué aux autres caisses actives de l\'agence.')) return;
+
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.cashRegisterService.closeById(this.cashRegister.id).subscribe({
+      next: () => {
+        this.successMessage = 'Caisse fermée avec succès.';
+        this.loadDetails();
+      },
+      error: (error) => {
+        this.errorMessage = this.readError(error, 'Impossible de fermer la caisse.');
+        this.isLoading = false;
+      },
+    });
+  }
+
+  reopenCashRegister(): void {
+    if (!this.cashRegister) return;
+    if (!confirm('Réouvrir cette caisse ? Le budget sera redistribué entre toutes les caisses actives.')) return;
+
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.cashRegisterService.reopen(this.cashRegister.id).subscribe({
+      next: () => {
+        this.successMessage = 'Caisse réouverte avec succès.';
+        this.loadDetails();
+      },
+      error: (error) => {
+        this.errorMessage = this.readError(error, 'Impossible de réouvrir la caisse.');
         this.isLoading = false;
       },
     });
