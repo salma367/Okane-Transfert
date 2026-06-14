@@ -4,7 +4,6 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { AdminAuthService } from '../services/admin-auth.service';
-import { getLoginErrorMessage } from '../../../core/utils/helpers';
 
 @Component({
   selector: 'app-login-admin',
@@ -49,8 +48,17 @@ export class LoginAdminComponent {
       },
       error: (error) => {
         this.loading = false;
-        console.error('ADMIN LOGIN ERROR:', error);
-        this.errorMessage = getLoginErrorMessage(error);
+
+        if (error.status === 401) {
+          this.errorMessage =
+            'Email ou mot de passe incorrect, ou ce compte admin est désactivé.';
+          return;
+        }
+
+        this.errorMessage =
+          error?.error?.message ||
+          error?.message ||
+          'Erreur lors de la connexion admin.';
       }
     });
   }

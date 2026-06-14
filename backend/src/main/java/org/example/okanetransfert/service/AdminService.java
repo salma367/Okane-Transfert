@@ -21,8 +21,6 @@ public interface AdminService {
 
     UserResponseDTO updateUser(Long id, UpdateUserRequestDTO request);
 
-    void deleteUser(Long id);
-
     void activateUser(Long id);
 
     void deactivateUser(Long id);

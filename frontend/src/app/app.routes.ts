@@ -1,45 +1,40 @@
 
 import { Routes } from '@angular/router';
 
-import { authRoleGuard, authRoleChildGuard } from './core/auth/guards/auth-guard';
-import { openCashRegisterGuard } from './core/auth/guards/cash-register.guard';
-
-import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
-import { AgentLayoutComponent } from './layouts/agent-layout/agent-layout.component';
-import { ClientLayoutComponent } from './layouts/client-layout/client-layout.component';
-
-import { LoginAdminComponent } from './auth/admin-auth/pages/login-admin.component';
-import { LoginAgentComponent } from './auth/agent-auth/pages/login-agent.component';
-import { LoginClientComponent } from './auth/client-auth/pages/login-client.component';
-import { SignupClientComponent } from './auth/client-auth/pages/signup-client.component';
-
-import { DashboardPage as AdminDashboardPage } from './admin/dashboard/pages/dashboard.page';
-import { AgentDashboardPage } from './agent/dashboard/dashboard.page';
-import { ClientDashboardPage } from './client/dashboard/dashboard.page';
-
 export const routes: Routes = [
   {
     path: '',
     redirectTo: 'auth/client/login',
-    pathMatch: 'full',
+    pathMatch: 'full'
   },
 
-  // PUBLIC AUTH ROUTES
+  // New clean auth routes
   {
     path: 'auth/admin/login',
-    component: LoginAdminComponent,
+    loadComponent: () =>
+      import('./auth/admin-auth/pages/login-admin.component').then(m => m.LoginAdminComponent)
   },
   {
     path: 'auth/agent/login',
-    component: LoginAgentComponent,
+    loadComponent: () =>
+      import('./auth/agent-auth/pages/login-agent.component').then(m => m.LoginAgentComponent)
   },
   {
     path: 'auth/client/login',
-    component: LoginClientComponent,
+    loadComponent: () =>
+      import('./auth/client-auth/pages/login-client.component').then(m => m.LoginClientComponent)
   },
   {
     path: 'auth/client/signup',
-    component: SignupClientComponent,
+    loadComponent: () =>
+      import('./auth/client-auth/pages/signup-client.component').then(m => m.SignupClientComponent)
+  },
+
+  // Old routes kept as redirects so your old links do not break
+  {
+    path: 'login-admin',
+    redirectTo: 'auth/admin/login',
+    pathMatch: 'full'
   },
   {
     path: 'auth/verify-email',
@@ -216,17 +211,15 @@ export const routes: Routes = [
     ],
   },
 
-  // AGENT PROTECTED ROUTES
   {
     path: 'agent',
-    component: AgentLayoutComponent,
-    canActivate: [authRoleGuard(['AGENT'])],
-    canActivateChild: [authRoleChildGuard(['AGENT'])],
+    loadComponent: () =>
+      import('./layouts/agent-layout/agent-layout.component').then(m => m.AgentLayoutComponent),
     children: [
       {
         path: '',
         redirectTo: 'dashboard',
-        pathMatch: 'full',
+        pathMatch: 'full'
       },
       {
         path: 'dashboard',
@@ -287,17 +280,15 @@ export const routes: Routes = [
     ],
   },
 
-  // CLIENT PROTECTED ROUTES
   {
     path: 'client',
-    component: ClientLayoutComponent,
-    canActivate: [authRoleGuard(['CLIENT'])],
-    canActivateChild: [authRoleChildGuard(['CLIENT'])],
+    loadComponent: () =>
+      import('./layouts/client-layout/client-layout.component').then(m => m.ClientLayoutComponent),
     children: [
       {
         path: '',
         redirectTo: 'dashboard',
-        pathMatch: 'full',
+        pathMatch: 'full'
       },
       {
         path: 'dashboard',
@@ -349,9 +340,8 @@ export const routes: Routes = [
         .then(m => m.UnauthorizedComponent),
   },
 
-  // FALLBACK
   {
     path: '**',
-    redirectTo: 'auth/client/login',
-  },
+    redirectTo: 'auth/client/login'
+  }
 ];

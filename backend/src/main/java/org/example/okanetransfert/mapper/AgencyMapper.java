@@ -3,11 +3,8 @@ package org.example.okanetransfert.mapper;
 import org.example.okanetransfert.dto.response.JournalAuditResponseDTO;
 import org.example.okanetransfert.dto.request.AgencyRequestDTO;
 import org.example.okanetransfert.dto.response.AgencyResponseDTO;
-import org.example.okanetransfert.dto.response.AgentResponseDTO;
-import org.example.okanetransfert.dto.response.CashRegisterResponseDTO;
 import org.example.okanetransfert.entity.Agency;
 import org.example.okanetransfert.entity.Agent;
-import org.example.okanetransfert.entity.CashRegister;
 import org.example.okanetransfert.entity.Country;
 import org.example.okanetransfert.entity.JournalAudit;
 
@@ -46,14 +43,6 @@ public class AgencyMapper {
 
         if (entity.getAudit() != null) {
             dto.setAudit(toJournalAuditDTO(entity.getAudit()));
-        }
-
-        if (entity.getCashRegisters() != null) {
-            Set<CashRegisterResponseDTO> cashRegisters = entity.getCashRegisters()
-                    .stream()
-                    .map(AgencyMapper::toCashRegisterDTO)
-                    .collect(Collectors.toSet());
-            dto.setCashRegisters(cashRegisters);
         }
 
         return dto;
@@ -108,31 +97,6 @@ public class AgencyMapper {
 
         if (entity.getAgency() != null) {
             dto.setAgencyId(entity.getAgency().getId());
-        }
-
-        return dto;
-    }
-
-    private static CashRegisterResponseDTO toCashRegisterDTO(CashRegister entity) {
-        CashRegisterResponseDTO dto = new CashRegisterResponseDTO();
-        dto.setId(entity.getId());
-        dto.setDate(entity.getDate());
-        dto.setOpeningBalance(entity.getOpeningBalance());
-        dto.setClosingBalance(entity.getClosingBalance());
-        dto.setClosed(entity.isClosed());
-
-        if (entity.getAgent() != null) {
-            Agent agent = entity.getAgent();
-            AgentResponseDTO agentDto = new AgentResponseDTO();
-            agentDto.setId(agent.getId());
-            agentDto.setFirstName(agent.getFirstName());
-            agentDto.setLastName(agent.getLastName());
-            agentDto.setEmail(agent.getEmail());
-            agentDto.setPhoneNumber(agent.getPhoneNumber());
-            agentDto.setStatus(agent.getStatus());
-            agentDto.setAgentCode(agent.getAgentCode());
-            agentDto.setRole(String.valueOf(agent.getRole()));
-            dto.setAgent(agentDto);
         }
 
         return dto;

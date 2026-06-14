@@ -19,6 +19,7 @@ public class TransferMapper {
                 .payoutMethod(transfer.getPayoutMethod())
                 .createdAt(transfer.getCreatedAt())
                 .expiredAt(transfer.getExpiredAt())
+                .paidAt(transfer.getPaidAt())
 
                 .sendingCurrency(
                         transfer.getSendingCurrency() != null
@@ -36,10 +37,20 @@ public class TransferMapper {
                                 ? transfer.getSender().getFirstName() + " " + transfer.getSender().getLastName()
                                 : null
                 )
+                .senderCin(
+                        transfer.getSender() != null
+                                ? transfer.getSender().getCin()
+                                : null
+                )
 
                 .beneficiaryName(
                         transfer.getBeneficiary() != null
                                 ? transfer.getBeneficiary().getFirstName() + " " + transfer.getBeneficiary().getLastName()
+                                : null
+                )
+                .beneficiaryCin(
+                        transfer.getBeneficiary() != null
+                                ? transfer.getBeneficiary().getCin()
                                 : null
                 )
 
@@ -48,7 +59,20 @@ public class TransferMapper {
                                 ? transfer.getAgent().getFirstName() + " " + transfer.getAgent().getLastName()
                                 : null
                 )
+                .corridorLabel(buildCorridorLabel(transfer))
 
                 .build();
+    }
+
+    private static String buildCorridorLabel(Transfer transfer) {
+        if (transfer.getPricingGrid() == null || transfer.getPricingGrid().getCorridor() == null) {
+            return null;
+        }
+
+        var corridor = transfer.getPricingGrid().getCorridor();
+        var source = corridor.getSourceCountry() != null ? corridor.getSourceCountry().getName() : "";
+        var destination = corridor.getDestinationCountry() != null ? corridor.getDestinationCountry().getName() : "";
+
+        return source + " -> " + destination;
     }
 }

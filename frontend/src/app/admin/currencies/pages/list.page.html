@@ -6,12 +6,10 @@
   <table class="data-table">
     <thead><tr><th>Code</th><th>Nom</th></tr></thead>
     <tbody>
-      @for (cur of currencies; track cur.code) {
-      <tr>
+      <tr *ngFor="let cur of currencies">
         <td>{{cur.code}}</td>
         <td>{{cur.name}}</td>
       </tr>
-      }
     </tbody>
   </table>
 </section>

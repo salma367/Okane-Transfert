@@ -60,13 +60,13 @@ function redirectToLoginByExpectedRole(
 ) {
   if (expectedRole === 'ADMIN') {
     return router.createUrlTree(['/auth/admin/login'], {
-      queryParams: { returnUrl: attemptedUrl },
+      queryParams: { returnUrl: state.url },
     });
   }
 
   if (expectedRole === 'AGENT') {
     return router.createUrlTree(['/auth/agent/login'], {
-      queryParams: { returnUrl: attemptedUrl },
+      queryParams: { returnUrl: state.url },
     });
   }
 

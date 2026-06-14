@@ -9,8 +9,6 @@ public interface JournalAuditService {
 
     JournalAuditResponseDTO createAudit(JournalAuditRequestDTO dto);
 
-    List<JournalAuditResponseDTO> getAll();
-
     List<JournalAuditResponseDTO> getByAgency(Long agencyId);
 
     List<JournalAuditResponseDTO> getByAgent(Long agentId);

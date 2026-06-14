@@ -1,5 +1,6 @@
 package org.example.okanetransfert.controller;
 
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import jakarta.validation.Valid;
 import org.example.okanetransfert.dto.request.JournalAuditRequestDTO;
 import org.example.okanetransfert.dto.response.JournalAuditResponseDTO;
@@ -28,11 +29,6 @@ public class JournalAuditController {
     ) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(auditService.createAudit(dto));
-    }
-
-    @GetMapping
-    public ResponseEntity<List<JournalAuditResponseDTO>> getAll() {
-        return ResponseEntity.ok(auditService.getAll());
     }
 
     @GetMapping("/agency/{agencyId}")

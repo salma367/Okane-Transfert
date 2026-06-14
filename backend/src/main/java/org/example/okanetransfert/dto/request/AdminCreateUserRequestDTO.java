@@ -18,8 +18,6 @@ public class AdminCreateUserRequestDTO extends BaseUserRequestDTO {
 
     private Long agencyId;
 
-    private Boolean status;
-
     // Required only if role = CLIENT
 
     private String cin;
