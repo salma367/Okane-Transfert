@@ -43,6 +43,7 @@ public class CashRegisterService {
 
         Agent agent = agentRepository.findByAgentCode(agentCode)
                 .orElseThrow(() -> new EntityNotFoundException("Agent not found"));
+        ensureAgentIsActive(agent);
 
         Agency agency = agent.getAgency();
         if (agency == null) {
@@ -117,6 +118,7 @@ public class CashRegisterService {
         } else if (existing.getAgent() == null || !existing.getAgent().getAgentCode().equals(agentCode)) {
             Agent agent = agentRepository.findByAgentCode(agentCode)
                     .orElseThrow(() -> new EntityNotFoundException("Agent not found"));
+            ensureAgentIsActive(agent);
 
             if (agent.getAgency() == null || !agent.getAgency().getId().equals(existing.getAgency().getId())) {
                 throw new IllegalStateException("Agent's agency differs from cash register agency");
@@ -152,6 +154,63 @@ public class CashRegisterService {
         CashRegister saved = cashRegisterRepository.save(cr);
         redistributeAgencyCashRegisters(saved.getAgency());
         return CashRegisterMapper.toDTO(cashRegisterRepository.findById(saved.getId()).orElse(saved));
+    }
+
+    @Transactional
+    public CashRegisterResponseDTO reopen(Long cashRegisterId) {
+        CashRegister cr = cashRegisterRepository.findById(cashRegisterId)
+                .orElseThrow(() -> new EntityNotFoundException("CashRegister not found"));
+
+        if (!cr.isClosed()) {
+            throw new IllegalStateException("CashRegister is already open");
+        }
+
+        cr.setClosed(false);
+        cr.setClosingBalance(null);
+        CashRegister saved = cashRegisterRepository.save(cr);
+        redistributeAgencyCashRegisters(saved.getAgency());
+        return CashRegisterMapper.toDTO(cashRegisterRepository.findById(saved.getId()).orElse(saved));
+    }
+
+    @Transactional
+    public void closeOpenCashRegistersForAgent(Long agentId) {
+        List<CashRegister> cashRegisters = cashRegisterRepository.findAllByAgent_Id(agentId);
+        Set<Agency> agenciesToRedistribute = cashRegisters.stream()
+                .map(CashRegister::getAgency)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        cashRegisters.stream()
+                .forEach(cashRegister -> {
+                    if (!cashRegister.isClosed()) {
+                        cashRegister.setClosingBalance(calculateBalance(cashRegister));
+                        cashRegister.setClosed(true);
+                    }
+                });
+
+        cashRegisterRepository.saveAll(cashRegisters);
+        agenciesToRedistribute.forEach(this::redistributeAgencyCashRegisters);
+    }
+
+    @Transactional
+    public void reopenCashRegistersForAgent(Long agentId) {
+        List<CashRegister> cashRegisters = cashRegisterRepository.findAllByAgent_Id(agentId);
+        Set<Agency> agenciesToRedistribute = cashRegisters.stream()
+                .map(CashRegister::getAgency)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        cashRegisters.stream()
+                .filter(CashRegister::isClosed)
+                .forEach(cashRegister -> {
+                    cashRegister.setClosed(false);
+                    cashRegister.setClosingBalance(null);
+                });
+
+        if (!cashRegisters.isEmpty()) {
+            cashRegisterRepository.saveAll(cashRegisters);
+        }
+        agenciesToRedistribute.forEach(this::redistributeAgencyCashRegisters);
     }
 
     @Transactional(readOnly = true)
@@ -194,9 +253,16 @@ public class CashRegisterService {
         return CashRegisterMapper.toEntity(dto);
     }
 
+    private void ensureAgentIsActive(Agent agent) {
+        if (Boolean.FALSE.equals(agent.getStatus())) {
+            throw new IllegalStateException("Cannot assign a cash register to an inactive agent");
+        }
+    }
+
     private void ensureAgentIsAvailable(String agentCode, Long currentCashRegisterId) {
         cashRegisterRepository.findAll().stream()
                 .filter(existing -> existing.getAgent() != null)
+                .filter(existing -> !existing.isClosed())
                 .filter(existing -> Objects.equals(existing.getAgent().getAgentCode(), agentCode))
                 .filter(existing -> !Objects.equals(existing.getId(), currentCashRegisterId))
                 .findFirst()

@@ -18,6 +18,7 @@ import org.example.okanetransfert.repository.AgencyRepository;
 import org.example.okanetransfert.repository.ClientRepository;
 import org.example.okanetransfert.repository.UserRepository;
 import org.example.okanetransfert.service.AdminService;
+import org.example.okanetransfert.service.CashRegisterService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +36,7 @@ public class AdminServiceImpl implements AdminService {
     private final AgencyRepository agencyRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final CashRegisterService cashRegisterService;
 
     public AdminServiceImpl(
             UserRepository userRepository,
@@ -43,7 +45,8 @@ public class AdminServiceImpl implements AdminService {
             ClientRepository clientRepository,
             AgencyRepository agencyRepository,
             UserMapper userMapper,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            CashRegisterService cashRegisterService
     ) {
         this.userRepository = userRepository;
         this.adminRepository = adminRepository;
@@ -52,6 +55,7 @@ public class AdminServiceImpl implements AdminService {
         this.agencyRepository = agencyRepository;
         this.userMapper = userMapper;
         this.passwordEncoder = passwordEncoder;
+        this.cashRegisterService = cashRegisterService;
     }
 
     @Override
@@ -157,6 +161,7 @@ public class AdminServiceImpl implements AdminService {
         updateSpecificFields(user, request);
 
         User savedUser = userRepository.save(user);
+        handleAgentStatusChange(savedUser);
 
         return userMapper.toUserResponseDTO(savedUser);
     }
@@ -171,14 +176,38 @@ public class AdminServiceImpl implements AdminService {
     public void activateUser(Long id) {
         User user = findUserOrThrow(id);
         user.setStatus(true);
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
+        reopenAgentCashRegistersIfReactivated(savedUser);
     }
 
     @Override
     public void deactivateUser(Long id) {
         User user = findUserOrThrow(id);
         user.setStatus(false);
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
+        closeAgentCashRegistersIfInactive(savedUser);
+    }
+
+    private void handleAgentStatusChange(User user) {
+        if (user instanceof Agent) {
+            if (Boolean.FALSE.equals(user.getStatus())) {
+                closeAgentCashRegistersIfInactive(user);
+            } else {
+                reopenAgentCashRegistersIfReactivated(user);
+            }
+        }
+    }
+
+    private void reopenAgentCashRegistersIfReactivated(User user) {
+        if (user instanceof Agent && Boolean.TRUE.equals(user.getStatus())) {
+            cashRegisterService.reopenCashRegistersForAgent(user.getId());
+        }
+    }
+
+    private void closeAgentCashRegistersIfInactive(User user) {
+        if (user instanceof Agent && Boolean.FALSE.equals(user.getStatus())) {
+            cashRegisterService.closeOpenCashRegistersForAgent(user.getId());
+        }
     }
 
     private void updateCommonFields(User user, UpdateUserRequestDTO request) {

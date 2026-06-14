@@ -94,6 +94,12 @@ public class CashRegisterController {
         return ResponseEntity.ok(cashRegisterService.close(id));
     }
 
+    @PostMapping("/{id}/reopen")
+    public ResponseEntity<CashRegisterResponseDTO> reopen(@PathVariable("id") Long id) {
+        log.info("Réouverture caisse id={}", id);
+        return ResponseEntity.ok(cashRegisterService.reopen(id));
+    }
+
     @GetMapping("/{id}/balance")
     public ResponseEntity<BigDecimal> getBalance(@PathVariable("id") Long id) {
         log.debug("Calcul solde caisse id={}", id);

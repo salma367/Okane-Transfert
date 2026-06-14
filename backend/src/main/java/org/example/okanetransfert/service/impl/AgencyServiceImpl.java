@@ -4,11 +4,13 @@ import jakarta.persistence.EntityNotFoundException;
 import org.example.okanetransfert.dto.request.AgencyRequestDTO;
 import org.example.okanetransfert.dto.request.CashRegisterAssignmentRequestDTO;
 import org.example.okanetransfert.dto.response.AgencyResponseDTO;
+import org.example.okanetransfert.dto.response.AgentResponseDTO;
 import org.example.okanetransfert.entity.Agency;
 import org.example.okanetransfert.entity.Agent;
 import org.example.okanetransfert.entity.CashRegister;
 import org.example.okanetransfert.entity.Country;
 import org.example.okanetransfert.mapper.AgencyMapper;
+import org.example.okanetransfert.mapper.UserMapper;
 import org.example.okanetransfert.repository.AgencyRepository;
 import org.example.okanetransfert.repository.AgentRepository;
 import org.example.okanetransfert.repository.CashRegisterRepository;
@@ -41,6 +43,9 @@ public class AgencyServiceImpl implements AgencyService {
 
     @Autowired
     private CashRegisterRepository cashRegisterRepository;
+
+    @Autowired
+    private UserMapper userMapper;
 
     @Override
     @Transactional
@@ -146,6 +151,25 @@ public class AgencyServiceImpl implements AgencyService {
         Agency agency = agencyRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Agency not found with id: " + id));
         agency.setActive(true);
+
+        // Reactivate all agents of this agency
+        if (agency.getAgents() != null) {
+            for (Agent agent : agency.getAgents()) {
+                agent.setStatus(true);
+            }
+            agentRepository.saveAll(agency.getAgents());
+        }
+
+        // Reopen all cash registers of this agency and redistribute the daily limit
+        List<CashRegister> agencyCashRegisters = cashRegisterRepository.findAllByAgency_Id(agency.getId());
+        for (CashRegister cr : agencyCashRegisters) {
+            cr.setClosed(false);
+        }
+        if (!agencyCashRegisters.isEmpty()) {
+            cashRegisterRepository.saveAll(agencyCashRegisters);
+        }
+        redistributeCashRegisters(agency);
+
         return AgencyMapper.toDTO(agencyRepository.save(agency));
     }
 
@@ -155,7 +179,40 @@ public class AgencyServiceImpl implements AgencyService {
         Agency agency = agencyRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Agency not found with id: " + id));
         agency.setActive(false);
+
+        // Deactivate all agents of this agency
+        if (agency.getAgents() != null) {
+            for (Agent agent : agency.getAgents()) {
+                agent.setStatus(false);
+            }
+            agentRepository.saveAll(agency.getAgents());
+        }
+
+        // Close all cash registers of this agency and redistribute the daily limit
+        List<CashRegister> agencyCashRegisters = cashRegisterRepository.findAllByAgency_Id(agency.getId());
+        for (CashRegister cr : agencyCashRegisters) {
+            cr.setClosed(true);
+        }
+        if (!agencyCashRegisters.isEmpty()) {
+            cashRegisterRepository.saveAll(agencyCashRegisters);
+        }
+        redistributeCashRegisters(agency);
+
         return AgencyMapper.toDTO(agencyRepository.save(agency));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AgentResponseDTO> findAgentsByAgency(Long agencyId) {
+        if (!agencyRepository.existsById(agencyId)) {
+            throw new EntityNotFoundException("Agency not found with id: " + agencyId);
+        }
+
+        return agentRepository.findByAgencyIdAndStatus(agencyId, true)
+                .stream()
+                .filter(agent -> agent.getAgentCode() != null && !agent.getAgentCode().isBlank())
+                .map(userMapper::toAgentResponseDTO)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -302,6 +359,10 @@ public class AgencyServiceImpl implements AgencyService {
 
                 Agent agent = agentRepository.findByAgentCode(agentCode)
                         .orElseThrow(() -> new EntityNotFoundException("Agent not found with code: " + agentCode));
+
+                if (Boolean.FALSE.equals(agent.getStatus())) {
+                    throw new IllegalStateException("Agent " + agentCode + " is inactive and cannot be assigned to a cash register");
+                }
 
                 if (agent.getAgency() == null || !agent.getAgency().getId().equals(agency.getId())) {
                     throw new IllegalStateException("Agent " + agentCode + " does not belong to agency " + agency.getId());

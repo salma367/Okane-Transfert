@@ -2,12 +2,14 @@ package org.example.okanetransfert.controller;
 
 import org.example.okanetransfert.dto.request.AgencyRequestDTO;
 import org.example.okanetransfert.dto.response.AgencyResponseDTO;
+import org.example.okanetransfert.dto.response.AgentResponseDTO;
 import org.example.okanetransfert.service.AgencyService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Set;
 
 /* add @PreAuthorize("hasRole('role')") to protect routes to a single role */
@@ -72,6 +74,13 @@ public class AgencyController {
             agencyService.attachAgentToAgency(agencyId, agentCode);
         }
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{agencyId}/agents")
+    public ResponseEntity<List<AgentResponseDTO>> getAgentsByAgency(
+            @PathVariable("agencyId") Long agencyId
+    ) {
+        return ResponseEntity.ok(agencyService.findAgentsByAgency(agencyId));
     }
 
     @DeleteMapping("/{agencyId}/agents/{agentCode}")

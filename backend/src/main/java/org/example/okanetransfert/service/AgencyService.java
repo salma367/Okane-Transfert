@@ -2,6 +2,7 @@ package org.example.okanetransfert.service;
 
 import org.example.okanetransfert.dto.request.AgencyRequestDTO;
 import org.example.okanetransfert.dto.response.AgencyResponseDTO;
+import org.example.okanetransfert.dto.response.AgentResponseDTO;
 
 import java.util.List;
 import java.util.Set;
@@ -21,6 +22,8 @@ public interface AgencyService {
     AgencyResponseDTO activate(Long id);
 
     AgencyResponseDTO deactivate(Long id);
+
+    List<AgentResponseDTO> findAgentsByAgency(Long agencyId);
 
     void attachAgentToAgency(Long agencyId, String agentCode);
 
