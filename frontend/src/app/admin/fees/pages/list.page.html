@@ -6,13 +6,11 @@
   <table class="data-table">
     <thead><tr><th>ID</th><th>Nom</th><th>Montant</th></tr></thead>
     <tbody>
-      @for (f of fees; track f.id) {
-      <tr>
+      <tr *ngFor="let f of fees">
         <td>{{f.id}}</td>
         <td>{{f.name}}</td>
         <td>{{f.amount}}</td>
       </tr>
-      }
     </tbody>
   </table>
 </section>

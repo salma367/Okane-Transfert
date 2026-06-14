@@ -1,22 +1,78 @@
 <section class="panel">
+
   <div class="header">
-    <div>
-      <h2>Créer un transfert</h2>
-      <p>Saisie rapide d’un nouveau transfert client.</p>
-    </div>
-    <a routerLink="/agent" class="back-link">Retour</a>
+    <h2>Create Transfer</h2>
   </div>
 
   <div class="form-grid">
-    <label><span>Nom client</span><input type="text" placeholder="Jean Dupont" /></label>
-    <label><span>Téléphone</span><input type="tel" placeholder="+33 6 00 00 00 00" /></label>
-    <label><span>Pays départ</span><input type="text" placeholder="France" /></label>
-    <label><span>Pays arrivée</span><input type="text" placeholder="Sénégal" /></label>
-    <label><span>Montant</span><input type="number" placeholder="250" /></label>
-    <label><span>Devise</span><input type="text" placeholder="EUR" /></label>
+
+    <label>
+      <span>Sender CIN</span>
+      <input type="text" [(ngModel)]="form.senderCin" placeholder="Enter sender CIN">
+    </label>
+
+    <label>
+      <span>Beneficiary CIN</span>
+      <input type="text" [(ngModel)]="form.beneficiaryCin" placeholder="Enter beneficiary CIN">
+    </label>
+
+    <label>
+      <span>Amount</span>
+      <input type="number" [(ngModel)]="form.sentAmount">
+    </label>
+
+    <label>
+      <span>Sending Currency</span>
+      <select [(ngModel)]="form.sendingCurrencyId">
+        <option [ngValue]="0" disabled>Select currency</option>
+        @for (currency of currencies; track currency.id) {
+          <option [ngValue]="currency.id">{{ currency.code }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      <span>Receiving Currency</span>
+      <select [(ngModel)]="form.receivedCurrencyId">
+        <option [ngValue]="0" disabled>Select currency</option>
+        @for (currency of currencies; track currency.id) {
+          <option [ngValue]="currency.id">{{ currency.code }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      <span>Corridor</span>
+      <select [(ngModel)]="form.corridorId">
+        <option [ngValue]="0" disabled>Select corridor</option>
+        @for (corridor of corridors; track corridor.id) {
+          <option [ngValue]="corridor.id">
+            {{ corridor.sourceCountryName }} -> {{ corridor.destinationCountryName }}
+          </option>
+        }
+      </select>
+    </label>
+
+    <label>
+      <span>Payout Method</span>
+      <select [(ngModel)]="form.payoutMethod">
+        <option value="CASH">CASH</option>
+        <option value="MOBILE_MONEY">MOBILE MONEY</option>
+      </select>
+    </label>
+
   </div>
 
-  <label class="full"><span>Note</span><textarea rows="4" placeholder="Informations complémentaires..."></textarea></label>
+  <button (click)="submit()" [disabled]="loading">
+    {{ loading ? 'Creating...' : 'Create Transfer' }}
+  </button>
 
-  <button type="button">Enregistrer le transfert</button>
+  @if (successMessage) {
+    <p class="success">{{ successMessage }}</p>
+  }
+
+  @if (errorMessage) {
+    <p class="error">{{ errorMessage }}</p>
+  }
+
 </section>

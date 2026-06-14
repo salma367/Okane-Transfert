@@ -6,9 +6,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import lombok.*;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 @Getter
@@ -43,10 +41,4 @@ public class AgencyRequestDTO {
      */
     @Builder.Default
     private Set<String> agentCodes = new HashSet<>();
-
-    @PositiveOrZero(message = "Cash register count must be positive or zero")
-    private Integer cashRegisterCount;
-
-    @Builder.Default
-    private List<CashRegisterAssignmentRequestDTO> cashRegisters = new ArrayList<>();
 }

@@ -45,7 +45,8 @@ public class CashRegister {
     private boolean closed;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "agent_id")
+    @JoinColumn(name = "agent_id",nullable = false)
+    @NotNull
     private Agent agent;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -57,5 +58,4 @@ public class CashRegister {
     @ToString.Exclude
     @Builder.Default
     private Set<CashRegisterMovement> movements = new HashSet<>();
-
 }

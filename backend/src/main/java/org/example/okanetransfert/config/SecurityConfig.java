@@ -38,8 +38,8 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(List.of("http://localhost:4200"));
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         configuration.setExposedHeaders(List.of("Authorization"));
         configuration.setAllowCredentials(true);
 
@@ -114,7 +114,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/account/**").hasAnyRole("ADMIN", "AGENT", "CLIENT")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/agents/**").hasAnyRole("AGENT", "ADMIN")
-                        .requestMatchers("/api/clients/**").hasAnyRole("CLIENT", "ADMIN")
+                        .requestMatchers("/api/clients/**").hasAnyRole("CLIENT", "ADMIN", "AGENT")
                         .anyRequest().authenticated()
                 )
 

@@ -18,11 +18,12 @@
         />
       </label>
 
-      @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
-      <small class="error">
+      <small
+        class="error"
+        *ngIf="form.controls.firstName.touched && form.controls.firstName.invalid"
+      >
         Le prénom est obligatoire.
       </small>
-      }
 
       <label>
         <span>Nom</span>
@@ -33,11 +34,12 @@
         />
       </label>
 
-      @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
-      <small class="error">
+      <small
+        class="error"
+        *ngIf="form.controls.lastName.touched && form.controls.lastName.invalid"
+      >
         Le nom est obligatoire.
       </small>
-      }
 
       <label>
         <span>Email</span>
@@ -48,11 +50,12 @@
         />
       </label>
 
-      @if (form.controls.email.touched && form.controls.email.invalid) {
-      <small class="error">
+      <small
+        class="error"
+        *ngIf="form.controls.email.touched && form.controls.email.invalid"
+      >
         Email obligatoire et valide.
       </small>
-      }
 
       <label>
         <span>CIN</span>
@@ -63,11 +66,12 @@
         />
       </label>
 
-      @if (form.controls.cin.touched && form.controls.cin.invalid) {
-      <small class="error">
+      <small
+        class="error"
+        *ngIf="form.controls.cin.touched && form.controls.cin.invalid"
+      >
         CIN obligatoire.
       </small>
-      }
 
       <label>
         <span>Téléphone</span>
@@ -78,11 +82,12 @@
         />
       </label>
 
-      @if (form.controls.phoneNumber.touched && form.controls.phoneNumber.invalid) {
-      <small class="error">
+      <small
+        class="error"
+        *ngIf="form.controls.phoneNumber.touched && form.controls.phoneNumber.invalid"
+      >
         Téléphone obligatoire.
       </small>
-      }
 
       <label>
         <span>Mot de passe</span>
@@ -93,11 +98,12 @@
         />
       </label>
 
-      @if (form.controls.password.touched && form.controls.password.invalid) {
-      <small class="error">
+      <small
+        class="error"
+        *ngIf="form.controls.password.touched && form.controls.password.invalid"
+      >
         Le mot de passe doit contenir au moins 6 caractères.
       </small>
-      }
 
       <label>
         <span>Confirmer le mot de passe</span>
@@ -108,17 +114,16 @@
         />
       </label>
 
-      @if (form.errors?.['passwordsMismatch'] && form.controls.confirmPassword.touched) {
-      <small class="error">
+      <small
+        class="error"
+        *ngIf="form.errors?.['passwordsMismatch'] && form.controls.confirmPassword.touched"
+      >
         Les mots de passe ne correspondent pas.
       </small>
-      }
 
-      @if (errorMessage) {
-      <p class="error">
+      <p class="error" *ngIf="errorMessage">
         {{ errorMessage }}
       </p>
-      }
 
       <div class="success verification-success" *ngIf="successMessage">
         <p>{{ successMessage }}</p>

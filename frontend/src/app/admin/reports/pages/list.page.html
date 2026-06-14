@@ -1,75 +1,15 @@
 <section class="panel">
-  <div class="page-header">
-    <div>
-      <h2>Rapports</h2>
-      <p>Analyse des transferts, revenus, commissions et retraits.</p>
-    </div>
+  <div class="row">
+    <h2>Rapports</h2>
+    <a class="primary-btn" routerLink="/admin/reports/create">Créer</a>
   </div>
-
-  @if (report$ | async; as report) {
-    <form class="filters" [formGroup]="filtersForm">
-      <label>
-        <span>Du</span>
-        <input type="date" formControlName="startDate" />
-      </label>
-
-      <label>
-        <span>Au</span>
-        <input type="date" formControlName="endDate" />
-      </label>
-
-      <label>
-        <span>Agence</span>
-        <select formControlName="agencyId">
-          <option [ngValue]="0">Toutes les agences</option>
-          @for (agency of report.agencies; track agency.id) {
-          <option [ngValue]="agency.id">
-            {{ agency.name }}
-          </option>
-          }
-        </select>
-      </label>
-
-      <label>
-        <span>Statut</span>
-        <select formControlName="status">
-          <option value="">Tous les statuts</option>
-          <option value="PENDING">PENDING</option>
-          <option value="PAID">PAID</option>
-          <option value="EXPIRED">EXPIRED</option>
-          <option value="CANCELED">CANCELED</option>
-        </select>
-      </label>
-
-      <button class="secondary-btn" type="button" (click)="resetFilters()">Reinitialiser</button>
-      <button class="primary-btn" type="button" (click)="generatePdf(report)">Generer PDF</button>
-    </form>
-
-    <div class="summary-grid">
-      <div class="summary-card">
-        <span>Total transfers</span>
-        <strong>{{ report.summary.totalTransfers }}</strong>
-      </div>
-      <div class="summary-card">
-        <span>Total revenue</span>
-        <strong>{{ report.summary.totalRevenue | number:'1.0-2' }}</strong>
-      </div>
-      <div class="summary-card">
-        <span>Total commissions</span>
-        <strong>{{ report.summary.totalCommissions | number:'1.0-2' }}</strong>
-      </div>
-      <div class="summary-card">
-        <span>Total withdrawals</span>
-        <strong>{{ report.summary.totalWithdrawals | number:'1.0-2' }}</strong>
-      </div>
-    </div>
-
-    @if (report.rows.length === 0) {
-    <div class="placeholder">
-      Aucun resultat pour ces filtres.
-    </div>
-    }
-  } @else {
-    <div class="placeholder">Chargement des rapports...</div>
-  }
+  <table class="data-table">
+    <thead><tr><th>ID</th><th>Titre</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let r of reports">
+        <td>{{r.id}}</td>
+        <td>{{r.title}}</td>
+      </tr>
+    </tbody>
+  </table>
 </section>

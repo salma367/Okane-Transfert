@@ -4,6 +4,8 @@ import org.example.okanetransfert.dto.request.UpdateUserRequestDTO;
 import org.example.okanetransfert.dto.response.ClientResponseDTO;
 import org.example.okanetransfert.security.CustomUserDetails;
 
+import java.util.List;
+
 public interface ClientService {
 
 
@@ -12,4 +14,7 @@ public interface ClientService {
     Long getCurrentClientId(CustomUserDetails currentUser);
 
     ClientResponseDTO updateClientProfile(Long id, UpdateUserRequestDTO request);
+
+    List<ClientResponseDTO> getAllClients();
+
 }

@@ -1,0 +1,76 @@
+<section class="panel">
+
+  <div class="header">
+    <h2>Transfer Receipt</h2>
+    <a routerLink="/agent/transfers/history" class="back-link">History</a>
+  </div>
+
+  @if (errorMessage) {
+    <p class="error">{{ errorMessage }}</p>
+  }
+
+  @if (successMessage) {
+    <p class="success">{{ successMessage }}</p>
+  }
+
+  @if (!transfer && !errorMessage) {
+    <p class="loading">Loading receipt...</p>
+  }
+
+  @if (transfer) {
+    <div class="receipt">
+      <div>
+        <span>Sender</span>
+        <strong>{{ transfer.senderName }}</strong>
+        <small>CIN: {{ transfer.senderCin }}</small>
+      </div>
+
+      <div>
+        <span>Beneficiary</span>
+        <strong>{{ transfer.beneficiaryName }}</strong>
+        <small>CIN: {{ transfer.beneficiaryCin }}</small>
+      </div>
+
+      <div>
+        <span>Payout Code</span>
+        <strong>{{ transfer.payoutCode }}</strong>
+      </div>
+
+      <div>
+        <span>Sent Amount</span>
+        <strong>{{ transfer.sentAmount }} {{ transfer.sendingCurrency }}</strong>
+      </div>
+
+      <div>
+        <span>Cost Paid</span>
+        <strong>{{ transfer.cost }} {{ transfer.sendingCurrency }}</strong>
+      </div>
+
+      <div>
+        <span>Received Amount</span>
+        <strong>{{ transfer.receivedAmount }} {{ transfer.receivedCurrency }}</strong>
+      </div>
+
+      <div>
+        <span>Sent Date</span>
+        <strong>{{ formatTransferDate(transfer.createdAt) }}</strong>
+      </div>
+
+      <div>
+        <span>Expiration Date</span>
+        <strong>{{ formatTransferDate(transfer.expiredAt) }}</strong>
+      </div>
+
+      <div>
+        <span>Corridor</span>
+        <strong>{{ transfer.corridorLabel || '-' }}</strong>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" (click)="printReceipt()">Print Receipt</button>
+      <button type="button" class="secondary" (click)="downloadPdf()">Download PDF</button>
+    </div>
+  }
+
+</section>

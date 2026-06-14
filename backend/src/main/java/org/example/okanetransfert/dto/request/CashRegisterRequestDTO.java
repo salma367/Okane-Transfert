@@ -26,7 +26,9 @@ public class CashRegisterRequestDTO {
 
     private boolean closed;
 
+    @NotNull(message = "Agent ID is required")
     private String agentCode;
 
+    @NotNull(message = "Agency ID is required")
     private Long agencyId;
 }

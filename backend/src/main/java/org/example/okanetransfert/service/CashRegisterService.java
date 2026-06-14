@@ -17,10 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -36,12 +33,7 @@ public class CashRegisterService {
 
     @Transactional
     public CashRegisterResponseDTO create(CashRegisterRequestDTO dto) {
-        String agentCode = dto.getAgentCode() != null ? dto.getAgentCode().trim() : "";
-        if (agentCode.isEmpty()) {
-            throw new IllegalStateException("Agent is required to create a cash register");
-        }
-
-        Agent agent = agentRepository.findByAgentCode(agentCode)
+        Agent agent = agentRepository.findByAgentCode(dto.getAgentCode())
                 .orElseThrow(() -> new EntityNotFoundException("Agent not found"));
         ensureAgentIsActive(agent);
 
@@ -55,20 +47,11 @@ public class CashRegisterService {
         }
 
         CashRegister entity = CashRegisterMapper.toEntity(dto);
-        entity.setAgency(agency);
-        ensureAgentIsAvailable(agent.getAgentCode(), null);
         entity.setAgent(agent);
+        entity.setAgency(agency);
 
         CashRegister saved = cashRegisterRepository.save(entity);
-        redistributeAgencyCashRegisters(agency);
-        return CashRegisterMapper.toDTO(cashRegisterRepository.findById(saved.getId()).orElse(saved));
-    }
-
-    @Transactional(readOnly = true)
-    public List<CashRegisterResponseDTO> findAll() {
-        return cashRegisterRepository.findAll().stream()
-                .map(CashRegisterMapper::toDTO)
-                .collect(Collectors.toList());
+        return CashRegisterMapper.toDTO(saved);
     }
 
     @Transactional(readOnly = true)
@@ -86,16 +69,6 @@ public class CashRegisterService {
                 .collect(Collectors.toList());
     }
 
-    @Transactional(readOnly = true)
-    public CashRegisterResponseDTO findCurrentOpenByAgentId(Long agentId) {
-        CashRegister cashRegister = cashRegisterRepository.findAllByAgent_Id(agentId).stream()
-                .filter(cr -> !cr.isClosed())
-                .max(Comparator.comparing(CashRegister::getDate).thenComparing(CashRegister::getId))
-                .orElseThrow(() -> new EntityNotFoundException("No open CashRegister found for agent"));
-
-        return CashRegisterMapper.toDTO(cashRegister);
-    }
-
     @Transactional
     public CashRegisterResponseDTO update(Long id, CashRegisterRequestDTO dto) {
         CashRegister existing = cashRegisterRepository.findById(id)
@@ -106,6 +79,11 @@ public class CashRegisterService {
         existing.setClosingBalance(dto.getClosingBalance());
         existing.setClosed(dto.isClosed());
 
+        if (existing.getAgent() == null || !existing.getAgent().getAgentCode().equals(dto.getAgentCode())) {
+            Agent agent = agentRepository.findByAgentCode(dto.getAgentCode())
+                    .orElseThrow(() -> new EntityNotFoundException("Agent not found"));
+            existing.setAgent(agent);
+        }
         if (existing.getAgency() == null || !existing.getAgency().getId().equals(dto.getAgencyId())) {
             Agency agency = agencyRepository.findById(dto.getAgencyId())
                     .orElseThrow(() -> new EntityNotFoundException("Agency not found"));
@@ -129,8 +107,7 @@ public class CashRegisterService {
         }
 
         CashRegister saved = cashRegisterRepository.save(existing);
-        redistributeAgencyCashRegisters(saved.getAgency());
-        return CashRegisterMapper.toDTO(cashRegisterRepository.findById(saved.getId()).orElse(saved));
+        return CashRegisterMapper.toDTO(saved);
     }
 
     @Transactional
@@ -151,6 +128,21 @@ public class CashRegisterService {
         }
         cr.setClosingBalance(calculateBalance(cr));
         cr.setClosed(true);
+        CashRegister saved = cashRegisterRepository.save(cr);
+        return CashRegisterMapper.toDTO(saved);
+    }
+
+    @Transactional
+    public CashRegisterResponseDTO reopen(Long cashRegisterId) {
+        CashRegister cr = cashRegisterRepository.findById(cashRegisterId)
+                .orElseThrow(() -> new EntityNotFoundException("CashRegister not found"));
+
+        if (!cr.isClosed()) {
+            throw new IllegalStateException("CashRegister is already open");
+        }
+
+        cr.setClosed(false);
+        cr.setClosingBalance(null);
         CashRegister saved = cashRegisterRepository.save(cr);
         redistributeAgencyCashRegisters(saved.getAgency());
         return CashRegisterMapper.toDTO(cashRegisterRepository.findById(saved.getId()).orElse(saved));
