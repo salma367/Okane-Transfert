@@ -2,28 +2,21 @@ package org.example.okanetransfert.service.impl;
 
 import jakarta.persistence.EntityNotFoundException;
 import org.example.okanetransfert.dto.request.AgencyRequestDTO;
-import org.example.okanetransfert.dto.request.CashRegisterAssignmentRequestDTO;
 import org.example.okanetransfert.dto.response.AgencyResponseDTO;
 import org.example.okanetransfert.entity.Agency;
 import org.example.okanetransfert.entity.Agent;
-import org.example.okanetransfert.entity.CashRegister;
 import org.example.okanetransfert.entity.Country;
 import org.example.okanetransfert.mapper.AgencyMapper;
 import org.example.okanetransfert.repository.AgencyRepository;
 import org.example.okanetransfert.repository.AgentRepository;
-import org.example.okanetransfert.repository.CashRegisterRepository;
 import org.example.okanetransfert.repository.CountryRepository;
 import org.example.okanetransfert.service.AgencyService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -38,9 +31,6 @@ public class AgencyServiceImpl implements AgencyService {
 
     @Autowired
     private AgentRepository agentRepository;
-
-    @Autowired
-    private CashRegisterRepository cashRegisterRepository;
 
     @Override
     @Transactional
@@ -67,7 +57,6 @@ public class AgencyServiceImpl implements AgencyService {
             saved = agencyRepository.save(saved);
         }
 
-        redistributeCashRegisters(saved);
         return AgencyMapper.toDTO(saved);
     }
 
@@ -113,9 +102,6 @@ public class AgencyServiceImpl implements AgencyService {
             attachAgentsToAgency(saved, dto.getAgentCodes());
             saved = agencyRepository.save(saved);
         }
-
-        updateCashRegisters(saved, dto.getCashRegisters());
-        redistributeCashRegisters(saved);
 
         return AgencyMapper.toDTO(saved);
     }
@@ -248,119 +234,5 @@ public class AgencyServiceImpl implements AgencyService {
         }
 
         agentRepository.saveAll(agents);
-    }
-
-    private void createCashRegisters(Agency agency, Integer cashRegisterCount) {
-        int count = cashRegisterCount != null ? cashRegisterCount : 0;
-        if (count <= 0) {
-            return;
-        }
-
-        for (int i = 0; i < count; i++) {
-            CashRegister cashRegister = new CashRegister();
-            cashRegister.setAgency(agency);
-            cashRegister.setDate(LocalDate.now());
-            cashRegister.setOpeningBalance(BigDecimal.ZERO);
-            cashRegister.setClosingBalance(null);
-            cashRegister.setClosed(false);
-            agency.getCashRegisters().add(cashRegister);
-        }
-
-        agencyRepository.save(agency);
-    }
-
-    private void updateCashRegisters(Agency agency, List<CashRegisterAssignmentRequestDTO> cashRegisters) {
-        if (cashRegisters == null || cashRegisters.isEmpty()) {
-            return;
-        }
-
-        Set<String> assignedAgentCodes = new HashSet<>();
-
-        for (CashRegisterAssignmentRequestDTO request : cashRegisters) {
-            if (request.getId() == null) {
-                continue;
-            }
-
-            CashRegister cashRegister = cashRegisterRepository.findById(request.getId())
-                    .orElseThrow(() -> new EntityNotFoundException("CashRegister not found with id: " + request.getId()));
-
-            if (cashRegister.getAgency() == null || !cashRegister.getAgency().getId().equals(agency.getId())) {
-                throw new IllegalStateException("CashRegister " + request.getId() + " does not belong to agency " + agency.getId());
-            }
-
-            if (request.getActive() != null) {
-                cashRegister.setClosed(!request.getActive());
-            }
-
-            String agentCode = request.getAgentCode() != null ? request.getAgentCode().trim() : "";
-            if (agentCode.isEmpty()) {
-                cashRegister.setAgent(null);
-            } else {
-                if (!assignedAgentCodes.add(agentCode)) {
-                    throw new IllegalStateException("Agent " + agentCode + " is assigned to more than one cash register");
-                }
-
-                Agent agent = agentRepository.findByAgentCode(agentCode)
-                        .orElseThrow(() -> new EntityNotFoundException("Agent not found with code: " + agentCode));
-
-                if (agent.getAgency() == null || !agent.getAgency().getId().equals(agency.getId())) {
-                    throw new IllegalStateException("Agent " + agentCode + " does not belong to agency " + agency.getId());
-                }
-
-                cashRegisterRepository.findAll().stream()
-                        .filter(existing -> existing.getAgent() != null)
-                        .filter(existing -> Objects.equals(existing.getAgent().getAgentCode(), agentCode))
-                        .filter(existing -> !Objects.equals(existing.getId(), cashRegister.getId()))
-                        .findFirst()
-                        .ifPresent(existing -> {
-                            throw new IllegalStateException("Agent " + agentCode + " is already assigned to cash register " + existing.getId());
-                        });
-
-                cashRegister.setAgent(agent);
-            }
-
-            cashRegisterRepository.save(cashRegister);
-        }
-    }
-
-    private void redistributeCashRegisters(Agency agency) {
-        List<CashRegister> agencyCashRegisters = cashRegisterRepository.findAllByAgency_Id(agency.getId());
-        List<CashRegister> activeCashRegisters = agencyCashRegisters.stream()
-                .filter(cashRegister -> !cashRegister.isClosed())
-                .sorted((left, right) -> left.getId().compareTo(right.getId()))
-                .collect(Collectors.toList());
-
-        if (activeCashRegisters.isEmpty()) {
-            agencyCashRegisters.forEach(cashRegister -> {
-                cashRegister.setOpeningBalance(BigDecimal.ZERO);
-                cashRegister.setClosingBalance(null);
-            });
-            cashRegisterRepository.saveAll(agencyCashRegisters);
-            return;
-        }
-
-        BigDecimal dailyLimit = agency.getDailyLimit() != null ? agency.getDailyLimit() : BigDecimal.ZERO;
-        BigDecimal activeCount = BigDecimal.valueOf(activeCashRegisters.size());
-        BigDecimal baseAmount = dailyLimit.divide(activeCount, 2, RoundingMode.DOWN);
-        BigDecimal remaining = dailyLimit.subtract(baseAmount.multiply(activeCount));
-
-        for (CashRegister cashRegister : activeCashRegisters) {
-            BigDecimal amount = baseAmount;
-            if (remaining.compareTo(BigDecimal.ZERO) > 0) {
-                amount = amount.add(new BigDecimal("0.01"));
-                remaining = remaining.subtract(new BigDecimal("0.01"));
-            }
-            cashRegister.setOpeningBalance(amount);
-            cashRegister.setClosingBalance(null);
-        }
-
-        agencyCashRegisters.stream()
-                .filter(cashRegister -> cashRegister.isClosed())
-                .forEach(cashRegister -> {
-                    cashRegister.setOpeningBalance(BigDecimal.ZERO);
-                    cashRegister.setClosingBalance(null);
-                });
-
-        cashRegisterRepository.saveAll(agencyCashRegisters);
     }
 }

@@ -6,13 +6,11 @@
   <table class="data-table">
     <thead><tr><th>ID</th><th>De</th><th>Vers</th></tr></thead>
     <tbody>
-      @for (c of corridors; track c.id) {
-      <tr>
+      <tr *ngFor="let c of corridors">
         <td>{{c.id}}</td>
         <td>{{c.from}}</td>
         <td>{{c.to}}</td>
       </tr>
-      }
     </tbody>
   </table>
 </section>

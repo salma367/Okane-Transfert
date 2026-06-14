@@ -18,11 +18,12 @@
         />
       </label>
 
-      @if (form.controls.email.touched && form.controls.email.invalid) {
-      <small class="error">
+      <small
+        class="error"
+        *ngIf="form.controls.email.touched && form.controls.email.invalid"
+      >
         Email obligatoire et valide.
       </small>
-      }
 
       <label>
         <span>Mot de passe</span>
@@ -33,17 +34,16 @@
         />
       </label>
 
-      @if (form.controls.password.touched && form.controls.password.invalid) {
-      <small class="error">
+      <small
+        class="error"
+        *ngIf="form.controls.password.touched && form.controls.password.invalid"
+      >
         Mot de passe obligatoire.
       </small>
-      }
 
-      @if (errorMessage) {
-      <p class="error">
+      <p class="error" *ngIf="errorMessage">
         {{ errorMessage }}
       </p>
-      }
 
       <button type="submit" [disabled]="loading">
         {{ loading ? 'Connexion...' : 'Se connecter' }}

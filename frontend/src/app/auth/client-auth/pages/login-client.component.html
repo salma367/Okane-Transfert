@@ -26,11 +26,9 @@
         />
       </label>
 
-      @if (errorMessage) {
-      <p class="error">
+      <p class="error" *ngIf="errorMessage">
         {{ errorMessage }}
       </p>
-      }
 
       <button type="submit" [disabled]="loading">
         {{ loading ? 'Connexion...' : 'Se connecter' }}
@@ -38,7 +36,7 @@
     </form>
 
     
-    
+    <a routerLink="/client">Accéder au dashboard</a>
     <a routerLink="/signup-client">Créer un compte client</a>
   </section>
 </div>

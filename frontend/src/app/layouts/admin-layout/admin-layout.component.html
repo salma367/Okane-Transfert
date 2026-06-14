@@ -9,27 +9,31 @@
     </div>
 
     <nav class="menu">
-      <a routerLink="/admin/dashboard" routerLinkActive="active">Dashboard</a>
+      <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
       <a routerLink="/admin/agencies" routerLinkActive="active">Agences</a>
-      <a routerLink="/admin/agents" routerLinkActive="active">Agents</a>
       <a routerLink="/admin/corridors" routerLinkActive="active">Corridors</a>
       <a routerLink="/admin/currencies" routerLinkActive="active">Monnaies</a>
       <a routerLink="/admin/rates" routerLinkActive="active">Taux</a>
       <a routerLink="/admin/fees" routerLinkActive="active">Frais</a>
-      <a routerLink="/admin/cash-registers" routerLinkActive="active">Caisses</a>
       <a routerLink="/admin/reports" routerLinkActive="active">Rapports</a>
       <a routerLink="/admin/audit" routerLinkActive="active">Audit</a>
     </nav>
   </aside>
 
   <div class="main">
-    <app-navbar
-      avatarText="AD"
-      userTitle="Admin"
-      userSubtitle="Superviseur"
-      searchPlaceholder="Rechercher..."
-      (sidebarToggle)="toggleSidebar()"
-    ></app-navbar>
+    <header class="topbar">
+      <button class="icon-btn" type="button" (click)="toggleSidebar()">☰</button>
+      <div class="search">
+        <input type="text" placeholder="Rechercher..." />
+      </div>
+      <div class="profile">
+        <div class="avatar">AD</div>
+        <div>
+          <strong>Admin</strong>
+          <small>Superviseur</small>
+        </div>
+      </div>
+    </header>
 
     <main class="content">
       <router-outlet></router-outlet>

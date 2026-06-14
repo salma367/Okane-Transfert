@@ -4,9 +4,7 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
 import org.example.okanetransfert.dto.request.CashRegisterRequestDTO;
-import org.example.okanetransfert.dto.response.CashRegisterMouvementResponseDTO;
 import org.example.okanetransfert.dto.response.CashRegisterResponseDTO;
-import org.example.okanetransfert.service.CashRegisterMovementService;
 import org.example.okanetransfert.service.CashRegisterService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,14 +29,9 @@ public class CashRegisterController {
     private static final Logger log = LoggerFactory.getLogger(CashRegisterController.class);
 
     private final CashRegisterService cashRegisterService;
-    private final CashRegisterMovementService cashRegisterMovementService;
 
-    public CashRegisterController(
-            CashRegisterService cashRegisterService,
-            CashRegisterMovementService cashRegisterMovementService
-    ) {
+    public CashRegisterController(CashRegisterService cashRegisterService) {
         this.cashRegisterService = cashRegisterService;
-        this.cashRegisterMovementService = cashRegisterMovementService;
     }
 
     // ─── CRUD ────────────────────────────────────────────────────────────────
@@ -50,12 +43,6 @@ public class CashRegisterController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(cashRegisterService.create(dto));
-    }
-
-    @GetMapping
-    public ResponseEntity<List<CashRegisterResponseDTO>> findAll() {
-        log.debug("Recuperation de toutes les caisses");
-        return ResponseEntity.ok(cashRegisterService.findAll());
     }
 
     @GetMapping("/{id}")
@@ -98,12 +85,6 @@ public class CashRegisterController {
     public ResponseEntity<BigDecimal> getBalance(@PathVariable("id") Long id) {
         log.debug("Calcul solde caisse id={}", id);
         return ResponseEntity.ok(cashRegisterService.calculateBalance(id));
-    }
-
-    @GetMapping("/{id}/movements")
-    public ResponseEntity<List<CashRegisterMouvementResponseDTO>> getMovements(@PathVariable("id") Long id) {
-        log.debug("Recuperation mouvements caisse id={}", id);
-        return ResponseEntity.ok(cashRegisterMovementService.getByCashRegisterId(id));
     }
 
     // ─── GESTION DES EXCEPTIONS ──────────────────────────────────────────────

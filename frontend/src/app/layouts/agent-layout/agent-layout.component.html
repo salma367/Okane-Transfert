@@ -19,12 +19,19 @@
   </aside>
 
   <div class="main">
-    <app-navbar
-      avatarText="AG"
-      userTitle="Agent"
-      userSubtitle="Guichet"
-      (sidebarToggle)="toggleSidebar()"
-    ></app-navbar>
+    <header class="topbar">
+      <button class="icon-btn" type="button" (click)="toggleSidebar()">☰</button>
+      <div class="search">
+        <input type="text" placeholder="Rechercher un transfert..." />
+      </div>
+      <div class="profile">
+        <div class="avatar">AG</div>
+        <div>
+          <strong>Agent</strong>
+          <small>Front office</small>
+        </div>
+      </div>
+    </header>
 
     <main class="content">
       <router-outlet></router-outlet>

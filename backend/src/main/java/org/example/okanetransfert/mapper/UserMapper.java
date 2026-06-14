@@ -168,6 +168,6 @@ public class UserMapper {
         user.setEmail(request.getEmail());
         user.setPassword(encodedPassword);
         user.setPhoneNumber(request.getPhoneNumber());
-        user.setStatus(request.getStatus() != null ? request.getStatus() : true);
+        user.setStatus(true);
     }
 }

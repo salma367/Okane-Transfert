@@ -54,14 +54,6 @@ public class JournalAuditServiceImpl implements JournalAuditService {
     }
 
     @Override
-    public List<JournalAuditResponseDTO> getAll() {
-        return repo.findAll()
-                .stream()
-                .map(JournalAuditMapper::toDTO)
-                .collect(Collectors.toList());
-    }
-
-    @Override
     public List<JournalAuditResponseDTO> getByAgency(Long agencyId) {
 
         return repo.findByAgencyId(agencyId)

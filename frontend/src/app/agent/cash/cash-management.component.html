@@ -1,84 +1,31 @@
 <section class="panel">
   <div class="header">
     <div>
-      <h2>Cash register</h2>
-      <p>Current drawer status, balance, and movement history.</p>
+      <h2>Gestion de caisse</h2>
+      <p>Vue rapide du solde et des mouvements de la journée.</p>
     </div>
-    @if (cashRegister?.status === 'OPEN') {
-      <a routerLink="/agent/cash/close" class="back-link">Close cash</a>
-    }
+    <a routerLink="/agent/cash/close" class="back-link">Clôturer</a>
   </div>
 
-  @if (errorMessage) {
-    <div class="error">{{ errorMessage }}</div>
-  }
-  @if (successMessage) {
-    <div class="success">{{ successMessage }}</div>
-  }
+  <div class="summary">
+    <div><span>Solde initial</span><strong>€5.000</strong></div>
+    <div><span>Entrées</span><strong>€3.420</strong></div>
+    <div><span>Sorties</span><strong>€1.620</strong></div>
+    <div><span>Solde actuel</span><strong>€6.800</strong></div>
+  </div>
 
-  @if (isLoading) {
-    <div class="placeholder">Loading cash register...</div>
-  } @else if (cashRegister?.status === 'OPEN') {
-    <div class="balance-card">
-      <div>
-        <span>Status</span>
-        <strong class="badge open">OPEN</strong>
-      </div>
-      <div>
-        <span>Current balance</span>
-        <strong class="balance">{{ cashRegister?.currentBalance | currency:'MAD':'symbol':'1.2-2' }}</strong>
-      </div>
+  <div class="row">
+    <div>
+      <strong>Encaissement TR-2001</strong>
+      <p>+ €320</p>
     </div>
-
-    <div class="summary">
-      <div><span>Opening balance</span><strong>{{ cashRegister?.openingBalance | currency:'MAD':'symbol':'1.2-2' }}</strong></div>
-      <div><span>Agent</span><strong>{{ cashRegister?.agentName }}</strong></div>
-      <div><span>Agency</span><strong>{{ cashRegister?.agencyName }}</strong></div>
-      <div><span>Opened at</span><strong>{{ cashRegister?.openedAt ? (cashRegister?.openedAt | date:'short') : '-' }}</strong></div>
+    <span class="ok">Validé</span>
+  </div>
+  <div class="row">
+    <div>
+      <strong>Avance de caisse</strong>
+      <p>+ €500</p>
     </div>
-
-    <h3>Movement history</h3>
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Type</th>
-          <th>Amount</th>
-          <th>Date</th>
-          <th>Reference</th>
-          <th>Reason</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (movement of movements; track movement.id) {
-          <tr>
-            <td><span class="movement-type">{{ movement.type }}</span></td>
-            <td [class.negative]="movement.type === 'WITHDRAWAL' || movement.type === 'TRANSFER_PAID' || movement.type === 'PAYOUT'">
-              {{ movement.amount | currency:'MAD':'symbol':'1.2-2' }}
-            </td>
-            <td>{{ movement.movementDate ? (movement.movementDate | date:'short') : '-' }}</td>
-            <td>{{ movement.reference || '-' }}</td>
-            <td>{{ movement.reason || '-' }}</td>
-          </tr>
-        }
-        @if (movements.length === 0) {
-          <tr>
-            <td colspan="5" class="placeholder">No cash movement yet.</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  } @else {
-    <div class="closed-state">
-      <span class="badge closed">CLOSED</span>
-      <h3>Open a cash register to start transfer operations.</h3>
-      <p>Transfers must use an open register so backend cash movements can be recorded correctly.</p>
-      <form [formGroup]="openForm" (ngSubmit)="openCashRegister()" class="open-form">
-        <label>
-          <span>Opening balance</span>
-          <input type="number" min="0" step="0.01" formControlName="openingBalance" />
-        </label>
-        <button type="submit" [disabled]="isSubmitting">Open cash register</button>
-      </form>
-    </div>
-  }
+    <span class="wait">Attente</span>
+  </div>
 </section>

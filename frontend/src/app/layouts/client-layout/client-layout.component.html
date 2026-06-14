@@ -17,12 +17,19 @@
   </aside>
 
   <div class="main">
-    <app-navbar
-      avatarText="CL"
-      userTitle="Client"
-      userSubtitle="Espace client"
-      [showSearch]="false"
-    ></app-navbar>
+    <header class="topbar">
+      <button class="icon-btn" type="button" (click)="toggleSidebar()">☰</button>
+      <div class="search">
+        <input type="text" placeholder="Rechercher un transfert..." />
+      </div>
+      <div class="profile">
+        <div class="avatar">CL</div>
+        <div>
+          <strong>Client</strong>
+          <small>Espace personnel</small>
+        </div>
+      </div>
+    </header>
 
     <main class="content">
       <router-outlet></router-outlet>
