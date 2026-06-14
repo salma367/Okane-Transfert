@@ -114,9 +114,29 @@ export const routes: Routes = [
         import('./admin/corridors/pages/list.page').then(m => m.CorridorsListPage)
     },
     {
+      path: 'corridors/create',
+      loadComponent: () =>
+        import('./admin/corridors/pages/create.page').then(m => m.CorridorsCreatePage)
+    },
+    {
       path: 'currencies',
       loadComponent: () =>
         import('./admin/currencies/pages/list.page').then(m => m.CurrenciesListPage)
+    },
+    {
+      path: 'currencies',
+      loadComponent: () =>
+        import('./admin/currencies/pages/list.page').then(m => m.CurrenciesListPage)
+    },
+    {
+      path: 'currencies/create',
+      loadComponent: () =>
+        import('./admin/currencies/pages/create.page').then(m => m.CurrenciesCreatePage)
+    },
+    {
+      path: 'currencies/:id/edit',
+      loadComponent: () =>
+        import('./admin/currencies/pages/edit.page').then(m => m.CurrenciesEditPage)
     },
     {
       path: 'rates',
@@ -124,9 +144,39 @@ export const routes: Routes = [
         import('./admin/rates/pages/list.page').then(m => m.RatesListPage)
     },
     {
+      path: 'rates',
+      loadComponent: () =>
+        import('./admin/rates/pages/list.page').then(m => m.RatesListPage)
+    },
+    {
+      path: 'rates/create',
+      loadComponent: () =>
+        import('./admin/rates/pages/create.page').then(m => m.RatesCreatePage)
+    },
+    {
+      path: 'rates/:id/edit',
+      loadComponent: () =>
+        import('./admin/rates/pages/edit.page').then(m => m.RatesEditPage)
+    },
+    {
       path: 'fees',
       loadComponent: () =>
         import('./admin/fees/pages/list.page').then(m => m.FeesListPage)
+    },
+    {
+      path: 'fees',
+      loadComponent: () =>
+        import('./admin/fees/pages/list.page').then(m => m.FeesListPage)
+    },
+    {
+      path: 'fees/create',
+      loadComponent: () =>
+        import('./admin/fees/pages/create.page').then(m => m.FeesCreatePage)
+    },
+    {
+      path: 'fees/:id/edit',
+      loadComponent: () =>
+        import('./admin/fees/pages/edit.page').then(m => m.FeesEditPage)
     },
     {
       path: 'reports',

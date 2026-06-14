@@ -1,0 +1,8 @@
+<section class="panel">
+  <div class="row">
+    <h2>Modifier une grille tarifaire</h2>
+  </div>
+  <ng-container *ngIf="fee">
+    <app-fees-form [fee]="fee" (submit)="onSubmit($event)"></app-fees-form>
+  </ng-container>
+</section>

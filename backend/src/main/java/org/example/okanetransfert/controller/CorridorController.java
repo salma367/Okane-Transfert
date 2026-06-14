@@ -5,6 +5,7 @@ import org.example.okanetransfert.dto.response.CorridorResponseDTO;
 import org.example.okanetransfert.service.CorridorService;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -32,8 +33,10 @@ public class CorridorController {
         return corridorService.getAllCorridors();
     }
 
-    @DeleteMapping("/{id}")
-    public void delete(@PathVariable("id") Long id) {
-        corridorService.deleteCorridor(id);
+    @PatchMapping("/{id}/status")
+    public CorridorResponseDTO updateStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody CorridorRequestDTO dto) {
+        return corridorService.toggleActive(id, dto.getActive());
     }
 }

@@ -1,0 +1,12 @@
+<section class="panel">
+  <div class="row">
+    <h2>Modifier un corridor</h2>
+  </div>
+
+  @if (corridor) {
+    <app-corridors-form 
+      [corridor]="corridor" 
+      (submit)="onSubmit($event)">
+    </app-corridors-form>
+  }
+</section>

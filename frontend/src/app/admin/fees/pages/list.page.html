@@ -3,16 +3,32 @@
     <h2>Frais</h2>
     <a class="primary-btn" routerLink="/admin/fees/create">Créer</a>
   </div>
+
   <table class="data-table">
-    <thead><tr><th>ID</th><th>Nom</th><th>Montant</th></tr></thead>
-    <tbody>
-      @for (f of fees; track f.id) {
+    <thead>
       <tr>
-        <td>{{f.id}}</td>
-        <td>{{f.name}}</td>
-        <td>{{f.amount}}</td>
+        <th>ID</th>
+        <th>Corridor</th>
+        <th>Montants</th>
+        <th>Frais fixes</th>
+        <th>Frais %</th>
+        <th>Commission</th>
+        <th>Actions</th>
       </tr>
-      }
+    </thead>
+    <tbody>
+      <tr *ngFor="let f of fees">
+        <td>{{ f.id }}</td>
+        <td>{{ f.sourceCountry }} → {{ f.destinationCountry }}</td>
+        <td>{{ f.amountMin }} - {{ f.amountMax }}</td>
+        <td>{{ f.fixedCost }}</td>
+        <td>{{ f.percentageFee }}</td>
+        <td>{{ f.agencyShare }}</td>
+        <td>
+          <a [routerLink]="['/admin/fees', f.id, 'edit']" class="btn-edit">Modifier</a>
+          <button (click)="delete(f.id)" class="btn-delete">Supprimer</button>
+        </td>
+      </tr>
     </tbody>
   </table>
 </section>

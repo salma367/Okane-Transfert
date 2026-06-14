@@ -2,6 +2,7 @@ package org.example.okanetransfert.service;
 
 import org.example.okanetransfert.dto.request.CorridorRequestDTO;
 import org.example.okanetransfert.dto.response.CorridorResponseDTO;
+import org.example.okanetransfert.entity.Corridor;
 
 import java.util.List;
 
@@ -14,5 +15,5 @@ public interface CorridorService {
 
     List<CorridorResponseDTO> getAllCorridors();
 
-    void deleteCorridor(Long id);
+    CorridorResponseDTO toggleActive(Long id, boolean active);
 }

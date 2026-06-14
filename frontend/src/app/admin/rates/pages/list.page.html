@@ -1,18 +1,32 @@
 <section class="panel">
   <div class="row">
-    <h2>Taux</h2>
+    <h2>Taux de change</h2>
     <a class="primary-btn" routerLink="/admin/rates/create">Créer</a>
   </div>
+
   <table class="data-table">
-    <thead><tr><th>ID</th><th>Pair</th><th>Valeur</th></tr></thead>
-    <tbody>
-      @for (r of rates; track r.id) {
+    <thead>
       <tr>
-        <td>{{r.id}}</td>
-        <td>{{r.pair}}</td>
-        <td>{{r.rate}}</td>
+        <th>ID</th>
+        <th>Code</th>
+        <th>Nom</th>
+        <th>Taux</th>
+        <th>Actif</th>
+        <th>Actions</th>
       </tr>
-      }
+    </thead>
+    <tbody>
+      <tr *ngFor="let r of rates">
+        <td>{{ r.id }}</td>
+        <td>{{ r.code }}</td>
+        <td>{{ r.name }}</td>
+        <td>{{ r.exchangeRate }}</td>
+        <td>{{ r.active ? 'Oui' : 'Non' }}</td>
+        <td>
+          <a [routerLink]="['/admin/rates', r.id, 'edit']" class="btn-edit">Modifier</a>
+          <button (click)="delete(r.id)" class="btn-delete">Supprimer</button>
+        </td>
+      </tr>
     </tbody>
   </table>
 </section>

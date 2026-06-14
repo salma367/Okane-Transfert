@@ -3,15 +3,28 @@
     <h2>Monnaies</h2>
     <a class="primary-btn" routerLink="/admin/currencies/create">Créer</a>
   </div>
+
   <table class="data-table">
-    <thead><tr><th>Code</th><th>Nom</th></tr></thead>
-    <tbody>
-      @for (cur of currencies; track cur.code) {
+    <thead>
       <tr>
-        <td>{{cur.code}}</td>
-        <td>{{cur.name}}</td>
+        <th>Code</th>
+        <th>Nom</th>
+        <th>Taux</th>
+        <th>Actif</th>
+        <th>Actions</th>
       </tr>
-      }
+    </thead>
+    <tbody>
+      <tr *ngFor="let cur of currencies">
+        <td>{{ cur.code }}</td>
+        <td>{{ cur.name }}</td>
+        <td>{{ cur.exchangeRate }}</td>
+        <td>{{ cur.active ? 'Oui' : 'Non' }}</td>
+        <td>
+          <a [routerLink]="['/admin/currencies', cur.id, 'edit']" class="btn-edit">Modifier</a>
+          <button (click)="delete(cur.id)" class="btn-delete">Supprimer</button>
+        </td>
+      </tr>
     </tbody>
   </table>
 </section>

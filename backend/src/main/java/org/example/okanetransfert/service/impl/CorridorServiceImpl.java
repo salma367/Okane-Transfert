@@ -8,8 +8,10 @@ import org.example.okanetransfert.mapper.CorridorMapper;
 import org.example.okanetransfert.repository.CountryRepository;
 import org.example.okanetransfert.repository.CorridorRepository;
 import org.example.okanetransfert.service.CorridorService;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -36,7 +38,7 @@ public class CorridorServiceImpl implements CorridorService {
         Country destination = countryRepository.findById(dto.getDestinationCountryId())
                 .orElseThrow(() -> new RuntimeException("Destination country not found"));
 
-        if (source.getId() == destination.getId()) {
+        if (source.getId().equals(destination.getId())) {
             throw new RuntimeException("Source and destination cannot be the same");
         }
 
@@ -67,13 +69,17 @@ public class CorridorServiceImpl implements CorridorService {
                 .toList();
     }
 
-    // DELETE (utile même si pas dans interface initiale)
-    public void deleteCorridor(Long id) {
+    // Désactiver (utile même si pas dans interface initiale)
+    @Override
+    public CorridorResponseDTO toggleActive(Long id, boolean active) {
 
-        if (!corridorRepository.existsById(id)) {
-            throw new RuntimeException("Corridor not found");
-        }
+        Corridor corridor = corridorRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Corridor introuvable"));
 
-        corridorRepository.deleteById(id);
+        corridor.setActive(active);
+
+        Corridor saved = corridorRepository.save(corridor);
+
+        return CorridorMapper.toDTO(saved);
     }
 }
