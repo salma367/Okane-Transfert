@@ -1,40 +1,45 @@
 
 import { Routes } from '@angular/router';
 
+import { authRoleGuard, authRoleChildGuard } from './core/auth/guards/auth-guard';
+import { openCashRegisterGuard } from './core/auth/guards/cash-register.guard';
+
+import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
+import { AgentLayoutComponent } from './layouts/agent-layout/agent-layout.component';
+import { ClientLayoutComponent } from './layouts/client-layout/client-layout.component';
+
+import { LoginAdminComponent } from './auth/admin-auth/pages/login-admin.component';
+import { LoginAgentComponent } from './auth/agent-auth/pages/login-agent.component';
+import { LoginClientComponent } from './auth/client-auth/pages/login-client.component';
+import { SignupClientComponent } from './auth/client-auth/pages/signup-client.component';
+
+import { DashboardPage as AdminDashboardPage } from './admin/dashboard/pages/dashboard.page';
+import { AgentDashboardPage } from './agent/dashboard/dashboard.page';
+import { ClientDashboardPage } from './client/dashboard/dashboard.page';
+
 export const routes: Routes = [
   {
     path: '',
     redirectTo: 'auth/client/login',
-    pathMatch: 'full'
+    pathMatch: 'full',
   },
 
-  // New clean auth routes
+  // PUBLIC AUTH ROUTES
   {
     path: 'auth/admin/login',
-    loadComponent: () =>
-      import('./auth/admin-auth/pages/login-admin.component').then(m => m.LoginAdminComponent)
+    component: LoginAdminComponent,
   },
   {
     path: 'auth/agent/login',
-    loadComponent: () =>
-      import('./auth/agent-auth/pages/login-agent.component').then(m => m.LoginAgentComponent)
+    component: LoginAgentComponent,
   },
   {
     path: 'auth/client/login',
-    loadComponent: () =>
-      import('./auth/client-auth/pages/login-client.component').then(m => m.LoginClientComponent)
+    component: LoginClientComponent,
   },
   {
     path: 'auth/client/signup',
-    loadComponent: () =>
-      import('./auth/client-auth/pages/signup-client.component').then(m => m.SignupClientComponent)
-  },
-
-  // Old routes kept as redirects so your old links do not break
-  {
-    path: 'login-admin',
-    redirectTo: 'auth/admin/login',
-    pathMatch: 'full'
+    component: SignupClientComponent,
   },
   {
     path: 'auth/verify-email',
@@ -211,15 +216,17 @@ export const routes: Routes = [
     ],
   },
 
+  // AGENT PROTECTED ROUTES
   {
     path: 'agent',
-    loadComponent: () =>
-      import('./layouts/agent-layout/agent-layout.component').then(m => m.AgentLayoutComponent),
+    component: AgentLayoutComponent,
+    canActivate: [authRoleGuard(['AGENT'])],
+    canActivateChild: [authRoleChildGuard(['AGENT'])],
     children: [
       {
         path: '',
         redirectTo: 'dashboard',
-        pathMatch: 'full'
+        pathMatch: 'full',
       },
       {
         path: 'dashboard',
@@ -244,12 +251,12 @@ export const routes: Routes = [
               import('./agent/transfers/receive/transfer-receive.page')
                 .then(m => m.TransferReceivePage),
           },
-          // {
-          //   path: 'receipt/:code',
-          //   loadComponent: () =>
-          //     import('./agent/transfers/receipt/transfer-receipt.page')
-          //       .then(m => m.TransferReceiptPage),
-          // },
+          {
+            path: 'receipt/:code',
+            loadComponent: () =>
+              import('./agent/transfers/receipt/transfer-receipt.page')
+                .then(m => m.TransferReceiptPage),
+          },
           {
             path: 'history',
             loadComponent: () =>
@@ -280,15 +287,17 @@ export const routes: Routes = [
     ],
   },
 
+  // CLIENT PROTECTED ROUTES
   {
     path: 'client',
-    loadComponent: () =>
-      import('./layouts/client-layout/client-layout.component').then(m => m.ClientLayoutComponent),
+    component: ClientLayoutComponent,
+    canActivate: [authRoleGuard(['CLIENT'])],
+    canActivateChild: [authRoleChildGuard(['CLIENT'])],
     children: [
       {
         path: '',
         redirectTo: 'dashboard',
-        pathMatch: 'full'
+        pathMatch: 'full',
       },
       {
         path: 'dashboard',
@@ -340,8 +349,9 @@ export const routes: Routes = [
         .then(m => m.UnauthorizedComponent),
   },
 
+  // FALLBACK
   {
     path: '**',
-    redirectTo: 'auth/client/login'
-  }
+    redirectTo: 'auth/client/login',
+  },
 ];

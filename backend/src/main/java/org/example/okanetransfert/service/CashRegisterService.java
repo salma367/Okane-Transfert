@@ -15,6 +15,9 @@ import org.example.okanetransfert.repository.CashRegisterRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.math.RoundingMode;
+import java.util.Comparator;
+import java.util.Objects;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -132,21 +135,7 @@ public class CashRegisterService {
         return CashRegisterMapper.toDTO(saved);
     }
 
-    @Transactional
-    public CashRegisterResponseDTO reopen(Long cashRegisterId) {
-        CashRegister cr = cashRegisterRepository.findById(cashRegisterId)
-                .orElseThrow(() -> new EntityNotFoundException("CashRegister not found"));
 
-        if (!cr.isClosed()) {
-            throw new IllegalStateException("CashRegister is already open");
-        }
-
-        cr.setClosed(false);
-        cr.setClosingBalance(null);
-        CashRegister saved = cashRegisterRepository.save(cr);
-        redistributeAgencyCashRegisters(saved.getAgency());
-        return CashRegisterMapper.toDTO(cashRegisterRepository.findById(saved.getId()).orElse(saved));
-    }
 
     @Transactional
     public CashRegisterResponseDTO reopen(Long cashRegisterId) {

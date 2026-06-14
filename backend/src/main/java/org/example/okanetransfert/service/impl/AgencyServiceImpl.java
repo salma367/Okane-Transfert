@@ -2,23 +2,30 @@ package org.example.okanetransfert.service.impl;
 
 import jakarta.persistence.EntityNotFoundException;
 import org.example.okanetransfert.dto.request.AgencyRequestDTO;
+import org.example.okanetransfert.dto.request.CashRegisterAssignmentRequestDTO;
 import org.example.okanetransfert.dto.response.AgencyResponseDTO;
 import org.example.okanetransfert.dto.response.AgentResponseDTO;
 import org.example.okanetransfert.entity.Agency;
 import org.example.okanetransfert.entity.Agent;
+import org.example.okanetransfert.entity.CashRegister;
 import org.example.okanetransfert.entity.Country;
 import org.example.okanetransfert.mapper.AgencyMapper;
 import org.example.okanetransfert.mapper.UserMapper;
 import org.example.okanetransfert.repository.AgencyRepository;
 import org.example.okanetransfert.repository.AgentRepository;
+import org.example.okanetransfert.repository.CashRegisterRepository;
 import org.example.okanetransfert.repository.CountryRepository;
 import org.example.okanetransfert.service.AgencyService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -65,6 +72,7 @@ public class AgencyServiceImpl implements AgencyService {
             saved = agencyRepository.save(saved);
         }
 
+        redistributeCashRegisters(saved);
         return AgencyMapper.toDTO(saved);
     }
 
@@ -110,6 +118,9 @@ public class AgencyServiceImpl implements AgencyService {
             attachAgentsToAgency(saved, dto.getAgentCodes());
             saved = agencyRepository.save(saved);
         }
+
+        updateCashRegisters(saved, dto.getCashRegisters());
+        redistributeCashRegisters(saved);
 
         return AgencyMapper.toDTO(saved);
     }
