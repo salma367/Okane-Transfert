@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TransferService } from '../services/transfer';
 import { TransferResponse } from '../models/transfer-response';
+import { timeout, catchError, of } from 'rxjs';
 
 @Component({
   selector: 'app-transfer-list-page',
@@ -38,33 +39,35 @@ export class TransferListPage implements OnInit {
     this.errorMessage = '';
     this.pendingRequests = 2;
 
-    this.transferService.getSentTransfers().subscribe({
+    this.transferService.getSentTransfers().pipe(
+      timeout(5000),
+      catchError(() => of([] as TransferResponse[]))
+    ).subscribe({
       next: (sent) => {
         this.ngZone.run(() => {
           this.sentTransfers = this.sortByNewest(sent, 'createdAt');
           this.finishRequest();
         });
       },
-      error: (err) => {
-        console.error(err);
+      error: () => {
         this.ngZone.run(() => {
-          this.errorMessage = 'Unable to load sent transfers';
           this.finishRequest();
         });
       }
     });
 
-    this.transferService.getReceivedTransfers().subscribe({
+    this.transferService.getReceivedTransfers().pipe(
+      timeout(5000),
+      catchError(() => of([] as TransferResponse[]))
+    ).subscribe({
       next: (received) => {
         this.ngZone.run(() => {
           this.receivedTransfers = this.sortByNewest(received, 'paidAt');
           this.finishRequest();
         });
       },
-      error: (err) => {
-        console.error(err);
+      error: () => {
         this.ngZone.run(() => {
-          this.errorMessage = 'Unable to load received transfers';
           this.finishRequest();
         });
       }

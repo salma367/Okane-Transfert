@@ -72,7 +72,7 @@ export class TransferCreatePage implements OnInit {
       return;
     }
 
-    if (this.form.sentAmount <= 0) {
+    if (!this.form.sentAmount || this.form.sentAmount <= 0) {
       this.errorMessage = 'Amount must be greater than 0';
       return;
     }
@@ -108,10 +108,10 @@ export class TransferCreatePage implements OnInit {
     return {
       senderCin: '',
       beneficiaryCin: '',
-      sentAmount: 0,
-      sendingCurrencyId: 0,
-      receivedCurrencyId: 0,
-      corridorId: 0,
+      sentAmount: null as unknown as number,
+      sendingCurrencyId: null as unknown as number,
+      receivedCurrencyId: null as unknown as number,
+      corridorId: null as unknown as number,
       payoutMethod: 'CASH'
     };
   }
