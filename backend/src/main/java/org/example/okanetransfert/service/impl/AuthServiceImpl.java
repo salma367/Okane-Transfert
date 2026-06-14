@@ -159,6 +159,7 @@ public class AuthServiceImpl implements AuthService {
                 user.getEmail(),
                 userDetails.getRole().name(),
                 accessToken,
+                accessToken,
                 refreshToken,
                 "Bearer"
         );

@@ -33,6 +33,8 @@ public class LoginResponseDTO {
      */
     private String accessToken;
 
+    private String token;
+
     /*
      * Long-lived refresh token.
      * This token is used only to request a new access token

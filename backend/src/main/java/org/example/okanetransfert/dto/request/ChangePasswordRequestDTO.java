@@ -2,12 +2,13 @@ package org.example.okanetransfert.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import lombok.*;
+import lombok.Getter;
+import lombok.Setter;
 
 @Getter
 @Setter
-
 public class ChangePasswordRequestDTO {
+
     @NotBlank(message = "Old password is required")
     private String oldPassword;
 
@@ -15,6 +16,6 @@ public class ChangePasswordRequestDTO {
     @Size(min = 6, message = "New password must contain at least 6 characters")
     private String newPassword;
 
-    @NotBlank
+    @NotBlank(message = "Confirm password is required")
     private String confirmPassword;
 }

@@ -7,28 +7,12 @@ export interface LoginRequest {
 
 export interface LoginResponse {
   id: number;
-
-  /*
-   * The backend now returns email instead of username.
-   */
+  username?: string;
   email: string;
-
   role: UserRole | string;
-
-  /*
-   * Short-lived JWT used in Authorization header:
-   * Authorization: Bearer <accessToken>
-   */
+  token?: string;
   accessToken: string;
-
-  /*
-   * Long-lived token used only to get a new access token.
-   */
   refreshToken: string;
-
-  /*
-   * Usually "Bearer".
-   */
   tokenType: string;
 }
 
@@ -37,6 +21,7 @@ export interface RefreshTokenRequest {
 }
 
 export interface AuthTokensResponse {
+  token?: string;
   accessToken: string;
   refreshToken: string;
   tokenType: string;
