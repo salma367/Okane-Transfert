@@ -2,7 +2,6 @@
 import { Routes } from '@angular/router';
 
 import { authRoleGuard, authRoleChildGuard } from './core/auth/guards/auth-guard';
-import { openCashRegisterGuard } from './core/auth/guards/cash-register.guard';
 
 import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
 import { AgentLayoutComponent } from './layouts/agent-layout/agent-layout.component';
@@ -239,24 +238,22 @@ export const routes: Routes = [
         children: [
           {
             path: 'create',
-            canActivate: [openCashRegisterGuard],
             loadComponent: () =>
               import('./agent/transfers/create/transfer-create.page')
                 .then(m => m.TransferCreatePage),
           },
           {
             path: 'receive',
-            canActivate: [openCashRegisterGuard],
             loadComponent: () =>
               import('./agent/transfers/receive/transfer-receive.page')
                 .then(m => m.TransferReceivePage),
           },
-          // {
-          //   path: 'receipt/:code',
-          //   loadComponent: () =>
-          //     import('./agent/transfers/receipt/transfer-receipt.page')
-          //       .then(m => m.TransferReceiptPage),
-          // },
+          {
+            path: 'receipt/:code',
+            loadComponent: () =>
+              import('./agent/transfers/receipt/transfer-receipt.page')
+                .then(m => m.TransferReceiptPage),
+          },
           {
             path: 'history',
             loadComponent: () =>

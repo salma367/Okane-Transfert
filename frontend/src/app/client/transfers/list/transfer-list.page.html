@@ -1,17 +1,100 @@
-<div class="panel">
-  <h2>Mes transferts</h2>
-  <div class="row">
-    <div>
-      <strong>TR-3001</strong>
-      <p>Paris → Dakar</p>
+<section class="panel">
+
+  <div class="header">
+    <h2>Mes transferts</h2>
+    <div class="tabs" role="tablist" aria-label="Transfer views">
+      <button
+        type="button"
+        [class.active]="activeView === 'sent'"
+        (click)="setActiveView('sent')">
+        Envoyes
+      </button>
+      <button
+        type="button"
+        [class.active]="activeView === 'received'"
+        (click)="setActiveView('received')">
+        Recus
+      </button>
     </div>
-    <span>En attente</span>
   </div>
-  <div class="row">
-    <div>
-      <strong>TR-3002</strong>
-      <p>Lyon → Bamako</p>
+
+  <p *ngIf="loading">Chargement...</p>
+  <p *ngIf="!loading && errorMessage" class="error">{{ errorMessage }}</p>
+
+  <div class="filter-bar" *ngIf="!loading && hasTransfers">
+    <div class="status-tabs">
+      <button
+        *ngFor="let opt of statusOptions"
+        type="button"
+        class="filter-btn"
+        [class.active]="statusFilter === opt.value"
+        (click)="setStatusFilter(opt.value)">
+        {{ opt.label }}
+      </button>
     </div>
-    <span>Validé</span>
+
+    <label class="search">
+      <input type="search" [(ngModel)]="searchTerm" placeholder="Rechercher par code">
+    </label>
   </div>
-</div>
+
+  <div *ngIf="!loading" class="table-wrapper">
+    <table class="table">
+
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>{{ activeView === 'sent' ? 'Beneficiary' : 'Sender' }}</th>
+          <th>{{ activeView === 'sent' ? 'Montant' : 'Montant recu' }}</th>
+          <th *ngIf="activeView === 'sent'">Frais</th>
+          <th>Status</th>
+          <th>{{ activeView === 'sent' ? 'Date' : 'Date de paiement' }}</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let t of filteredTransfers; let i = index; trackBy: trackByIndex">
+
+          <td>{{ t.payoutCode }}</td>
+          <td>{{ activeView === 'sent' ? t.beneficiaryName : t.senderName }}</td>
+
+          <td>
+            {{ transferAmount(t) }}
+          </td>
+
+          <td *ngIf="activeView === 'sent'">
+            {{ t.cost }} {{ t.sendingCurrency }}
+          </td>
+
+          <td>
+            <span class="status"
+              [class.pending]="t.status === 'PENDING'"
+              [class.paid]="t.status === 'PAID'"
+              [class.expired]="t.status === 'EXPIRED'"
+              [class.canceled]="t.status === 'CANCELED'">
+              {{ t.status }}
+            </span>
+          </td>
+
+          <td>{{ transferDate(t) }}</td>
+
+          <td>
+            <button type="button" (click)="goDetails(t.payoutCode)">
+              Details
+            </button>
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+    <p *ngIf="filteredTransfers.length === 0" class="empty-state">
+      Aucun transfert {{ activeView === 'sent' ? 'envoye' : 'recu paye' }}.
+    </p>
+  </div>
+
+</section>

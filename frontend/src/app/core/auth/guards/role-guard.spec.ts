@@ -1,17 +1,7 @@
-import { TestBed } from '@angular/core/testing';
-import { CanMatchFn } from '@angular/router';
-
 import { roleGuard } from './role-guard';
 
 describe('roleGuard', () => {
-  const executeGuard: CanMatchFn = (...guardParameters) =>
-    TestBed.runInInjectionContext(() => roleGuard(...guardParameters));
-
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
-  });
-
-  it('should be created', () => {
-    expect(executeGuard).toBeTruthy();
+  it('should create a guard for the allowed roles', () => {
+    expect(roleGuard(['AGENT'])).toBeTypeOf('function');
   });
 });

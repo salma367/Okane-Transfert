@@ -51,6 +51,17 @@ public class TransferController {
         return transferService.getAll();
     }
 
+    // GET BY AGENT
+    @GetMapping("/my-transfers")
+    public List<TransferResponseDTO> getMyTransfers() {
+        return transferService.getAgentTransfers();
+    }
+
+    @GetMapping("/my-client-transfers")
+    public List<TransferResponseDTO> getMyClientTransfers() {
+        return transferService.getClientTransfers();
+    }
+
     // GET BY SENDER
     @GetMapping("/sender/{senderId}")
     public List<TransferResponseDTO> getBySender(
@@ -63,12 +74,5 @@ public class TransferController {
     public List<TransferResponseDTO> getByBeneficiary(
             @PathVariable("beneficiaryId") Long beneficiaryId) {
         return transferService.getByBeneficiary(beneficiaryId);
-    }
-
-    // GET BY AGENT
-    @GetMapping("/agent/{agentId}")
-    public List<TransferResponseDTO> getByAgent(
-            @PathVariable("agentId") Long agentId) {
-        return transferService.getByAgent(agentId);
     }
 }

@@ -58,6 +58,8 @@ public class Transfer {
 
     private LocalDateTime expiredAt;
 
+    private LocalDateTime paidAt;
+
     @NotNull
     @Enumerated(EnumType.STRING)
     private PayoutMethod payoutMethod;
@@ -99,6 +101,7 @@ public class Transfer {
 
     public void pay() {
         this.status = TransferStatus.PAID;
+        this.paidAt = LocalDateTime.now();
     }
 
     public void cancel() {
@@ -115,13 +118,16 @@ public class Transfer {
 
     public void expire() {
         this.status = TransferStatus.EXPIRED;
-        this.expiredAt = LocalDateTime.now();
     }
 
     @PrePersist
     public void init() {
 
         this.createdAt = LocalDateTime.now();
+
+        if (this.expiredAt == null) {
+            this.expiredAt = this.createdAt.plusMonths(1);
+        }
 
         if (this.status == null) {
             this.status = TransferStatus.PENDING;

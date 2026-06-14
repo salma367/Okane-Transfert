@@ -1,7 +1,13 @@
-import { User } from './user';
+import { AuthUser } from './user';
 
-describe('User', () => {
-  it('should create an instance', () => {
-    expect(new User()).toBeTruthy();
+describe('AuthUser', () => {
+  it('should accept a supported role', () => {
+    const user: AuthUser = {
+      id: 1,
+      username: 'admin@example.com',
+      role: 'ADMIN',
+    };
+
+    expect(user.role).toBe('ADMIN');
   });
 });

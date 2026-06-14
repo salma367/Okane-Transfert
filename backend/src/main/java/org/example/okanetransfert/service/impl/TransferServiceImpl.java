@@ -13,7 +13,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -23,9 +25,10 @@ public class TransferServiceImpl implements TransferService {
     //On n'utilise pas Autowired car on a l'annotation de lombok @RequiredArgsConstructor
     private final TransferRepository transferRepository;
     private final ClientRepository clientRepository;
-    private final AgentRepository agentRepository;
+    private final UserRepository userRepository;
     private final CurrencyRepository currencyRepository;
     private final PricingGridRepository pricingGridRepository;
+    private final CorridorRepository corridorRepository;
 
     @Override
     public TransferResponseDTO createTransfer(TransferRequestDTO dto) {
@@ -34,24 +37,29 @@ public class TransferServiceImpl implements TransferService {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String email = auth.getName();
 
-        Agent agent = agentRepository.findByEmail(email)
+        User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Agent not found"));
+
+        Agent agent = (Agent) user;
 
         // VALIDATION METIER
         if (dto.getSentAmount() <= 0) {
             throw new RuntimeException("Transfer amount must be greater than 0");
         }
 
-        if (dto.getSenderId().equals(dto.getBeneficiaryId())) {
+        String senderCin = dto.getSenderCin().trim();
+        String beneficiaryCin = dto.getBeneficiaryCin().trim();
+
+        if (senderCin.equalsIgnoreCase(beneficiaryCin)) {
             throw new RuntimeException("Sender and beneficiary cannot be the same person");
         }
 
         // FETCH ENTITIES
-        Client sender = clientRepository.findById(dto.getSenderId())
-                .orElseThrow(() -> new RuntimeException("Sender not found"));
+        Client sender = clientRepository.findByCin(senderCin)
+                .orElseThrow(() -> new RuntimeException("Sender CIN introuvable."));
 
-        Client beneficiary = clientRepository.findById(dto.getBeneficiaryId())
-                .orElseThrow(() -> new RuntimeException("Beneficiary not found"));
+        Client beneficiary = clientRepository.findByCin(beneficiaryCin)
+                .orElseThrow(() -> new RuntimeException("Beneficiary CIN introuvable."));
 
         Currency sendingCurrency = currencyRepository.findById(dto.getSendingCurrencyId())
                 .orElseThrow(() -> new RuntimeException("Sending currency not found"));
@@ -59,8 +67,20 @@ public class TransferServiceImpl implements TransferService {
         Currency receivedCurrency = currencyRepository.findById(dto.getReceivedCurrencyId())
                 .orElseThrow(() -> new RuntimeException("Received currency not found"));
 
-        PricingGrid grid = pricingGridRepository.findById(dto.getPricingGridId())
-                .orElseThrow(() -> new RuntimeException("Pricing grid not found"));
+        Corridor corridor = corridorRepository.findById(dto.getCorridorId())
+                .orElseThrow(() -> new RuntimeException("Corridor not found"));
+
+        if (!corridor.isActive()) {
+            throw new RuntimeException("Corridor is inactive");
+        }
+
+        PricingGrid grid = pricingGridRepository
+                .findByCorridorAndAmountMinLessThanEqualAndAmountMaxGreaterThanEqual(
+                        corridor,
+                        dto.getSentAmount(),
+                        dto.getSentAmount()
+                )
+                .orElseThrow(() -> new RuntimeException("No pricing grid found for this corridor and amount"));
 
         // BUSINESS LOGIC
         double cost = grid.getFixedCost()
@@ -86,6 +106,7 @@ public class TransferServiceImpl implements TransferService {
                 .receivedAmount(receivedAmount)
                 .payoutMethod(dto.getPayoutMethod())
                 .status(TransferStatus.PENDING)
+                .expiredAt(LocalDateTime.now().plusMonths(1))
                 .build();
 
         transfer.generatePayoutCode();
@@ -94,10 +115,31 @@ public class TransferServiceImpl implements TransferService {
     }
 
     @Override
+    @Transactional(noRollbackFor = RuntimeException.class)
     public TransferResponseDTO payTransfer(String payoutCode) {
 
+        Authentication auth =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        String email = auth.getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Agent not found"));
+
+        Agent agent = (Agent) user;
+
         Transfer transfer = transferRepository.findByPayoutCode(payoutCode)
-                .orElseThrow(() -> new RuntimeException("Transfer not found"));
+                .orElseThrow(() -> new RuntimeException("Payout code introuvable."));
+
+        if (!transfer.getAgent().getId().equals(agent.getId())) {
+            throw new RuntimeException("You cannot pay this transfer");
+        }
+
+        refreshExpiration(transfer);
+
+        if (transfer.getStatus() == TransferStatus.EXPIRED) {
+            throw new RuntimeException("Ce transfert est expiré.");
+        }
 
         if (transfer.getStatus() != TransferStatus.PENDING) {
             throw new RuntimeException("Transfer cannot be paid! Only pending transfers can be paid.");
@@ -111,8 +153,22 @@ public class TransferServiceImpl implements TransferService {
     @Override
     public TransferResponseDTO cancelTransfer(Long transferId) {
 
+        Authentication auth =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        String email = auth.getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Agent not found"));
+
+        Agent agent = (Agent) user;
+
         Transfer transfer = transferRepository.findById(transferId)
                 .orElseThrow(() -> new RuntimeException("Transfer not found"));
+
+        if (!transfer.getAgent().getId().equals(agent.getId())) {
+            throw new RuntimeException("You cannot cancel this transfer");
+        }
 
         if (transfer.getStatus() == TransferStatus.PAID) {
             throw new RuntimeException("Cannot cancel a paid transfer! Only pending transfers can be canceled");
@@ -125,10 +181,12 @@ public class TransferServiceImpl implements TransferService {
 
     @Override
     public TransferResponseDTO getByCode(String payoutCode) {
-        return TransferMapper.toDTO(
-                transferRepository.findByPayoutCode(payoutCode)
-                        .orElseThrow(() -> new RuntimeException("Transfer not found"))
-        );
+        Transfer transfer = transferRepository.findByPayoutCode(payoutCode)
+                .orElseThrow(() -> new RuntimeException("Payout code introuvable."));
+
+        refreshExpiration(transfer);
+
+        return TransferMapper.toDTO(transfer);
     }
 
     @Override
@@ -139,6 +197,7 @@ public class TransferServiceImpl implements TransferService {
     public List<TransferResponseDTO> getAll() {
         return transferRepository.findAll()
                 .stream()
+                .peek(this::refreshExpiration)
                 .map(TransferMapper::toDTO)
                 .toList();
     }
@@ -147,6 +206,7 @@ public class TransferServiceImpl implements TransferService {
     public List<TransferResponseDTO> getBySender(Long senderId) {
         return transferRepository.findBySender_Id(senderId)
                 .stream()
+                .peek(this::refreshExpiration)
                 .map(TransferMapper::toDTO)
                 .toList();
     }
@@ -155,15 +215,68 @@ public class TransferServiceImpl implements TransferService {
     public List<TransferResponseDTO> getByBeneficiary(Long beneficiaryId) {
         return transferRepository.findByBeneficiary_Id(beneficiaryId)
                 .stream()
+                .peek(this::refreshExpiration)
                 .map(TransferMapper::toDTO)
                 .toList();
     }
 
     @Override
-    public List<TransferResponseDTO> getByAgent(Long agentId) {
-        return transferRepository.findByAgent_Id(agentId)
+    public List<TransferResponseDTO> getPaidByBeneficiaryCin(String beneficiaryCin) {
+        return transferRepository
+                .findByBeneficiary_CinIgnoreCaseAndStatus(beneficiaryCin, TransferStatus.PAID)
                 .stream()
                 .map(TransferMapper::toDTO)
                 .toList();
+    }
+
+    public List<TransferResponseDTO> getClientTransfers() {
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Client client = (Client) user;
+
+        Stream<Transfer> sentTransfers = transferRepository.findBySender_Id(client.getId()).stream();
+        Stream<Transfer> paidReceivedTransfers = transferRepository
+                .findByBeneficiary_CinIgnoreCaseAndStatus(client.getCin(), TransferStatus.PAID)
+                .stream();
+
+        return Stream.concat(sentTransfers, paidReceivedTransfers)
+                .peek(this::refreshExpiration)
+                .map(TransferMapper::toDTO)
+                .toList();
+    }
+
+    // To get Agent's transfers
+    @Override
+    public List<TransferResponseDTO> getAgentTransfers() {
+
+        Authentication auth =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        String email = auth.getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Agent not found"));
+
+        Agent agent = (Agent) user;
+
+        return transferRepository
+                .findByAgent_IdOrderByCreatedAtDesc(agent.getId())
+                .stream()
+                .peek(this::refreshExpiration)
+                .map(TransferMapper::toDTO)
+                .toList();
+    }
+
+    private void refreshExpiration(Transfer transfer) {
+        if (transfer.getStatus() == TransferStatus.PENDING
+                && transfer.getExpiredAt() != null
+                && LocalDateTime.now().isAfter(transfer.getExpiredAt())) {
+            transfer.expire();
+        }
     }
 }

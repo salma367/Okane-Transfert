@@ -1,7 +1,12 @@
-import { Auth } from './auth';
+import { LoginRequest } from './auth';
 
-describe('Auth', () => {
-  it('should create an instance', () => {
-    expect(new Auth()).toBeTruthy();
+describe('LoginRequest', () => {
+  it('should accept valid login data', () => {
+    const request: LoginRequest = {
+      email: 'client@example.com',
+      password: 'secret',
+    };
+
+    expect(request.email).toBe('client@example.com');
   });
 });

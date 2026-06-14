@@ -1,31 +1,91 @@
 <section class="panel">
+
   <div class="header">
-    <div>
-      <h2>Historique des transferts</h2>
-      <p>Liste des opérations traitées aujourd’hui.</p>
-    </div>
-    <a routerLink="/agent" class="back-link">Retour</a>
+    <h2>Historique des transferts</h2>
   </div>
 
-  <div class="row">
-    <div>
-      <strong>TR-2001</strong>
-      <p>Jean Dupont · Validé · €320</p>
+  <p *ngIf="loading" class="loading">Chargement...</p>
+
+  <!-- Status filter -->
+  <div class="filter-bar" *ngIf="!loading && transfers.length > 0">
+    <div class="status-tabs">
+      <button
+        *ngFor="let opt of statusOptions"
+        type="button"
+        class="filter-btn"
+        [class.active]="statusFilter === opt.value"
+        (click)="setStatusFilter(opt.value)">
+        {{ opt.label }}
+      </button>
     </div>
-    <span class="ok">Terminé</span>
+
+    <label class="search">
+      <input type="search" [(ngModel)]="searchTerm" placeholder="Rechercher par code">
+    </label>
   </div>
-  <div class="row">
-    <div>
-      <strong>TR-2002</strong>
-      <p>Amina Diallo · En attente · €250</p>
-    </div>
-    <span class="wait">En cours</span>
+
+  <p *ngIf="!loading && filteredTransfers.length === 0" class="empty">Aucun transfert trouvé</p>
+
+  <div *ngIf="!loading && filteredTransfers.length > 0" class="table-wrapper">
+    <table class="table">
+
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Sender</th>
+          <th>Beneficiary</th>
+          <th>Amount</th>
+          <th>Cost</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+          <tr *ngFor="let t of filteredTransfers; let i = index; trackBy: trackByIndex">
+
+            <td>{{ t.payoutCode }}</td>
+            <td>{{ t.senderName }}</td>
+            <td>{{ t.beneficiaryName }}</td>
+
+            <td>
+              {{ t.sentAmount }} {{ t.sendingCurrency }}
+            </td>
+
+            <td>{{ t.cost }}</td>
+
+            <td>
+              <span class="status" [class]="t.status.toLowerCase()">
+                {{ t.status }}
+              </span>
+            </td>
+
+            <td>{{ formatTransferDate(t.createdAt) }}</td>
+
+            <td class="actions">
+
+              @if (t.status === 'PENDING') {
+
+                <button class="btn cancel"
+                        (click)="cancelTransfer(t.id)">
+                  Cancel
+                </button>
+
+              }
+
+              <a class="btn info" [routerLink]="['/agent/transfers/receipt', t.payoutCode]">
+                Details
+              </a>
+
+            </td>
+
+          </tr>
+
+      </tbody>
+
+    </table>
   </div>
-  <div class="row">
-    <div>
-      <strong>TR-2003</strong>
-      <p>Mamadou Sarr · Validé · €150</p>
-    </div>
-    <span class="ok">Terminé</span>
-  </div>
+
 </section>
