@@ -187,7 +187,6 @@ public class AdminServiceImpl implements AdminService {
 
         user.setStatus(true);
 
-        userRepository.save(user);
         User savedUser = userRepository.save(user);
         reopenAgentCashRegistersIfReactivated(savedUser);
     }
@@ -207,8 +206,6 @@ public class AdminServiceImpl implements AdminService {
          * This prevents the user from getting a new access token.
          */
         refreshTokenService.revokeAllUserRefreshTokens(user);
-
-        userRepository.save(user);
         User savedUser = userRepository.save(user);
         closeAgentCashRegistersIfInactive(savedUser);
     }
