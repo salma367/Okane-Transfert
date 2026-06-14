@@ -129,6 +129,11 @@ export const routes: Routes = [
         import('./admin/currencies/pages/devises/devises.page').then(m => m.DevisesPage)
     },
     {
+      path: 'rates',
+      loadComponent: () =>
+        import('./admin/rates/pages/list.page').then(m => m.RatesListPage)
+    },
+    {
       path: 'fees',
       loadComponent: () =>
         import('./admin/fees/pages/list.page').then(m => m.FeesListPage)

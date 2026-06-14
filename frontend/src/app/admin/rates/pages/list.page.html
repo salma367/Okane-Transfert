@@ -1,32 +1,53 @@
-<section class="panel">
-  <div class="row">
-    <h2>Taux de change</h2>
-    <a class="primary-btn" routerLink="/admin/rates/create">Créer</a>
+<section class="rates-page">
+  <header class="page-header">
+    <div>
+      <h2>Taux de change</h2>
+      <p>Donnees synchronisees automatiquement depuis la base.</p>
+    </div>
+
+    <div class="refresh-state" [class.refreshing]="refreshing">
+      <span class="state-dot"></span>
+      <span *ngIf="lastRefresh; else waiting">
+        Derniere lecture {{ lastRefresh | date:'HH:mm:ss' }}
+      </span>
+      <ng-template #waiting>Lecture en cours</ng-template>
+    </div>
+  </header>
+
+  <div *ngIf="error" class="alert">
+    {{ error }}
   </div>
 
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Code</th>
-        <th>Nom</th>
-        <th>Taux</th>
-        <th>Actif</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let r of rates">
-        <td>{{ r.id }}</td>
-        <td>{{ r.code }}</td>
-        <td>{{ r.name }}</td>
-        <td>{{ r.exchangeRate }}</td>
-        <td>{{ r.active ? 'Oui' : 'Non' }}</td>
-        <td>
-          <a [routerLink]="['/admin/rates', r.id, 'edit']" class="btn-edit">Modifier</a>
-          <button (click)="delete(r.id)" class="btn-delete">Supprimer</button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+  <div *ngIf="loading" class="placeholder">
+    Chargement des taux de change...
+  </div>
+
+  <div *ngIf="!loading && !rates.length && !error" class="placeholder">
+    Aucun taux de change disponible.
+  </div>
+
+  <div *ngIf="!loading && rates.length" class="table-shell">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Devise source</th>
+          <th>Devise cible</th>
+          <th>Taux de conversion</th>
+          <th>Date de mise a jour</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let rate of rates; trackBy: trackByRateId">
+          <td>
+            <span class="currency-code">{{ rate.currencyFrom }}</span>
+          </td>
+          <td>
+            <span class="currency-code target">{{ rate.currencyTo }}</span>
+          </td>
+          <td class="rate-value">{{ rate.rate | number:'1.4-8' }}</td>
+          <td>{{ rate.updatedAt | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </section>

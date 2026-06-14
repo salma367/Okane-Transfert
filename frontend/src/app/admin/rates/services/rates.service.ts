@@ -1,7 +1,14 @@
-// frontend/src/app/admin/rates/services/rates.service.ts
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { API_BASE_URL } from '../../../core/utils/constants';
+
+export interface ExchangeRate {
+  id: number;
+  currencyFrom: string;
+  currencyTo: string;
+  rate: number;
+  updatedAt: string;
+}
 
 export interface Currency {
   id?: number;
@@ -13,13 +20,28 @@ export interface Currency {
 
 @Injectable({ providedIn: 'root' })
 export class RatesService {
-  private baseUrl = `${API_BASE_URL}/currencies`;
+  private ratesUrl = `${API_BASE_URL}/rates`;
+  private currenciesUrl = `${API_BASE_URL}/currencies`;
   
   constructor(private http: HttpClient) {}
   
-  getAll() { return this.http.get<Currency[]>(this.baseUrl); }
-  getById(id: number) { return this.http.get<Currency>(`${this.baseUrl}/${id}`); }
-  create(data: Currency) { return this.http.post<Currency>(this.baseUrl, data); }
-  update(id: number, data: Currency) { return this.http.put<Currency>(`${this.baseUrl}/${id}`, data); }
-  delete(id: number) { return this.http.delete(`${this.baseUrl}/${id}`); }
+  getAll() {
+    return this.http.get<ExchangeRate[]>(this.ratesUrl);
+  }
+
+  getById(id: number) {
+    return this.http.get<Currency>(`${this.currenciesUrl}/${id}`);
+  }
+
+  create(data: Currency) {
+    return this.http.post<Currency>(this.currenciesUrl, data);
+  }
+
+  update(id: number, data: Currency) {
+    return this.http.put<Currency>(`${this.currenciesUrl}/${id}`, data);
+  }
+
+  delete(id: number) {
+    return this.http.delete(`${this.currenciesUrl}/${id}`);
+  }
 }

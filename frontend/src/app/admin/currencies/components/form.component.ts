@@ -23,12 +23,6 @@ import { Currency } from '../services/currencies.service';
       </div>
       
       <div class="form-group">
-        <label>Taux de change:</label>
-        <input type="number" formControlName="exchangeRate" step="0.01" />
-        <span *ngIf="form.get('exchangeRate')?.hasError('required')">Requis</span>
-      </div>
-      
-      <div class="form-group">
         <label>
           <input type="checkbox" formControlName="active" />
           Actif
@@ -56,7 +50,6 @@ export class CurrenciesFormComponent implements OnInit {
     this.form = this.fb.group({
       code: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(3)]],
       name: ['', Validators.required],
-      exchangeRate: [0, [Validators.required, Validators.min(0)]],
       active: [true]
     });
   }

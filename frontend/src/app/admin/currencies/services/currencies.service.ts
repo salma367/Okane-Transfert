@@ -8,12 +8,11 @@ export interface Currency {
   code: string;
   name: string;
   active: boolean;
-  exchangeRate: number;
 }
 
 @Injectable({ providedIn: 'root' })
 export class CurrenciesService {
-  private baseUrl = `${API_BASE_URL}/currencies`;
+  private baseUrl = `${API_BASE_URL}/admin/currencies`;
   
   constructor(private http: HttpClient) {}
   

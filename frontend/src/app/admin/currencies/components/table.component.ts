@@ -14,7 +14,6 @@ import { Currency } from '../services/currencies.service';
         <tr>
           <th>Code</th>
           <th>Nom</th>
-          <th>Taux</th>
           <th>Statut</th>
           <th>Actions</th>
         </tr>
@@ -23,7 +22,6 @@ import { Currency } from '../services/currencies.service';
         <tr *ngFor="let currency of currencies">
           <td>{{ currency.code }}</td>
           <td>{{ currency.name }}</td>
-          <td>{{ currency.exchangeRate }}</td>
           <td>{{ currency.active ? 'Actif' : 'Inactif' }}</td>
           <td>
             <a [routerLink]="['/admin/currencies', currency.id, 'edit']" class="btn-edit">Éditer</a>

@@ -9,7 +9,6 @@
       <tr>
         <th>Code</th>
         <th>Nom</th>
-        <th>Taux</th>
         <th>Actif</th>
         <th>Actions</th>
       </tr>
@@ -18,7 +17,6 @@
       <tr *ngFor="let cur of currencies">
         <td>{{ cur.code }}</td>
         <td>{{ cur.name }}</td>
-        <td>{{ cur.exchangeRate }}</td>
         <td>{{ cur.active ? 'Oui' : 'Non' }}</td>
         <td>
           <a [routerLink]="['/admin/currencies', cur.id, 'edit']" class="btn-edit">Modifier</a>
