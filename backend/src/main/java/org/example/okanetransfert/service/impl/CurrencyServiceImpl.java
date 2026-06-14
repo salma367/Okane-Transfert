@@ -63,15 +63,30 @@ public class CurrencyServiceImpl implements CurrencyService {
     }
 
     @EventListener(ContextRefreshedEvent.class)
-    public void syncAtStartup() {
+    public void syncAtStartup(ContextRefreshedEvent event) {
+        // In a traditional Spring MVC (WAR) application there are two contexts
+        // (root + web/dispatcher) and each one publishes its own
+        // ContextRefreshedEvent. Only run the startup synchronization once,
+        // and only for the (root) context that actually owns this bean, so we
+        // never trigger the sync twice or from the child web context.
         if (startupSyncDone) {
+            return;
+        }
+        if (event.getApplicationContext().getParent() != null) {
             return;
         }
 
         startupSyncDone = true;
-        currencySchemaInitializer.initialize();
-        syncNow();
+        log.info("Running currency/exchange-rate synchronization at startup");
+        try {
+            currencySchemaInitializer.initialize();
+            syncNow();
+            log.info("Startup currency/exchange-rate synchronization completed");
+        } catch (Exception exception) {
+            log.error("Startup currency/exchange-rate synchronization failed", exception);
+        }
     }
+
 
     @Override
     public CurrencyApiResponse fetchWithFallback(String endpoint) {

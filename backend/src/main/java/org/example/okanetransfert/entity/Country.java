@@ -29,9 +29,9 @@ public class Country {
     @ToString.Include
     private String name;
 
-    @Column(name = "iso_code",nullable = false, unique = true, length = 3)
+    @Column(name = "iso_code",nullable = false, unique = true, length = 10)
     @NotBlank
-    @Size(min = 3, max = 3)
+    @Size(min = 3)
     @ToString.Include
     private String isoCode;
 

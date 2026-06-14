@@ -20,16 +20,26 @@ public class CurrencySchemaInitializer {
     }
 
     @EventListener(ContextRefreshedEvent.class)
-    public void initialize() {
+    public void onContextRefreshed(ContextRefreshedEvent event) {
+        // Only the root context should drive schema creation; the child
+        // (web/dispatcher) context publishes its own ContextRefreshedEvent.
+        if (event.getApplicationContext().getParent() != null) {
+            return;
+        }
+        initialize();
+    }
+
+    public synchronized void initialize() {
         if (initialized) {
             return;
         }
 
         try {
+
             jdbcTemplate.execute("""
                     CREATE TABLE IF NOT EXISTS currencies (
                         id BIGSERIAL PRIMARY KEY,
-                        code VARCHAR(3) NOT NULL,
+                        code VARCHAR(10) NOT NULL,
                         name VARCHAR(255) NOT NULL,
                         active BOOLEAN NOT NULL DEFAULT true
                     )
@@ -52,8 +62,8 @@ public class CurrencySchemaInitializer {
             jdbcTemplate.execute("""
                     CREATE TABLE IF NOT EXISTS exchange_rate (
                         id BIGSERIAL PRIMARY KEY,
-                        currency_from VARCHAR(3) NOT NULL,
-                        currency_to VARCHAR(3) NOT NULL,
+                        currency_from VARCHAR(10) NOT NULL,
+                        currency_to VARCHAR(10) NOT NULL,
                         rate NUMERIC(18, 8) NOT NULL,
                         updated_at TIMESTAMP NOT NULL,
                         CONSTRAINT exchange_rate_from_to_unique UNIQUE (currency_from, currency_to)

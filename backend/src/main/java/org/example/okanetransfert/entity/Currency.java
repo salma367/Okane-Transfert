@@ -19,8 +19,8 @@ public class Currency {
     private long id;
 
     @NotBlank(message = "Le code devise est obligatoire")
-    @Size(min = 3, max = 3, message = "Le code devise doit contenir 3 caracteres")
-    @Column(nullable = false, unique = true, length = 3)
+    @Size(min = 3)
+    @Column(nullable = false, unique = true, length = 10)
     private String code;
 
     @Column(nullable = false)
