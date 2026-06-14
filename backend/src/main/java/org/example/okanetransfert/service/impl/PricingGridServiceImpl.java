@@ -32,6 +32,11 @@ public class PricingGridServiceImpl implements PricingGridService {
     @Override
     public PricingGridResponseDTO createPricingGrid(PricingGridRequestDTO dto) {
 
+        if (dto.getCorridorId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "L'identifiant du corridor est obligatoire");
+        }
+
         Corridor corridor = corridorRepository.findById(dto.getCorridorId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Corridor introuvable"));

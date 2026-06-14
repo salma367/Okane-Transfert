@@ -16,7 +16,9 @@ public class SpringInitializer implements WebApplicationInitializer {
                 new AnnotationConfigWebApplicationContext();
 
         rootContext.register(
+                AppConfig.class,
                 PersistenceConfig.class,
+                SchedulingConfig.class,
                 SecurityConfig.class,
                 OpenApiConfig.class
         );

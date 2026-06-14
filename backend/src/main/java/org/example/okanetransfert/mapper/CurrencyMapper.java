@@ -11,10 +11,9 @@ public class CurrencyMapper {
         if (dto == null) return null;
 
         return Currency.builder()
-                .code(dto.getCode())
+                .code(dto.getCode() == null ? null : dto.getCode().toLowerCase())
                 .name(dto.getName())
-                .active(dto.getActive())
-                .exchangeRate(dto.getExchangeRate())
+                .active(Boolean.TRUE.equals(dto.getActive()))
                 .build();
     }
 
@@ -27,7 +26,6 @@ public class CurrencyMapper {
         dto.setCode(entity.getCode());
         dto.setName(entity.getName());
         dto.setActive(entity.isActive());
-        dto.setExchangeRate(entity.getExchangeRate());
 
         return dto;
     }

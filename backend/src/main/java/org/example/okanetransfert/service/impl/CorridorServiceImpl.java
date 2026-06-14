@@ -112,7 +112,7 @@ public class CorridorServiceImpl implements CorridorService {
         corridorRepository.delete(corridor);
     }
 
-    // Désactiver - also deactivates all associated pricing grids
+    // Désactiver/Activer - only deactivates associated pricing grids when corridor is disabled
     @Override
     public CorridorResponseDTO toggleActive(Long id, boolean active) {
 
@@ -123,12 +123,14 @@ public class CorridorServiceImpl implements CorridorService {
 
         Corridor saved = corridorRepository.save(corridor);
 
-        // Business rule: deactivate all pricing grids when corridor is disabled
-        List<PricingGrid> pricingGrids = pricingGridRepository.findByCorridor(corridor);
-        for (PricingGrid pg : pricingGrids) {
-            pg.setActive(active);
+        // Business rule: deactivate all pricing grids when corridor is disabled (but do NOT reactivate them)
+        if (!active) {
+            List<PricingGrid> pricingGrids = pricingGridRepository.findByCorridor(corridor);
+            for (PricingGrid pg : pricingGrids) {
+                pg.setActive(false);
+            }
+            pricingGridRepository.saveAll(pricingGrids);
         }
-        pricingGridRepository.saveAll(pricingGrids);
 
         return CorridorMapper.toDTO(saved);
     }

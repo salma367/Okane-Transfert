@@ -9,3 +9,9 @@ app.jpa.show-sql=true
 # JWT Configuration
 jwt.secret=your_secret_key_here
 jwt.expiration=3600000
+currency.api.primary=https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1
+currency.api.fallback=https://latest.currency-api.pages.dev/v1
+currency.sync.base-currencies=mad
+currency.sync.currencies-cron=0 0 1 * * *
+currency.sync.rates-delay-ms=900000
+currency.sync.initial-delay-ms=30000

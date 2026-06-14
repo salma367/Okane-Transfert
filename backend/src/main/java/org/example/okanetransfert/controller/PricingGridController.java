@@ -1,6 +1,7 @@
 package org.example.okanetransfert.controller;
 
 
+import jakarta.validation.Valid;
 import org.example.okanetransfert.dto.request.PricingGridRequestDTO;
 import org.example.okanetransfert.dto.response.PricingGridResponseDTO;
 import org.example.okanetransfert.service.PricingGridService;
@@ -20,7 +21,7 @@ public class PricingGridController {
     }
     //Create
     @PostMapping
-    public PricingGridResponseDTO create(@RequestBody PricingGridRequestDTO dto) {
+    public PricingGridResponseDTO create(@Valid @RequestBody PricingGridRequestDTO dto) {
         return pricingGridService.createPricingGrid(dto);
     }
 
