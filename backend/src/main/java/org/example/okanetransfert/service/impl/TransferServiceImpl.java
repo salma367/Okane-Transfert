@@ -5,6 +5,7 @@ import org.example.okanetransfert.dto.request.TransferRequestDTO;
 import org.example.okanetransfert.dto.response.TransferReceiptDTO;
 import org.example.okanetransfert.dto.response.TransferResponseDTO;
 import org.example.okanetransfert.entity.*;
+import org.example.okanetransfert.enums.MouvementType;
 import org.example.okanetransfert.enums.TransferStatus;
 import org.example.okanetransfert.mapper.TransferMapper;
 import org.example.okanetransfert.repository.*;
@@ -15,6 +16,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Stream;
@@ -32,6 +35,8 @@ public class TransferServiceImpl implements TransferService {
     private final PricingGridRepository pricingGridRepository;
     private final CorridorRepository corridorRepository;
     private final ExchangeRateService exchangeRateService;
+    private final CashRegisterRepository cashRegisterRepository;
+    private final CashRegisterMouvementRepository cashRegisterMouvementRepository;
 
     @Override
     public TransferReceiptDTO getReceipt(String payoutCode) {
@@ -60,7 +65,6 @@ public class TransferServiceImpl implements TransferService {
     @Override
     public TransferResponseDTO createTransfer(TransferRequestDTO dto) {
 
-        // GET AUTHENTICATED AGENT (JWT)
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String email = auth.getName();
 
@@ -69,7 +73,13 @@ public class TransferServiceImpl implements TransferService {
 
         Agent agent = (Agent) user;
 
-        // VALIDATION METIER
+        // CHECK OPEN CASH REGISTER
+        CashRegister cashRegister = cashRegisterRepository.findAllByAgent_Id(agent.getId())
+                .stream()
+                .filter(cr -> !cr.isClosed())
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Votre caisse est fermée. Impossible de créer un transfert."));
+
         if (dto.getSentAmount() <= 0) {
             throw new RuntimeException("Transfer amount must be greater than 0");
         }
@@ -81,7 +91,6 @@ public class TransferServiceImpl implements TransferService {
             throw new RuntimeException("Sender and beneficiary cannot be the same person");
         }
 
-        // FETCH ENTITIES
         Client sender = clientRepository.findByCin(senderCin)
                 .orElseThrow(() -> new RuntimeException("Sender CIN introuvable."));
 
@@ -103,19 +112,14 @@ public class TransferServiceImpl implements TransferService {
 
         PricingGrid grid = pricingGridRepository
                 .findByCorridorAndAmountMinLessThanEqualAndAmountMaxGreaterThanEqual(
-                        corridor,
-                        dto.getSentAmount(),
-                        dto.getSentAmount()
+                        corridor, dto.getSentAmount(), dto.getSentAmount()
                 )
                 .orElseThrow(() -> new RuntimeException("No pricing grid found for this corridor and amount"));
 
-        // EXCHANGE RATE — fetch & freeze at submission time
         double appliedRate = exchangeRateService.getRate(
-                sendingCurrency.getCode(),
-                receivedCurrency.getCode()
+                sendingCurrency.getCode(), receivedCurrency.getCode()
         );
 
-        // BUSINESS LOGIC
         double cost = corridor.getFixedCost() + dto.getSentAmount() * grid.getPercentageFee() / 100;
         double receivedAmount = (dto.getSentAmount() - cost) * appliedRate;
 
@@ -123,7 +127,6 @@ public class TransferServiceImpl implements TransferService {
             throw new RuntimeException("Received amount must be greater than 0");
         }
 
-        // CREATE ENTITY
         Transfer transfer = Transfer.builder()
                 .sender(sender)
                 .beneficiary(beneficiary)
@@ -141,23 +144,41 @@ public class TransferServiceImpl implements TransferService {
                 .build();
 
         transfer.generatePayoutCode();
+        Transfer saved = transferRepository.save(transfer);
 
-        return TransferMapper.toDTO(transferRepository.save(transfer));
+        // SENDING movement — records the amount received into the cash register
+        CashRegisterMovement movement = new CashRegisterMovement();
+        movement.setCashRegister(cashRegister);
+        movement.setTransfer(saved);
+        movement.setType(MouvementType.SENDING);
+        movement.setAmount(BigDecimal.valueOf(dto.getSentAmount()));
+        movement.setDate(LocalDate.now());
+        cashRegisterMouvementRepository.save(movement);
+
+        return TransferMapper.toDTO(saved);
     }
 
     @Override
     @Transactional(noRollbackFor = RuntimeException.class)
     public TransferResponseDTO payTransfer(String payoutCode) {
 
-        Authentication auth =
-                SecurityContextHolder.getContext().getAuthentication();
-
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String email = auth.getName();
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Agent not found"));
 
         Agent agent = (Agent) user;
+
+        // CHECK OPEN CASH REGISTER
+        CashRegister cashRegister = cashRegisterRepository.findAllByAgent_Id(agent.getId())
+                .stream()
+                .filter(cr -> !cr.isClosed())
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Votre caisse est fermée. Impossible de payer un transfert."));
+
+        // CHECK SUFFICIENT BALANCE
+        BigDecimal balance = computeBalance(cashRegister);
 
         Transfer transfer = transferRepository.findByPayoutCode(payoutCode)
                 .orElseThrow(() -> new RuntimeException("Payout code introuvable."));
@@ -176,9 +197,31 @@ public class TransferServiceImpl implements TransferService {
             throw new RuntimeException("Transfer cannot be paid! Only pending transfers can be paid.");
         }
 
-        transfer.pay();
+        BigDecimal payout = BigDecimal.valueOf(transfer.getReceivedAmount());
 
-        return TransferMapper.toDTO(transferRepository.save(transfer));
+        if (balance.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new RuntimeException("Solde insuffisant : votre caisse est vide.");
+        }
+
+        if (balance.compareTo(payout) < 0) {
+            throw new RuntimeException(
+                "Solde insuffisant : solde disponible " + balance + ", montant requis " + payout + "."
+            );
+        }
+
+        transfer.pay();
+        Transfer saved = transferRepository.save(transfer);
+
+        // PAYOUT movement — deducts from cash register
+        CashRegisterMovement movement = new CashRegisterMovement();
+        movement.setCashRegister(cashRegister);
+        movement.setTransfer(saved);
+        movement.setType(MouvementType.PAYOUT);
+        movement.setAmount(payout);
+        movement.setDate(LocalDate.now());
+        cashRegisterMouvementRepository.save(movement);
+
+        return TransferMapper.toDTO(saved);
     }
 
     @Override
@@ -312,6 +355,16 @@ public class TransferServiceImpl implements TransferService {
                 .peek(this::refreshExpiration)
                 .map(TransferMapper::toDTO)
                 .toList();
+    }
+
+    private BigDecimal computeBalance(CashRegister cr) {
+        BigDecimal balance = cr.getOpeningBalance() != null ? cr.getOpeningBalance() : BigDecimal.ZERO;
+        for (CashRegisterMovement m : cr.getMovements()) {
+            if (m.getAmount() == null || m.getType() == null) continue;
+            if (m.getType() == MouvementType.SENDING) balance = balance.add(m.getAmount());
+            else if (m.getType() == MouvementType.PAYOUT) balance = balance.subtract(m.getAmount());
+        }
+        return balance;
     }
 
     private void refreshExpiration(Transfer transfer) {
