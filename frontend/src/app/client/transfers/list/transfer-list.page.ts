@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TransferService } from '../services/transfer';
 import { TransferResponse } from '../models/transfer-response';
-import { timeout, catchError, of } from 'rxjs';
+import { timeout, catchError, of, forkJoin } from 'rxjs';
 
 type TransferStatus = 'ALL' | 'PENDING' | 'PAID' | 'EXPIRED' | 'CANCELED';
 
@@ -24,7 +24,6 @@ export class TransferListPage implements OnInit {
   statusFilter: TransferStatus = 'ALL';
   loading = false;
   errorMessage = '';
-  private pendingRequests = 0;
 
   readonly statusOptions: { value: TransferStatus; label: string }[] = [
     { value: 'ALL', label: 'Tous' },
@@ -47,40 +46,17 @@ export class TransferListPage implements OnInit {
   load() {
     this.loading = true;
     this.errorMessage = '';
-    this.pendingRequests = 2;
 
-    this.transferService.getSentTransfers().pipe(
-      timeout(5000),
-      catchError(() => of([] as TransferResponse[]))
-    ).subscribe({
-      next: (sent) => {
-        this.ngZone.run(() => {
-          this.sentTransfers = this.sortByNewest(sent, 'createdAt');
-          this.finishRequest();
-        });
-      },
-      error: () => {
-        this.ngZone.run(() => {
-          this.finishRequest();
-        });
-      }
-    });
-
-    this.transferService.getReceivedTransfers().pipe(
-      timeout(5000),
-      catchError(() => of([] as TransferResponse[]))
-    ).subscribe({
-      next: (received) => {
-        this.ngZone.run(() => {
-          this.receivedTransfers = this.sortByNewest(received, 'paidAt');
-          this.finishRequest();
-        });
-      },
-      error: () => {
-        this.ngZone.run(() => {
-          this.finishRequest();
-        });
-      }
+    forkJoin({
+      sent: this.transferService.getSentTransfers().pipe(timeout(5000), catchError(() => of([] as TransferResponse[]))),
+      received: this.transferService.getReceivedTransfers().pipe(timeout(5000), catchError(() => of([] as TransferResponse[])))
+    }).subscribe(({ sent, received }) => {
+      this.ngZone.run(() => {
+        this.sentTransfers = this.sortByNewest(sent, 'createdAt');
+        this.receivedTransfers = this.sortByNewest(received, 'paidAt');
+        this.loading = false;
+        this.cdr.detectChanges();
+      });
     });
   }
 
@@ -106,17 +82,13 @@ export class TransferListPage implements OnInit {
   get filteredTransfers(): TransferResponse[] {
     let result = this.currentTransfers;
 
-    // Filter by status
-    if (this.statusFilter !== 'ALL') {
+    if (this.activeView === 'sent' && this.statusFilter !== 'ALL') {
       result = result.filter((t) => t.status === this.statusFilter);
     }
 
-    // Filter by search term
     const term = this.searchTerm.trim().toLowerCase();
     if (term) {
-      result = result.filter((t) =>
-        t.payoutCode?.toLowerCase().includes(term)
-      );
+      result = result.filter((t) => t.payoutCode?.toLowerCase().includes(term));
     }
 
     return result;
@@ -181,15 +153,6 @@ export class TransferListPage implements OnInit {
     const date = new Date(normalized);
 
     return Number.isNaN(date.getTime()) ? null : date;
-  }
-
-  private finishRequest() {
-    this.pendingRequests -= 1;
-
-    if (this.pendingRequests <= 0) {
-      this.loading = false;
-      this.cdr.detectChanges();
-    }
   }
 
   goDetails(code: string) {

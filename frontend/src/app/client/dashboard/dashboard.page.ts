@@ -21,7 +21,8 @@ export class ClientDashboardPage implements OnInit {
 	success = 0;
 	notifications = 0; // (si API dispo plus tard)
 
-	lastTransfers: any[] = [];// À remplacer par le service de notifications réel
+	lastSent: any[] = [];
+	lastReceived: any[] = [];
 
 	constructor(private clientService: ClientsService, private router: Router, private notifService: NotificationsService ) {}
 
@@ -97,19 +98,13 @@ export class ClientDashboardPage implements OnInit {
 	this.pending = all.filter(t => t.status === 'PENDING').length;
 	this.success = all.filter(t => t.status === 'PAID').length;
 
-	this.lastTransfers = all
-		.sort((a, b) =>
-		new Date(b.createdAt).getTime() -
-		new Date(a.createdAt).getTime()
-		)
+	this.lastSent = [...this.sentTransfers]
+		.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
 		.slice(0, 3);
-		
-	console.log('📊 Stats finales:', {
-		total: this.totalTransfers,
-		pending: this.pending,
-		success: this.success,
-		lastTransfers: this.lastTransfers
-	});
+
+	this.lastReceived = [...this.receivedTransfers]
+		.sort((a, b) => new Date(b.paidAt ?? b.createdAt).getTime() - new Date(a.paidAt ?? a.createdAt).getTime())
+		.slice(0, 3);
 	}
 
 

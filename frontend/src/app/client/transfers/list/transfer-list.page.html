@@ -21,7 +21,7 @@
   <p *ngIf="loading">Chargement...</p>
   <p *ngIf="!loading && errorMessage" class="error">{{ errorMessage }}</p>
 
-  <div class="filter-bar" *ngIf="!loading && hasTransfers">
+  <div class="filter-bar" *ngIf="!loading && activeView === 'sent'">
     <div class="status-tabs">
       <button
         *ngFor="let opt of statusOptions"
@@ -93,7 +93,7 @@
     </table>
 
     <p *ngIf="filteredTransfers.length === 0" class="empty-state">
-      Aucun transfert {{ activeView === 'sent' ? 'envoye' : 'recu paye' }}.
+      {{ activeView === 'sent' ? 'Aucun transfert envoyé.' : 'Aucun transfert reçu pour le moment.' }}
     </p>
   </div>
 

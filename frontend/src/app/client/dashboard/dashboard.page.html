@@ -29,27 +29,46 @@
 
 </div>
 
-<div class="grid-two">
+<div class="grid-three">
 
   <section class="panel">
-    <h3>Derniers transferts</h3>
+    <h3>Derniers envoyés</h3>
 
-    @for (t of lastTransfers; track t.id || t.payoutCode || $index) {
-      <div class="transfer-row">
-
-        <div>
-          <strong>{{ t.payoutCode }}</strong>
-          <p>{{ t.status }}</p>
-        </div>
-
-        <span [class.ok]="t.status === 'PAID'"
-              [class.wait]="t.status !== 'PAID'">
-          {{ t.status }}
-        </span>
-
-      </div>
+    @if (lastSent.length === 0) {
+      <p class="empty">Aucun transfert envoyé.</p>
     }
 
+    @for (t of lastSent; track t.payoutCode ?? $index) {
+      <div class="transfer-row">
+        <div>
+          <strong>{{ t.payoutCode }}</strong>
+          <p>{{ t.beneficiaryName }}</p>
+        </div>
+        <span [class.ok]="t.status === 'PAID'"
+              [class.wait]="t.status === 'PENDING'"
+              [class.canceled]="t.status === 'CANCELED'">
+          {{ t.status }}
+        </span>
+      </div>
+    }
+  </section>
+
+  <section class="panel">
+    <h3>Derniers reçus</h3>
+
+    @if (lastReceived.length === 0) {
+      <p class="empty">Aucun transfert reçu.</p>
+    }
+
+    @for (t of lastReceived; track t.payoutCode ?? $index) {
+      <div class="transfer-row">
+        <div>
+          <strong>{{ t.payoutCode }}</strong>
+          <p>{{ t.senderName }}</p>
+        </div>
+        <span class="ok">PAYÉ</span>
+      </div>
+    }
   </section>
 
   <section class="panel actions-panel">
