@@ -1,12 +1,12 @@
 <div class="auth-shell">
   <section class="hero">
     <div class="badge">Agent Access</div>
-    <h1>Espace agent</h1>
-    <p>Connexion rapide pour gérer les transferts, les remises et la caisse.</p>
+    <h1>Agent Portal</h1>
+    <p>Quick access to manage transfers, payouts, and the cash register.</p>
   </section>
 
   <section class="card">
-    <h2>Connexion agent</h2>
+    <h2>Agent sign in</h2>
 
     <form [formGroup]="form" (ngSubmit)="submit()">
       <label>
@@ -20,12 +20,12 @@
 
       @if (form.controls.email.touched && form.controls.email.invalid) {
       <small class="error">
-        Email obligatoire et valide.
+        A valid email address is required.
       </small>
       }
 
       <label>
-        <span>Mot de passe</span>
+        <span>Password</span>
         <input
           type="password"
           placeholder="••••••••"
@@ -35,7 +35,7 @@
 
       @if (form.controls.password.touched && form.controls.password.invalid) {
       <small class="error">
-        Mot de passe obligatoire.
+        Password is required.
       </small>
       }
 
@@ -46,7 +46,7 @@
       }
 
       <button type="submit" [disabled]="loading">
-        {{ loading ? 'Connexion...' : 'Se connecter' }}
+        {{ loading ? 'Signing in...' : 'Sign in' }}
       </button>
     </form>
   </section>

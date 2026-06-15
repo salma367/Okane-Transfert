@@ -1,31 +1,31 @@
 <section class="panel">
   <div class="page-header">
     <div>
-      <h2>{{ isEditMode ? 'Modifier agent' : 'Nouvel agent' }}</h2>
-      <p>Renseignez les informations et l agence d affectation.</p>
+      <h2>{{ isEditMode ? 'Edit agent' : 'New agent' }}</h2>
+      <p>Fill in the agent information and agency assignment.</p>
     </div>
-    <a class="secondary-btn" routerLink="/admin/agents">Retour</a>
+    <a class="secondary-btn" routerLink="/admin/agents">Back</a>
   </div>
 
   @if (isLoading) {
-  <div class="placeholder">Chargement de l agent...</div>
+  <div class="placeholder">Loading agent...</div>
   }
 
   @if (!isLoading) {
   <form class="agent-form" [formGroup]="form" (ngSubmit)="submit()">
     <label>
-      <span>Prenom</span>
+      <span>First name</span>
       <input type="text" formControlName="firstName" />
       @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
-      <small>Prenom obligatoire.</small>
+      <small>First name is required.</small>
       }
     </label>
 
     <label>
-      <span>Nom</span>
+      <span>Last name</span>
       <input type="text" formControlName="lastName" />
       @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
-      <small>Nom obligatoire.</small>
+      <small>Last name is required.</small>
       }
     </label>
 
@@ -33,30 +33,30 @@
       <span>Email</span>
       <input type="email" formControlName="email" />
       @if (form.controls.email.touched && form.controls.email.invalid) {
-      <small>Email valide obligatoire.</small>
+      <small>A valid email is required.</small>
       }
     </label>
 
     <label>
-      <span>Telephone</span>
+      <span>Phone</span>
       <input type="tel" formControlName="phone" />
       @if (form.controls.phone.touched && form.controls.phone.invalid) {
-      <small>Telephone obligatoire.</small>
+      <small>Phone number is required.</small>
       }
     </label>
 
     <label>
-      <span>Code agent</span>
+      <span>Agent code</span>
       <input type="text" formControlName="agentCode" placeholder="AG-0001" />
       @if (form.controls.agentCode.touched && form.controls.agentCode.invalid) {
-      <small>Code agent obligatoire.</small>
+      <small>Agent code is required.</small>
       }
     </label>
 
     <label>
-      <span>Agence</span>
+      <span>Agency</span>
       <select formControlName="agencyId">
-        <option [ngValue]="0">Selectionner une agence</option>
+        <option [ngValue]="0">Select an agency</option>
         @if (agencies$ | async; as agencies) {
         @for (agency of agencies; track agency.id) {
         <option [ngValue]="agency.id">
@@ -66,23 +66,23 @@
         }
       </select>
       @if (form.controls.agencyId.touched && form.controls.agencyId.invalid) {
-      <small>Agence obligatoire.</small>
+      <small>Agency is required.</small>
       }
     </label>
 
     @if (!isEditMode) {
     <label>
-      <span>Mot de passe</span>
+      <span>Password</span>
       <input type="password" formControlName="password" />
       @if (form.controls.password.touched && form.controls.password.invalid) {
-      <small>Minimum 6 caracteres.</small>
+      <small>Minimum 6 characters.</small>
       }
     </label>
     }
 
     <label class="checkbox-row">
       <input type="checkbox" formControlName="status" />
-      <span>Agent actif</span>
+      <span>Active agent</span>
     </label>
 
     @if (errorMessage) {
@@ -90,9 +90,9 @@
     }
 
     <div class="actions">
-      <a class="secondary-btn" routerLink="/admin/agents">Annuler</a>
+      <a class="secondary-btn" routerLink="/admin/agents">Cancel</a>
       <button class="primary-btn" type="submit" [disabled]="isSubmitting">
-        {{ isSubmitting ? 'Enregistrement...' : 'Enregistrer' }}
+        {{ isSubmitting ? 'Saving...' : 'Save' }}
       </button>
     </div>
   </form>

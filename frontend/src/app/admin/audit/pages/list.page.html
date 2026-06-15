@@ -10,11 +10,11 @@
         <th>ID</th>
         <th>Action</th>
         <th>Detail</th>
-        <th>Agence</th>
+        <th>Agency</th>
         <th>Agent</th>
         <th>Reference</th>
-        <th>Statut</th>
-        <th>Montant</th>
+        <th>Status</th>
+        <th>Amount</th>
         <th>Date</th>
       </tr>
     </thead>
@@ -34,12 +34,12 @@
       }
       @if (events.length === 0) {
       <tr>
-        <td colspan="9" class="placeholder">Aucune entree audit trouvee.</td>
+        <td colspan="9" class="placeholder">No audit entries found.</td>
       </tr>
       }
     </tbody>
   </table>
   } @else {
-    <div class="placeholder">Chargement du journal audit...</div>
+    <div class="placeholder">Loading audit log...</div>
   }
 </section>

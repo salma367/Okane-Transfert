@@ -1,18 +1,18 @@
 <section class="panel">
 
   <div class="header">
-    <h2>Mes transferts</h2>
+    <h2>My transfers</h2>
     <div class="tabs">
       <button type="button" [class.active]="activeView === 'sent'" (click)="setActiveView('sent')">
-        Envoyés
+        Sent
       </button>
       <button type="button" [class.active]="activeView === 'received'" (click)="setActiveView('received')">
-        Reçus
+        Received
       </button>
     </div>
   </div>
 
-  <p *ngIf="loading" class="loading">Chargement...</p>
+  <p *ngIf="loading" class="loading">Loading...</p>
   <p *ngIf="!loading && errorMessage" class="error">{{ errorMessage }}</p>
 
   <ng-container *ngIf="!loading">
@@ -29,7 +29,7 @@
         </button>
       </div>
       <label class="search">
-        <input type="search" [(ngModel)]="searchTerm" placeholder="Rechercher par code">
+        <input type="search" [(ngModel)]="searchTerm" placeholder="Search by code">
       </label>
     </div>
 
@@ -38,11 +38,11 @@
         <thead>
           <tr>
             <th>Code</th>
-            <th>{{ activeView === 'sent' ? 'Bénéficiaire' : 'Expéditeur' }}</th>
-            <th>{{ activeView === 'sent' ? 'Montant' : 'Montant reçu' }}</th>
-            <th *ngIf="activeView === 'sent'">Frais</th>
-            <th>Statut</th>
-            <th>{{ activeView === 'sent' ? 'Date' : 'Date de paiement' }}</th>
+            <th>{{ activeView === 'sent' ? 'Beneficiary' : 'Sender' }}</th>
+            <th>{{ activeView === 'sent' ? 'Amount' : 'Amount received' }}</th>
+            <th *ngIf="activeView === 'sent'">Fees</th>
+            <th>Status</th>
+            <th>{{ activeView === 'sent' ? 'Date' : 'Payment date' }}</th>
             <th>Action</th>
           </tr>
         </thead>
@@ -64,7 +64,7 @@
             <td>{{ transferDate(t) }}</td>
             <td>
               <button class="btn-details" type="button" (click)="goDetails(t.payoutCode)">
-                Détails
+                Details
               </button>
             </td>
           </tr>
@@ -72,7 +72,7 @@
       </table>
 
       <p *ngIf="filteredTransfers.length === 0" class="empty-state">
-        {{ activeView === 'sent' ? 'Aucun transfert envoyé.' : 'Aucun transfert reçu pour le moment.' }}
+        {{ activeView === 'sent' ? 'No transfers sent.' : 'No transfers received yet.' }}
       </p>
     </div>
 

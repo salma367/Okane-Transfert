@@ -1,12 +1,12 @@
 <div class="auth-shell">
   <section class="hero">
     <div class="badge">Client Access</div>
-    <h1>Espace client</h1>
-    <p>Suivez vos transferts, vos notifications et votre profil en quelques clics.</p>
+    <h1>Client Portal</h1>
+    <p>Track your transfers, notifications, and profile in just a few clicks.</p>
   </section>
 
   <section class="card">
-    <h2>Connexion client</h2>
+    <h2>Client sign in</h2>
     <form [formGroup]="form" (ngSubmit)="submit()">
       <label>
         <span>Email</span>
@@ -18,7 +18,7 @@
       </label>
 
       <label>
-        <span>Mot de passe</span>
+        <span>Password</span>
         <input
           type="password"
           placeholder="••••••••"
@@ -33,12 +33,12 @@
       }
 
       <button type="submit" [disabled]="loading">
-        {{ loading ? 'Connexion...' : 'Se connecter' }}
+        {{ loading ? 'Signing in...' : 'Sign in' }}
       </button>
     </form>
 
     
     
-    <a routerLink="/auth/client/signup">Créer un compte client</a>
+    <a routerLink="/auth/client/signup">Create a client account</a>
   </section>
 </div>

@@ -11,25 +11,25 @@ import { Currency } from '../services/currencies.service';
   template: `
     <form [formGroup]="form" (ngSubmit)="onSubmit()">
       <div class="form-group">
-        <label>Code (3 caractères):</label>
+        <label>Code (3 characters):</label>
         <input type="text" formControlName="code" maxlength="3" />
-        <span *ngIf="form.get('code')?.hasError('required')">Requis</span>
+        <span *ngIf="form.get('code')?.hasError('required')">Required</span>
       </div>
 
       <div class="form-group">
-        <label>Nom:</label>
+        <label>Name:</label>
         <input type="text" formControlName="name" />
-        <span *ngIf="form.get('name')?.hasError('required')">Requis</span>
+        <span *ngIf="form.get('name')?.hasError('required')">Required</span>
       </div>
 
       <div class="form-group">
         <label>
           <input type="checkbox" formControlName="active" />
-          Actif
+          Active
         </label>
       </div>
 
-      <button type="submit" [disabled]="!form.valid">{{ currency ? 'Mettre à jour' : 'Créer' }}</button>
+      <button type="submit" [disabled]="!form.valid">{{ currency ? 'Update' : 'Create' }}</button>
     </form>
   `,
   styles: [`

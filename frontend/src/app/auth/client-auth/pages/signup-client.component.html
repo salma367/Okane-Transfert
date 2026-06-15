@@ -1,16 +1,16 @@
 <div class="auth-shell">
   <section class="hero">
     <div class="badge">New Client</div>
-    <h1>Créer un compte</h1>
-    <p>Ouvrez votre espace client pour suivre vos transferts et vos notifications.</p>
+    <h1>Create an account</h1>
+    <p>Open your client portal to track your transfers and notifications.</p>
   </section>
 
   <section class="card">
-    <h2>Inscription client</h2>
+    <h2>Client registration</h2>
 
     <form [formGroup]="form" (ngSubmit)="submit()">
       <label>
-        <span>Prénom</span>
+        <span>First name</span>
         <input
           type="text"
           placeholder="Nassima"
@@ -20,12 +20,12 @@
 
       @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
       <small class="error">
-        Le prénom est obligatoire.
+        First name is required.
       </small>
       }
 
       <label>
-        <span>Nom</span>
+        <span>Last name</span>
         <input
           type="text"
           placeholder="Ait Lfakir"
@@ -35,7 +35,7 @@
 
       @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
       <small class="error">
-        Le nom est obligatoire.
+        Last name is required.
       </small>
       }
 
@@ -50,7 +50,7 @@
 
       @if (form.controls.email.touched && form.controls.email.invalid) {
       <small class="error">
-        Email obligatoire et valide.
+        A valid email address is required.
       </small>
       }
 
@@ -65,12 +65,12 @@
 
       @if (form.controls.cin.touched && form.controls.cin.invalid) {
       <small class="error">
-        CIN obligatoire.
+        CIN is required.
       </small>
       }
 
       <label>
-        <span>Téléphone</span>
+        <span>Phone number</span>
         <input
           type="tel"
           placeholder="+212 6 00 00 00 00"
@@ -80,12 +80,12 @@
 
       @if (form.controls.phoneNumber.touched && form.controls.phoneNumber.invalid) {
       <small class="error">
-        Téléphone obligatoire.
+        Phone number is required.
       </small>
       }
 
       <label>
-        <span>Mot de passe</span>
+        <span>Password</span>
         <input
           type="password"
           placeholder="••••••••"
@@ -95,12 +95,12 @@
 
       @if (form.controls.password.touched && form.controls.password.invalid) {
       <small class="error">
-        Le mot de passe doit contenir au moins 6 caractères.
+        Password must be at least 6 characters.
       </small>
       }
 
       <label>
-        <span>Confirmer le mot de passe</span>
+        <span>Confirm password</span>
         <input
           type="password"
           placeholder="••••••••"
@@ -110,7 +110,7 @@
 
       @if (form.errors?.['passwordsMismatch'] && form.controls.confirmPassword.touched) {
       <small class="error">
-        Les mots de passe ne correspondent pas.
+        Passwords do not match.
       </small>
       }
 
@@ -123,19 +123,19 @@
       <div class="success verification-success" *ngIf="successMessage">
         <p>{{ successMessage }}</p>
         <small>
-          Vérifiez votre boîte mail. Si vous ne trouvez pas l’email, regardez aussi dans les spams.
+          Check your inbox. If you don't find the email, also check your spam folder.
         </small>
 
         <a routerLink="/auth/client/login">
-          Aller à la connexion
+          Go to sign in
         </a>
       </div>
 
       <button type="submit" [disabled]="loading">
-        {{ loading ? 'Création...' : 'Créer mon compte' }}
+        {{ loading ? 'Creating...' : 'Create my account' }}
       </button>
     </form>
 
-    <a routerLink="/auth/client/login">J’ai déjà un compte</a>
+    <a routerLink="/auth/client/login">I already have an account</a>
   </section>
 </div>

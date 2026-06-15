@@ -1,27 +1,27 @@
 <section class="panel">
   <div class="page-header">
     <div>
-      <h2>Rapports</h2>
-      <p>Analyse des transferts, revenus, commissions et retraits.</p>
+      <h2>Reports</h2>
+      <p>Analysis of transfers, revenue, commissions, and withdrawals.</p>
     </div>
   </div>
 
   @if (report$ | async; as report) {
     <form class="filters" [formGroup]="filtersForm">
       <label>
-        <span>Du</span>
+        <span>From</span>
         <input type="date" formControlName="startDate" />
       </label>
 
       <label>
-        <span>Au</span>
+        <span>To</span>
         <input type="date" formControlName="endDate" />
       </label>
 
       <label>
-        <span>Agence</span>
+        <span>Agency</span>
         <select formControlName="agencyId">
-          <option [ngValue]="0">Toutes les agences</option>
+          <option [ngValue]="0">All agencies</option>
           @for (agency of report.agencies; track agency.id) {
           <option [ngValue]="agency.id">
             {{ agency.name }}
@@ -31,9 +31,9 @@
       </label>
 
       <label>
-        <span>Statut</span>
+        <span>Status</span>
         <select formControlName="status">
-          <option value="">Tous les statuts</option>
+          <option value="">All statuses</option>
           <option value="PENDING">PENDING</option>
           <option value="PAID">PAID</option>
           <option value="EXPIRED">EXPIRED</option>
@@ -41,8 +41,8 @@
         </select>
       </label>
 
-      <button class="secondary-btn" type="button" (click)="resetFilters()">Reinitialiser</button>
-      <button class="primary-btn" type="button" (click)="generatePdf(report)">Generer PDF</button>
+      <button class="secondary-btn" type="button" (click)="resetFilters()">Reset</button>
+      <button class="primary-btn" type="button" (click)="generatePdf(report)">Generate PDF</button>
     </form>
 
     <div class="summary-grid">
@@ -66,10 +66,10 @@
 
     @if (report.rows.length === 0) {
     <div class="placeholder">
-      Aucun resultat pour ces filtres.
+      No results for these filters.
     </div>
     }
   } @else {
-    <div class="placeholder">Chargement des rapports...</div>
+    <div class="placeholder">Loading reports...</div>
   }
 </section>

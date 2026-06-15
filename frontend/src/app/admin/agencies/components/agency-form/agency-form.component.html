@@ -1,51 +1,51 @@
 <section class="panel">
   <div class="page-header">
     <div>
-      <h2>{{ isEditMode ? 'Modifier agence' : 'Nouvelle agence' }}</h2>
-      <p>Renseignez les informations administratives de l agence.</p>
+      <h2>{{ isEditMode ? 'Edit agency' : 'New agency' }}</h2>
+      <p>Fill in the administrative information for the agency.</p>
     </div>
-    <a class="secondary-btn" routerLink="/admin/agencies">Retour</a>
+    <a class="secondary-btn" routerLink="/admin/agencies">Back</a>
   </div>
 
   @if (isLoading) {
-  <div class="placeholder">Chargement de l agence...</div>
+  <div class="placeholder">Loading agency...</div>
   }
 
   @if (!isLoading) {
   <form class="agency-form" [formGroup]="form" (ngSubmit)="submit()">
     <label>
-      <span>Nom</span>
+      <span>Name</span>
       <input type="text" formControlName="name" />
       @if (form.controls.name.touched && form.controls.name.invalid) {
-      <small>Nom obligatoire.</small>
+      <small>Name is required.</small>
       }
     </label>
 
     <label>
-      <span>Adresse</span>
+      <span>Address</span>
       <input type="text" formControlName="address" />
       @if (form.controls.address.touched && form.controls.address.invalid) {
-      <small>Adresse obligatoire.</small>
+      <small>Address is required.</small>
       }
     </label>
 
     <label class="checkbox-row">
       <input type="checkbox" formControlName="active" />
-      <span>Agence active</span>
+      <span>Active agency</span>
     </label>
 
     <label>
-      <span>Limite journaliere</span>
+      <span>Daily limit</span>
       <input type="number" min="0" formControlName="dailyLimit" />
       @if (form.controls.dailyLimit.touched && form.controls.dailyLimit.invalid) {
-      <small>Limite obligatoire et positive.</small>
+      <small>Daily limit is required and must be positive.</small>
       }
     </label>
 
     <label>
-      <span>Pays</span>
+      <span>Country</span>
       <select formControlName="countryId">
-        <option [ngValue]="0">Selectionner un pays</option>
+        <option [ngValue]="0">Select a country</option>
         @for (country of countries; track country.id) {
         <option [ngValue]="country.id">
           {{ country.name }}{{ country.isoCode ? ' - ' + country.isoCode : '' }}
@@ -58,11 +58,11 @@
     <section class="cash-registers-section">
       <div class="section-heading">
         <h3>Cash Registers</h3>
-        <p>La repartition utilise automatiquement la limite journaliere entre les caisses actives.</p>
+        <p>The distribution automatically uses the daily limit across active registers.</p>
       </div>
 
       @if (cashRegisterForms.controls.length === 0) {
-      <div class="placeholder">Aucune caisse associee.</div>
+      <div class="placeholder">No cash registers associated.</div>
       }
 
       @if (cashRegisterForms.controls.length > 0) {
@@ -70,8 +70,8 @@
         @for (cashRegister of cashRegisterForms.controls; track cashRegister.controls.id.value) {
         <div class="cash-register-row" [formGroup]="cashRegister">
           <div>
-            <strong>Caisse #{{ cashRegister.controls.id.value }}</strong>
-            <span>{{ cashRegister.controls.active.value ? 'Active' : 'Desactivee' }}</span>
+            <strong>Register #{{ cashRegister.controls.id.value }}</strong>
+            <span>{{ cashRegister.controls.active.value ? 'Active' : 'Inactive' }}</span>
           </div>
 
           <label class="checkbox-row">
@@ -82,7 +82,7 @@
           <label>
             <span>Agent</span>
             <select formControlName="agentCode">
-              <option value="">Aucun agent</option>
+              <option value="">No agent</option>
               @for (agent of agencyAgents; track agent.id) {
               <option [value]="agent.agentCode">
                 {{ formatAgent(agent) }}
@@ -102,9 +102,9 @@
     }
 
     <div class="actions">
-      <a class="secondary-btn" routerLink="/admin/agencies">Annuler</a>
+      <a class="secondary-btn" routerLink="/admin/agencies">Cancel</a>
       <button class="primary-btn" type="submit" [disabled]="isSubmitting">
-        {{ isSubmitting ? 'Enregistrement...' : 'Enregistrer' }}
+        {{ isSubmitting ? 'Saving...' : 'Save' }}
       </button>
     </div>
   </form>

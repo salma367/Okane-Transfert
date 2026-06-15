@@ -8,17 +8,17 @@
   </div>
 
   <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
-  <div *ngIf="error" class="alert alert-error">{{ error }}</div>
-  <div *ngIf="loading" class="alert alert-info">Chargement en cours...</div>
+  <div *ngIf="error"          class="alert alert-error">{{ error }}</div>
+  <div *ngIf="loading"        class="alert alert-info">Loading corridors...</div>
 
   <table class="data-table">
     <thead>
       <tr>
         <th>ID</th>
-        <th>De</th>
-        <th>Vers</th>
-        <th>Frais fixes</th>
-        <th>Statut</th>
+        <th>From</th>
+        <th>To</th>
+        <th>Fixed Cost</th>
+        <th>Status</th>
         <th>Actions</th>
       </tr>
     </thead>
@@ -30,12 +30,12 @@
         <td>{{ c.fixedCost }}</td>
         <td>
           <span [class.active]="c.active" [class.inactive]="!c.active">
-            {{ c.active ? 'Actif' : 'Inactif' }}
+            {{ c.active ? 'Active' : 'Inactive' }}
           </span>
         </td>
         <td>
           <button (click)="toggleActive(c)" class="primary-btn btn-create">
-            {{ c.active ? 'Désactiver' : 'Activer' }}
+            {{ c.active ? 'Disable' : 'Enable' }}
           </button>
         </td>
       </tr>

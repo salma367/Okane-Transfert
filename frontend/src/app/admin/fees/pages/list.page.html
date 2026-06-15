@@ -1,13 +1,13 @@
 <section class="panel">
   <div class="row">
-    <h2>Grilles tarifaires</h2>
-    <a class="primary-btn" routerLink="/admin/fees/create">Créer</a>
+    <h2>Fee grids</h2>
+    <a class="primary-btn" routerLink="/admin/fees/create">Create</a>
   </div>
 
   <div class="filter-row">
-    <label>Filtrer par corridor :</label>
+    <label>Filter by corridor:</label>
     <select [(ngModel)]="selectedCorridorId" (change)="onFilterChange()">
-      <option [ngValue]="null">Tous les corridors</option>
+      <option [ngValue]="null">All corridors</option>
       <option *ngFor="let corridor of corridors" [value]="corridor.id">
         {{ corridor.sourceCountryName }} → {{ corridor.destinationCountryName }}
       </option>
@@ -16,16 +16,16 @@
 
   <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
   <div *ngIf="error" class="alert alert-error">{{ error }}</div>
-  <div *ngIf="loading" class="alert alert-info">Chargement en cours...</div>
+  <div *ngIf="loading" class="alert alert-info">Loading...</div>
 
   <table class="data-table">
     <thead>
       <tr>
         <th>ID</th>
         <th>Corridor</th>
-        <th>Montants</th>
-        <th>Frais %</th>
-        <th>Statut</th>
+        <th>Amounts</th>
+        <th>Fee %</th>
+        <th>Status</th>
         <th>Actions</th>
       </tr>
     </thead>
@@ -37,12 +37,12 @@
         <td>{{ f.percentageFee }}</td>
         <td>
           <span [class.active]="f.active" [class.inactive]="!f.active">
-            {{ f.active ? 'Actif' : 'Inactif' }}
+            {{ f.active ? 'Active' : 'Inactive' }}
           </span>
         </td>
         <td>
-          <a [routerLink]="['/admin/fees', f.id, 'edit']" class="btn-edit">Modifier</a>
-          <button (click)="delete(f.id)" class="btn-delete">Supprimer</button>
+          <a [routerLink]="['/admin/fees', f.id, 'edit']" class="btn-edit">Edit</a>
+          <button (click)="delete(f.id)" class="btn-delete">Delete</button>
         </td>
       </tr>
     </tbody>

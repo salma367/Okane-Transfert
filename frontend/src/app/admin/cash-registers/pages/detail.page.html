@@ -38,17 +38,17 @@
 
     <div class="actions">
       @if (cashRegister.agencyActive === false) {
-        <div class="error">L'agence de cette caisse est inactive. Réactivation impossible.</div>
+        <div class="error">The agency of this cash register is inactive. Reactivation is not possible.</div>
       }
       @if (cashRegister.status === 'OPEN') {
         <button type="button" class="danger-btn" (click)="closeCashRegister()" [disabled]="isLoading">
-          {{ isLoading ? 'Fermeture...' : 'Fermer cette caisse' }}
+          {{ isLoading ? 'Closing...' : 'Close this register' }}
         </button>
       } @else {
         <button type="button" class="primary-btn" (click)="reopenCashRegister()"
           [disabled]="isLoading || cashRegister.agencyActive === false"
-          [title]="cashRegister.agencyActive === false ? 'Agence inactive : impossible de réouvrir' : ''">
-          {{ isLoading ? 'Réouverture...' : 'Réouvrir cette caisse' }}
+          [title]="cashRegister.agencyActive === false ? 'Inactive agency: cannot reopen' : ''">
+          {{ isLoading ? 'Reopening...' : 'Reopen this register' }}
         </button>
       }
     </div>

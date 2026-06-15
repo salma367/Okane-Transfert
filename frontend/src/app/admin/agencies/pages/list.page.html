@@ -1,6 +1,6 @@
 <section class="panel">
   <div class="row">
-    <h2>Agences</h2>
+    <h2>Agencies</h2>
   </div>
 
   @if (agencies$ | async; as agencies) {
@@ -8,12 +8,12 @@
     <thead>
       <tr>
         <th>ID</th>
-        <th>Nom</th>
-        <th>Adresse</th>
-        <th>Limite journaliere</th>
+        <th>Name</th>
+        <th>Address</th>
+        <th>Daily Limit</th>
         <th>Agents</th>
-        <th>Pays</th>
-        <th>Statut</th>
+        <th>Countries</th>
+        <th>Status</th>
       </tr>
     </thead>
     <tbody>
@@ -30,12 +30,12 @@
       }
       @if (agencies.length === 0) {
       <tr>
-        <td colspan="7" class="placeholder">Aucune agence trouvee.</td>
+        <td colspan="7" class="placeholder">No agencies found.</td>
       </tr>
       }
     </tbody>
   </table>
   } @else {
-    <div class="placeholder">Chargement des agences...</div>
+    <div class="placeholder">Loading agencies...</div>
   }
 </section>

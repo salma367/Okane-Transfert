@@ -2,13 +2,13 @@
   <div class="page-header">
     <div>
       <h2>Agents</h2>
-      <p>Gestion des agents et de leurs affectations.</p>
+      <p>Manage agents and their agency assignments.</p>
     </div>
-    <a class="primary-btn" routerLink="/admin/agents/new">Nouvel agent</a>
+    <a class="primary-btn" routerLink="/admin/agents/new">New agent</a>
   </div>
 
   <div class="toolbar">
-    <input type="search" [formControl]="searchControl" placeholder="Rechercher par nom ou email" />
+    <input type="search" [formControl]="searchControl" placeholder="Search by name or email" />
   </div>
 
   @if (errorMessage) {
@@ -21,11 +21,11 @@
       <tr>
         <th>ID</th>
         <th>Code</th>
-        <th>Nom</th>
+        <th>Name</th>
         <th>Email</th>
-        <th>Telephone</th>
-        <th>Agence</th>
-        <th>Statut</th>
+        <th>Phone</th>
+        <th>Agency</th>
+        <th>Status</th>
         <th>Actions</th>
       </tr>
     </thead>
@@ -40,30 +40,30 @@
         <td>{{ agent.agencyName || agent.agencyId || '-' }}</td>
         <td>
           <span class="status" [class.inactive]="!agent.status">
-            {{ agent.status ? 'Actif' : 'Inactif' }}
+            {{ agent.status ? 'Active' : 'Inactive' }}
           </span>
         </td>
         <td class="actions-cell">
-          <a class="link-btn" [routerLink]="['/admin/agents', agent.id]">Voir</a>
-          <a class="link-btn" [routerLink]="['/admin/agents/edit', agent.id]">Modifier</a>
+          <a class="link-btn" [routerLink]="['/admin/agents', agent.id]">View</a>
+          <a class="link-btn" [routerLink]="['/admin/agents/edit', agent.id]">Edit</a>
           <button class="link-btn" type="button"
             (click)="toggleStatus(agent)"
             [disabled]="!agent.status && agent.agencyActive === false"
-            [title]="!agent.status && agent.agencyActive === false ? 'Agence inactive' : ''">
-            {{ agent.status ? 'Desactiver' : 'Activer' }}
+            [title]="!agent.status && agent.agencyActive === false ? 'Inactive agency' : ''">
+            {{ agent.status ? 'Disable' : 'Enable' }}
           </button>
-          <button class="danger-btn" type="button" (click)="deleteAgent(agent)">Supprimer</button>
+          <button class="danger-btn" type="button" (click)="deleteAgent(agent)">Delete</button>
         </td>
       </tr>
       }
       @if (agents.length === 0) {
       <tr>
-        <td colspan="8" class="placeholder">Aucun agent trouve.</td>
+        <td colspan="8" class="placeholder">No agents found.</td>
       </tr>
       }
     </tbody>
   </table>
   } @else {
-    <div class="placeholder">Chargement des agents...</div>
+    <div class="placeholder">Loading agents...</div>
   }
 </section>

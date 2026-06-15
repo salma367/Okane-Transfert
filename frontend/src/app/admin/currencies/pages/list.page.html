@@ -1,15 +1,15 @@
 <section class="panel">
   <div class="row">
-    <h2>Monnaies</h2>
-    <a class="primary-btn" routerLink="/admin/currencies/create">Créer</a>
+    <h2>Currencies</h2>
+    <a class="primary-btn" routerLink="/admin/currencies/create">Create</a>
   </div>
 
   <table class="data-table">
     <thead>
       <tr>
         <th>Code</th>
-        <th>Nom</th>
-        <th>Actif</th>
+        <th>Name</th>
+        <th>Active</th>
         <th>Actions</th>
       </tr>
     </thead>
@@ -17,10 +17,10 @@
       <tr *ngFor="let cur of currencies">
         <td>{{ cur.code }}</td>
         <td>{{ cur.name }}</td>
-        <td>{{ cur.active ? 'Oui' : 'Non' }}</td>
+        <td>{{ cur.active ? 'Yes' : 'No' }}</td>
         <td>
-          <a [routerLink]="['/admin/currencies', cur.id, 'edit']" class="btn-edit">Modifier</a>
-          <button (click)="delete(cur.id)" class="btn-delete">Supprimer</button>
+          <a [routerLink]="['/admin/currencies', cur.id, 'edit']" class="btn-edit">Edit</a>
+          <button (click)="delete(cur.id)" class="btn-delete">Delete</button>
         </td>
       </tr>
     </tbody>

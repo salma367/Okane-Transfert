@@ -1,8 +1,8 @@
 @if (vm$ | async; as vm) {
   <div class="page-header">
     <div>
-      <h2>Dashboard admin</h2>
-      <p>Vue d'ensemble de l'activite Okane Transfert.</p>
+      <h2>Admin Dashboard</h2>
+      <p>Overview of Okane Transfert activity.</p>
     </div>
   </div>
 
@@ -27,14 +27,14 @@
 
   <div class="dashboard-grid">
     <div class="panel">
-      <h3>Transferts recents</h3>
+      <h3>Recent transfers</h3>
       <table>
         <thead>
           <tr>
             <th>Ref</th>
             <th>Client</th>
-            <th>Montant</th>
-            <th>Statut</th>
+            <th>Amount</th>
+            <th>Status</th>
           </tr>
         </thead>
         <tbody>
@@ -48,7 +48,7 @@
           }
           @if (vm.recentTransfers.length === 0) {
           <tr>
-            <td colspan="4" class="placeholder">Aucun transfert trouve.</td>
+            <td colspan="4" class="placeholder">No transfers found.</td>
           </tr>
           }
         </tbody>
@@ -56,7 +56,7 @@
     </div>
 
     <div class="panel">
-      <h3>Journal audit recent</h3>
+      <h3>Recent audit log</h3>
       <table>
         <thead>
           <tr>
@@ -75,7 +75,7 @@
           }
           @if (vm.recentAudits.length === 0) {
           <tr>
-            <td colspan="3" class="placeholder">Aucune entree audit trouvee.</td>
+            <td colspan="3" class="placeholder">No audit entries found.</td>
           </tr>
           }
         </tbody>
@@ -84,6 +84,6 @@
   </div>
 } @else {
   <div class="panel">
-    <div class="placeholder">Chargement du dashboard...</div>
+    <div class="placeholder">Loading dashboard...</div>
   </div>
 }
