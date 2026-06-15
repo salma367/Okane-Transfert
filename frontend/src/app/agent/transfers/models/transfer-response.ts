@@ -5,6 +5,7 @@ export interface TransferResponse {
   sentAmount: number;
   receivedAmount: number;
   cost: number;
+  appliedRate: number;
 
   sendingCurrency: string;
   receivedCurrency: string;

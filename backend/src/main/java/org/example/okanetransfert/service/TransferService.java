@@ -1,11 +1,14 @@
 package org.example.okanetransfert.service;
 
 import org.example.okanetransfert.dto.request.TransferRequestDTO;
+import org.example.okanetransfert.dto.response.TransferReceiptDTO;
 import org.example.okanetransfert.dto.response.TransferResponseDTO;
 
 import java.util.List;
 
 public interface TransferService {
+
+    TransferReceiptDTO getReceipt(String payoutCode);
 
     TransferResponseDTO createTransfer(TransferRequestDTO dto);
 

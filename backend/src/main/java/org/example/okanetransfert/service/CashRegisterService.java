@@ -165,6 +165,14 @@ public class CashRegisterService {
             throw new IllegalStateException("CashRegister is already open");
         }
 
+        if (cr.getAgency() != null && !cr.getAgency().isActive()) {
+            throw new IllegalStateException("Cannot reopen a cash register while its agency is inactive");
+        }
+
+        if (cr.getAgent() != null && Boolean.FALSE.equals(cr.getAgent().getStatus())) {
+            throw new IllegalStateException("Cannot reopen a cash register while its agent is inactive");
+        }
+
         cr.setClosed(false);
         cr.setClosingBalance(null);
         CashRegister saved = cashRegisterRepository.save(cr);
@@ -202,6 +210,7 @@ public class CashRegisterService {
 
         cashRegisters.stream()
                 .filter(CashRegister::isClosed)
+                .filter(cr -> cr.getAgency() != null && cr.getAgency().isActive())
                 .forEach(cashRegister -> {
                     cashRegister.setClosed(false);
                     cashRegister.setClosingBalance(null);

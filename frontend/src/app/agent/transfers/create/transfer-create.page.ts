@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
@@ -23,18 +23,64 @@ export class TransferCreatePage implements OnInit {
   corridors: Corridor[] = [];
 
   loading = false;
-
   successMessage = '';
   errorMessage = '';
 
   form: TransferRequest = this.getEmptyForm();
 
+  // Searchable dropdowns state
+  sendingSearch  = '';
+  receivingSearch = '';
+  sendingOpen    = false;
+  receivingOpen  = false;
+
+  get filteredSending(): Currency[] {
+    const t = this.sendingSearch.toLowerCase();
+    return t ? this.currencies.filter(c => c.code.toLowerCase().includes(t) || c.name?.toLowerCase().includes(t)) : this.currencies;
+  }
+
+  get filteredReceiving(): Currency[] {
+    const t = this.receivingSearch.toLowerCase();
+    return t ? this.currencies.filter(c => c.code.toLowerCase().includes(t) || c.name?.toLowerCase().includes(t)) : this.currencies;
+  }
+
+  labelOf(id: number | null): string {
+    const c = this.currencies.find(x => x.id === id);
+    return c ? `${c.code.toUpperCase()} — ${c.name}` : 'Select currency';
+  }
+
+  selectSending(c: Currency) {
+    this.form.sendingCurrencyId = c.id;
+    this.sendingSearch = '';
+    this.sendingOpen   = false;
+  }
+
+  selectReceiving(c: Currency) {
+    this.form.receivedCurrencyId = c.id;
+    this.receivingSearch = '';
+    this.receivingOpen   = false;
+  }
+
+  closeDropdowns() {
+    this.sendingOpen = false;
+    this.receivingOpen = false;
+  }
+
   constructor(
     private transferService: TransferService,
     private currencyService: CurrencyService,
     private corridorsService: CorridorsService,
-    private router: Router
+    private router: Router,
+    private elRef: ElementRef
   ) {}
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.elRef.nativeElement.contains(event.target)) {
+      this.sendingOpen = false;
+      this.receivingOpen = false;
+    }
+  }
 
   ngOnInit() {
     this.loadCurrencies();
@@ -90,7 +136,6 @@ export class TransferCreatePage implements OnInit {
       beneficiaryCin
     }).subscribe({
       next: (res) => {
-        this.successMessage = `Transfer created successfully. Payout Code: ${res.payoutCode}`;
         this.loading = false;
         this.router.navigate(['/agent/transfers/receipt', res.payoutCode], {
           queryParams: { created: 'true' }
@@ -99,7 +144,6 @@ export class TransferCreatePage implements OnInit {
       error: (err) => {
         this.loading = false;
         this.errorMessage = err.error?.message || 'Unexpected error occurred';
-        console.error(err);
       }
     });
   }

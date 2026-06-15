@@ -4,7 +4,10 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.okanetransfert.dto.request.CashRegisterRequestDTO;
 import org.example.okanetransfert.dto.response.CashRegisterResponseDTO;
+import org.example.okanetransfert.security.CustomUserDetails;
+import org.example.okanetransfert.service.AgentService;
 import org.example.okanetransfert.service.CashRegisterService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -16,6 +19,17 @@ import java.util.List;
 public class AgentCashRegisterController {
 
     private final CashRegisterService cashRegisterService;
+    private final AgentService agentService;
+
+    @GetMapping("/mine")
+    public List<CashRegisterResponseDTO> getMyCashRegisters(
+            @AuthenticationPrincipal CustomUserDetails currentUser
+    ) {
+        Long agentId = agentService.getCurrentAgentId(currentUser);
+        return cashRegisterService.findByAgentId(
+                agentService.getAgentById(agentId).getAgentCode()
+        );
+    }
 
     @PostMapping
     public CashRegisterResponseDTO createCashRegister(
@@ -51,6 +65,13 @@ public class AgentCashRegisterController {
             @PathVariable("id") Long id
     ) {
         return cashRegisterService.close(id);
+    }
+
+    @PatchMapping("/{id}/reopen")
+    public CashRegisterResponseDTO reopenCashRegister(
+            @PathVariable("id") Long id
+    ) {
+        return cashRegisterService.reopen(id);
     }
 
     @GetMapping("/{id}/balance")

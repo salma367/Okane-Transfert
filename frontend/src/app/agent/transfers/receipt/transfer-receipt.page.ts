@@ -82,6 +82,7 @@ export class TransferReceiptPage implements OnInit {
       `Sent Date: ${this.formatTransferDate(transfer.createdAt)}`,
       `Expiration Date: ${this.formatTransferDate(transfer.expiredAt)}`,
       `Sent Amount: ${transfer.sentAmount} ${transfer.sendingCurrency}`,
+      `Exchange Rate: 1 ${transfer.sendingCurrency.toUpperCase()} = ${transfer.appliedRate} ${transfer.receivedCurrency.toUpperCase()}`,
       `Fees: ${transfer.cost} ${transfer.sendingCurrency}`,
       `Received Amount: ${transfer.receivedAmount} ${transfer.receivedCurrency}`,
       `Corridor: ${transfer.corridorLabel || '-'}`

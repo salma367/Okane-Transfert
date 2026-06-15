@@ -1,7 +1,10 @@
 <section class="panel">
   <div class="row">
     <h2>Corridors</h2>
-    <a class="primary-btn btn-create" routerLink="/admin/corridors/create">Créer</a>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-neutral" (click)="loadCorridors()" [disabled]="loading">↺ Refresh</button>
+      <a class="primary-btn btn-create" routerLink="/admin/corridors/create">Create</a>
+    </div>
   </div>
 
   <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>

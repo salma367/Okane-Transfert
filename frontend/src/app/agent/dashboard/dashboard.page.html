@@ -1,23 +1,16 @@
 <div class="page-header">
-  <div>
-    <h2>Dashboard agent</h2>
-    <p>Bienvenue {{ name }} — Suivi des transferts, de la caisse et de l'activité du jour.</p>
-  </div>
+  <h2>Agent Dashboard</h2>
+  <p>Welcome {{ name }} — overview of today's transfers and cash activity.</p>
 </div>
 
-<!-- Loading -->
-<div class="loading-container" *ngIf="loading">
+<div *ngIf="loading" class="loading-wrap">
   <div class="spinner"></div>
-  <p>Chargement des données...</p>
+  <p>Loading dashboard...</p>
 </div>
 
-<!-- Error -->
-<div class="error-container" *ngIf="error">
-  <p class="error-message">{{ error }}</p>
-</div>
+<div *ngIf="error && !loading" class="alert alert-error">{{ error }}</div>
 
-<!-- Dashboard content -->
-<ng-container *ngIf="!loading && !error">
+<ng-container *ngIf="!loading">
   <div class="stats-grid">
     <div class="stat-card" *ngFor="let stat of stats">
       <span>{{ stat.label }}</span>
@@ -26,28 +19,25 @@
   </div>
 
   <div class="grid-two">
-    <section class="panel" id="transfers">
-      <h3>Derniers transferts</h3>
+    <section class="panel">
+      <h3 style="margin:0 0 14px">Recent Transfers</h3>
       <div class="transfer-row" *ngFor="let t of recentTransfers">
         <div>
           <strong>{{ t.payoutCode }}</strong>
-          <p>{{ t.senderName }} · {{ t.corridorLabel || 'Transfert' }}</p>
-          <small class="transfer-amount">{{ formatAmount(t.sentAmount) }}</small>
+          <p>{{ t.senderName }} · {{ t.corridorLabel || 'Transfer' }}</p>
+          <small>{{ t.sentAmount | number:'1.2-2' }} {{ t.sendingCurrency }}</small>
         </div>
-        <span [class]="getStatusClass(t.status)">{{ getStatusLabel(t.status) }}</span>
+        <span class="badge" [ngClass]="'badge-' + t.status.toLowerCase()">{{ t.status }}</span>
       </div>
-      <div class="empty-state" *ngIf="recentTransfers.length === 0">
-        <p>Aucun transfert pour le moment.</p>
-      </div>
+      <p *ngIf="recentTransfers.length === 0" class="state-msg">No transfers yet.</p>
     </section>
 
-    <section class="panel" id="cash">
-      <h3>Actions rapides</h3>
-      <a class="action-link" routerLink="/agent/transfers/create">Créer un transfert</a>
-      <a class="action-link" routerLink="/agent/transfers/receive">Recevoir un transfert</a>
-      <a class="action-link" routerLink="/agent/transfers/history">Voir l'historique</a>
-      <a class="action-link" routerLink="/agent/cash">Gestion de caisse</a>
-      <a class="action-link" routerLink="/agent/cash/close">Clôturer la caisse</a>
+    <section class="panel">
+      <h3 style="margin:0 0 14px">Quick Actions</h3>
+      <a class="action-link" routerLink="/agent/transfers/create">Create Transfer</a>
+      <a class="action-link" routerLink="/agent/transfers/receive">Pay Transfer</a>
+      <a class="action-link" routerLink="/agent/transfers/history">Transfer History</a>
+      <a class="action-link" routerLink="/agent/cash">Cash Register</a>
     </section>
   </div>
 </ng-container>

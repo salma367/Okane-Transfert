@@ -315,12 +315,7 @@ export const routes: Routes = [
               import('./agent/cash/cash-management.component')
                 .then(m => m.CashManagementComponent),
           },
-          {
-            path: 'close',
-            loadComponent: () =>
-              import('./agent/cash/close-cash.component')
-                .then(m => m.CloseCashComponent),
-          },
+
         ],
       },
     ],

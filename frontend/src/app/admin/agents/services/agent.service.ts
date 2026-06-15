@@ -15,6 +15,7 @@ export interface Agent {
   status: boolean;
   agentCode?: string;
   agencyName?: string;
+  agencyActive?: boolean;
 }
 
 export interface AgentRequest {
@@ -129,6 +130,7 @@ export class AgentService {
       status: Boolean(agent.status),
       agentCode: agent.agentCode,
       agencyName: agent.agencyName,
+      agencyActive: (agent as any).agencyActive,
     };
   }
 }
