@@ -118,6 +118,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/agents/**").hasAnyRole("AGENT", "ADMIN")
                         .requestMatchers("/api/clients/**").hasAnyRole("CLIENT", "ADMIN")
+                        .requestMatchers("/api/chatbot/**").hasRole("CLIENT")
                         .anyRequest().authenticated()
                 )
 

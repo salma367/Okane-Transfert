@@ -28,3 +28,8 @@ currency.sync.base-currencies=mad
 currency.sync.currencies-delay-ms=3600000
 currency.sync.rates-delay-ms=900000
 currency.sync.initial-delay-ms=30000
+
+GROQ_API_KEY=your_api_key_here
+groq.api.key=${GROQ_API_KEY}
+groq.api.url=https://api.groq.com/openai/v1/chat/completions
+groq.model=llama-3.3-70b-versatile
