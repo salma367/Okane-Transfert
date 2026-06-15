@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, NgZone, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -34,9 +34,7 @@ export class TransferListPage implements OnInit {
 
   constructor(
     private transferService: TransferService,
-    private router: Router,
-    private ngZone: NgZone,
-    private cdr: ChangeDetectorRef
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -51,12 +49,9 @@ export class TransferListPage implements OnInit {
       sent: this.transferService.getSentTransfers().pipe(timeout(5000), catchError(() => of([] as TransferResponse[]))),
       received: this.transferService.getReceivedTransfers().pipe(timeout(5000), catchError(() => of([] as TransferResponse[])))
     }).subscribe(({ sent, received }) => {
-      this.ngZone.run(() => {
-        this.sentTransfers = this.sortByNewest(sent, 'createdAt');
-        this.receivedTransfers = this.sortByNewest(received, 'paidAt');
-        this.loading = false;
-        this.cdr.detectChanges();
-      });
+      this.sentTransfers = this.sortByNewest(sent, 'createdAt');
+      this.receivedTransfers = this.sortByNewest(received, 'paidAt');
+      this.loading = false;
     });
   }
 
