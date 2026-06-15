@@ -37,10 +37,6 @@
       <strong>{{ balance | number:'1.2-2' }} €</strong>
     </div>
     <div class="card">
-      <span>Solde clôture</span>
-      <strong>{{ cashRegister.closingBalance != null ? (cashRegister.closingBalance | number:'1.2-2') + ' €' : '—' }}</strong>
-    </div>
-    <div class="card">
       <span>État</span>
       <strong [class]="isClosed ? 'badge closed' : 'badge open'">
         {{ isClosed ? 'Clôturée' : 'Ouverte' }}

@@ -82,7 +82,7 @@ public class AgentServiceImpl implements AgentService {
         }
 
         if (currentUser.getRole() != RoleUser.AGENT) {
-            throw new AccessDeniedException("Only clients can access this endpoint");
+            throw new AccessDeniedException("Only agents can access this endpoint");
         }
 
         return currentUser.getId();

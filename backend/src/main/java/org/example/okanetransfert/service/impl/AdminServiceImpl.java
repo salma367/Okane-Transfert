@@ -178,12 +178,11 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     public void activateUser(Long id) {
-        /*
-         * Reactivate the user account.
-         * We do not recreate refresh tokens here.
-         * The user must log in again to obtain a new session.
-         */
         User user = findUserOrThrow(id);
+
+        if (user instanceof Agent agent && agent.getAgency() != null && !agent.getAgency().isActive()) {
+            throw new IllegalStateException("Cannot activate an agent whose agency is inactive");
+        }
 
         user.setStatus(true);
 
@@ -246,6 +245,12 @@ public class AdminServiceImpl implements AdminService {
         }
 
         if (request.getStatus() != null) {
+            if (Boolean.TRUE.equals(request.getStatus())
+                    && user instanceof Agent agent
+                    && agent.getAgency() != null
+                    && !agent.getAgency().isActive()) {
+                throw new IllegalStateException("Cannot activate an agent whose agency is inactive");
+            }
             user.setStatus(request.getStatus());
         }
 

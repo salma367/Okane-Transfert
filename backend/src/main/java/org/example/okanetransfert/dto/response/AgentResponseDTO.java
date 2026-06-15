@@ -10,4 +10,5 @@ public class AgentResponseDTO extends UserResponseDTO {
     private String agentCode;
     private Long agencyId;
     private String agencyName;
+    private Boolean agencyActive;
 }

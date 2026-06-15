@@ -24,7 +24,7 @@
     <label>
       <span>Sending Currency</span>
       <div class="currency-select">
-        <button type="button" class="cs-trigger" (click)="sendingOpen = !sendingOpen" (blur)="closeDropdowns()">
+        <button type="button" class="cs-trigger" (click)="sendingOpen = !sendingOpen">
           {{ labelOf(form.sendingCurrencyId) }}
           <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
         </button>
@@ -47,7 +47,7 @@
     <label>
       <span>Receiving Currency</span>
       <div class="currency-select">
-        <button type="button" class="cs-trigger" (click)="receivingOpen = !receivingOpen" (blur)="closeDropdowns()">
+        <button type="button" class="cs-trigger" (click)="receivingOpen = !receivingOpen">
           {{ labelOf(form.receivedCurrencyId) }}
           <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
         </button>

@@ -151,26 +151,22 @@ public class AgencyServiceImpl implements AgencyService {
         Agency agency = agencyRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Agency not found with id: " + id));
         agency.setActive(true);
+        agencyRepository.save(agency);
 
-        // Reactivate all agents of this agency
-        if (agency.getAgents() != null) {
-            for (Agent agent : agency.getAgents()) {
-                agent.setStatus(true);
-            }
-            agentRepository.saveAll(agency.getAgents());
-        }
-
-        // Reopen all cash registers of this agency and redistribute the daily limit
+        // Reopen cash registers only for active agents of this agency
         List<CashRegister> agencyCashRegisters = cashRegisterRepository.findAllByAgency_Id(agency.getId());
         for (CashRegister cr : agencyCashRegisters) {
-            cr.setClosed(false);
+            if (cr.getAgent() != null && Boolean.TRUE.equals(cr.getAgent().getStatus())) {
+                cr.setClosed(false);
+                cr.setClosingBalance(null);
+            }
         }
         if (!agencyCashRegisters.isEmpty()) {
             cashRegisterRepository.saveAll(agencyCashRegisters);
         }
         redistributeCashRegisters(agency);
 
-        return AgencyMapper.toDTO(agencyRepository.save(agency));
+        return AgencyMapper.toDTO(agencyRepository.findById(agency.getId()).orElse(agency));
     }
 
     @Override
@@ -188,7 +184,7 @@ public class AgencyServiceImpl implements AgencyService {
             agentRepository.saveAll(agency.getAgents());
         }
 
-        // Close all cash registers of this agency and redistribute the daily limit
+        // Close all cash registers of this agency
         List<CashRegister> agencyCashRegisters = cashRegisterRepository.findAllByAgency_Id(agency.getId());
         for (CashRegister cr : agencyCashRegisters) {
             cr.setClosed(true);

@@ -51,6 +51,7 @@ public class UserMapper {
         if (agent.getAgency() != null) {
             dto.setAgencyId(agent.getAgency().getId());
             dto.setAgencyName(agent.getAgency().getName());
+            dto.setAgencyActive(agent.getAgency().isActive());
         }
 
         return dto;

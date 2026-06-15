@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
@@ -62,19 +62,25 @@ export class TransferCreatePage implements OnInit {
   }
 
   closeDropdowns() {
-    // small delay so mousedown on list item fires before blur closes the dropdown
-    setTimeout(() => {
-      this.sendingOpen   = false;
-      this.receivingOpen = false;
-    }, 150);
+    this.sendingOpen = false;
+    this.receivingOpen = false;
   }
 
   constructor(
     private transferService: TransferService,
     private currencyService: CurrencyService,
     private corridorsService: CorridorsService,
-    private router: Router
+    private router: Router,
+    private elRef: ElementRef
   ) {}
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.elRef.nativeElement.contains(event.target)) {
+      this.sendingOpen = false;
+      this.receivingOpen = false;
+    }
+  }
 
   ngOnInit() {
     this.loadCurrencies();
