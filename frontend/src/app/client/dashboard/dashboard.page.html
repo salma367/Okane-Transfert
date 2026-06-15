@@ -34,19 +34,21 @@
   <section class="panel">
     <h3>Derniers transferts</h3>
 
-    <div *ngFor="let t of lastTransfers" class="transfer-row">
+    @for (t of lastTransfers; track t.id || t.payoutCode || $index) {
+      <div class="transfer-row">
 
-      <div>
-        <strong>{{ t.payoutCode }}</strong>
-        <p>{{ t.status }}</p>
+        <div>
+          <strong>{{ t.payoutCode }}</strong>
+          <p>{{ t.status }}</p>
+        </div>
+
+        <span [class.ok]="t.status === 'PAID'"
+              [class.wait]="t.status !== 'PAID'">
+          {{ t.status }}
+        </span>
+
       </div>
-
-      <span [class.ok]="t.status === 'PAID'"
-            [class.wait]="t.status !== 'PAID'">
-        {{ t.status }}
-      </span>
-
-    </div>
+    }
 
   </section>
 

@@ -2,13 +2,15 @@
 
   <h2>Transferts envoyés</h2>
 
-  <div *ngFor="let t of sentTransfers" class="row">
-    <div>
-      <strong>{{ t.payoutCode }}</strong>
-      <p>{{ t.sourceCountry }} → {{ t.destinationCountry }}</p>
+  @for (t of sentTransfers; track t.id || t.payoutCode || $index) {
+    <div class="row">
+      <div>
+        <strong>{{ t.payoutCode }}</strong>
+        <p>{{ t.sourceCountry }} → {{ t.destinationCountry }}</p>
+      </div>
+      <span>{{ t.status }}</span>
     </div>
-    <span>{{ t.status }}</span>
-  </div>
+  }
 
 </div>
 
@@ -17,12 +19,14 @@
 
   <h2>Transferts reçus</h2>
 
-  <div *ngFor="let t of receivedTransfers" class="row">
-    <div>
-      <strong>{{ t.payoutCode }}</strong>
-      <p>{{ t.sourceCountry }} → {{ t.destinationCountry }}</p>
+  @for (t of receivedTransfers; track t.id || t.payoutCode || $index) {
+    <div class="row">
+      <div>
+        <strong>{{ t.payoutCode }}</strong>
+        <p>{{ t.sourceCountry }} → {{ t.destinationCountry }}</p>
+      </div>
+      <span>{{ t.status }}</span>
     </div>
-    <span>{{ t.status }}</span>
-  </div>
+  }
 
 </div>
