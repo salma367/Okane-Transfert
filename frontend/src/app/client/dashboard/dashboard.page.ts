@@ -3,11 +3,12 @@ import { Component, OnInit } from '@angular/core';
 import { ClientsService } from '../services/clients.service';
 import { NotificationsService } from '../services/notification.service';
 import { Router } from '@angular/router';
+import { ChatbotComponent } from '../chatbot/chatbot.component';
 
 @Component({
 	selector: 'app-client-dashboard-page',
 	standalone: true,
-	imports: [CommonModule],
+	imports: [CommonModule, ChatbotComponent],
 	templateUrl: './dashboard.page.html',
 	styleUrl: './dashboard.page.css'
 })
