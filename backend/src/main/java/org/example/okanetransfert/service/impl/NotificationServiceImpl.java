@@ -4,6 +4,7 @@ import org.example.okanetransfert.dto.request.NotificationRequestDTO;
 import org.example.okanetransfert.dto.response.NotificationResponseDTO;
 import org.example.okanetransfert.entity.*;
 import org.example.okanetransfert.repository.*;
+import org.example.okanetransfert.security.CustomUserDetails;
 import org.example.okanetransfert.mapper.NotificationMapper;
 import org.example.okanetransfert.service.NotificationService;
 
@@ -54,4 +55,21 @@ public class NotificationServiceImpl implements NotificationService {
                 .map(NotificationMapper::toDTO)
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public List<NotificationResponseDTO> getNotificationsByUser(CustomUserDetails currentUser) {
+        // Option 1: Via les transferts de l'utilisateur
+        return repo.findAll()
+                .stream()
+                .filter(n -> {
+                    Transfer t = n.getTransfer();
+                    return t != null && (
+                        t.getSender().getId().equals(currentUser.getId()) ||
+                        t.getBeneficiary().getId().equals(currentUser.getId())
+                    );
+                })
+                .map(NotificationMapper::toDTO)
+                .collect(Collectors.toList());
+    }
+
 }

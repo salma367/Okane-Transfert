@@ -4,10 +4,13 @@ import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import jakarta.validation.Valid;
 import org.example.okanetransfert.dto.request.NotificationRequestDTO;
 import org.example.okanetransfert.dto.response.NotificationResponseDTO;
+import org.example.okanetransfert.security.CustomUserDetails;
 import org.example.okanetransfert.service.NotificationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+
 
 import java.util.List;
 
@@ -42,4 +45,14 @@ public class NotificationController {
                 notificationService.getByTransfer(transferId)
         );
     }
+
+    @GetMapping("/me")
+    public ResponseEntity<List<NotificationResponseDTO>> getMyNotifications(
+            @AuthenticationPrincipal CustomUserDetails currentUser
+    ) {
+        return ResponseEntity.ok(
+                notificationService.getNotificationsByUser(currentUser)
+        );
+    }
+
 }

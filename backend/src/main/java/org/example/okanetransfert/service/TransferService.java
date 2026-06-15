@@ -26,4 +26,7 @@ public interface TransferService {
     List<TransferResponseDTO> getAgentTransfers();
 
     List<TransferResponseDTO> getClientTransfers();
+
+    List<TransferResponseDTO> getAllByBeneficiaryCin(String beneficiaryCin);
+
 }

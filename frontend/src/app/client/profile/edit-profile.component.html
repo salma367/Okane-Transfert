@@ -1,12 +1,22 @@
 <div class="panel">
   <h2>Mon profil</h2>
+
   <label>
-    <span>Nom complet</span>
-    <input type="text" value="Client Demo" />
+    <span>Prénom</span>
+    <input type="text" [(ngModel)]="profile.fname" />
   </label>
+
+  <label>
+    <span>Nom</span>
+    <input type="text" [(ngModel)]="profile.lname" />
+  </label>
+
   <label>
     <span>Email</span>
-    <input type="email" value="client@example.com" />
+    <input type="email" [(ngModel)]="profile.email"  />
   </label>
-  <button type="button">Enregistrer</button>
+
+  <button type="button" (click)="save()" class="action-button primary">
+    Enregistrer
+  </button>
 </div>

@@ -52,6 +52,9 @@ public class ClientTransferController {
         return transferService.getPaidByBeneficiaryCin(clientCin);
     }
 
+
+
+
     /*
      * Client views transfer by payout code.
      *

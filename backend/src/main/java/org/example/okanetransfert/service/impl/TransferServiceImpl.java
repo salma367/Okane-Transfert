@@ -250,6 +250,17 @@ public class TransferServiceImpl implements TransferService {
                 .toList();
     }
 
+    @Override
+    public List<TransferResponseDTO> getAllByBeneficiaryCin(String beneficiaryCin) {
+        return transferRepository
+                .findByBeneficiary_CinIgnoreCase(beneficiaryCin)
+                .stream()
+                .peek(this::refreshExpiration)
+                .map(TransferMapper::toDTO)
+                .toList();
+        }
+
+
     // To get Agent's transfers
     @Override
     public List<TransferResponseDTO> getAgentTransfers() {
@@ -279,4 +290,6 @@ public class TransferServiceImpl implements TransferService {
             transfer.expire();
         }
     }
+
+    
 }
