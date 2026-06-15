@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, NgZone, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -27,18 +27,14 @@ export class TransferHistoryPage implements OnInit {
   errorMessage = '';
 
   readonly statusOptions: { value: TransferStatus; label: string }[] = [
-    { value: 'ALL', label: 'Tous' },
-    { value: 'PENDING', label: 'En attente' },
-    { value: 'PAID', label: 'Validé' },
-    { value: 'EXPIRED', label: 'Expiré' },
-    { value: 'CANCELED', label: 'Annulé' },
+    { value: 'ALL',      label: 'All' },
+    { value: 'PENDING',  label: 'Pending' },
+    { value: 'PAID',     label: 'Paid' },
+    { value: 'EXPIRED',  label: 'Expired' },
+    { value: 'CANCELED', label: 'Canceled' },
   ];
 
-  constructor(
-    private transferService: TransferService,
-    private ngZone: NgZone,
-    private cdr: ChangeDetectorRef
-  ) {}
+  constructor(private transferService: TransferService) {}
 
   ngOnInit(): void {
     this.loadTransfers();
@@ -49,23 +45,11 @@ export class TransferHistoryPage implements OnInit {
     this.errorMessage = '';
 
     this.transferService.getAgentTransfers().pipe(
-      timeout(5000),
+      timeout(8000),
       catchError(() => of([] as TransferResponse[]))
-    ).subscribe({
-      next: (data) => {
-        this.ngZone.run(() => {
-          this.transfers = this.sortByNewest(data);
-          this.loading = false;
-          this.cdr.detectChanges();
-        });
-      },
-      error: () => {
-        this.ngZone.run(() => {
-          this.errorMessage = 'Unable to load transfers';
-          this.loading = false;
-          this.cdr.detectChanges();
-        });
-      }
+    ).subscribe(data => {
+      this.transfers = this.sortByNewest(data);
+      this.loading = false;
     });
   }
 

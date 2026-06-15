@@ -1,28 +1,30 @@
 <section class="panel">
-
-  <div class="header">
+  <div class="panel-header">
     <h2>Create Transfer</h2>
   </div>
 
+  <div *ngIf="errorMessage"   class="alert alert-error">{{ errorMessage }}</div>
+  <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+
   <div class="form-grid">
 
-    <label>
-      <span>Sender CIN</span>
+    <div class="field">
+      <label>Sender CIN</label>
       <input type="text" [(ngModel)]="form.senderCin" placeholder="Enter sender CIN">
-    </label>
+    </div>
 
-    <label>
-      <span>Beneficiary CIN</span>
+    <div class="field">
+      <label>Beneficiary CIN</label>
       <input type="text" [(ngModel)]="form.beneficiaryCin" placeholder="Enter beneficiary CIN">
-    </label>
+    </div>
 
-    <label>
-      <span>Amount</span>
-      <input type="number" [(ngModel)]="form.sentAmount">
-    </label>
+    <div class="field">
+      <label>Amount</label>
+      <input type="number" [(ngModel)]="form.sentAmount" placeholder="0.00" min="0">
+    </div>
 
-    <label>
-      <span>Sending Currency</span>
+    <div class="field">
+      <label>Sending Currency</label>
       <div class="currency-select">
         <button type="button" class="cs-trigger" (click)="sendingOpen = !sendingOpen">
           {{ labelOf(form.sendingCurrencyId) }}
@@ -42,10 +44,10 @@
           </div>
         }
       </div>
-    </label>
+    </div>
 
-    <label>
-      <span>Receiving Currency</span>
+    <div class="field">
+      <label>Receiving Currency</label>
       <div class="currency-select">
         <button type="button" class="cs-trigger" (click)="receivingOpen = !receivingOpen">
           {{ labelOf(form.receivedCurrencyId) }}
@@ -65,40 +67,33 @@
           </div>
         }
       </div>
-    </label>
+    </div>
 
-    <label>
-      <span>Corridor</span>
+    <div class="field">
+      <label>Corridor</label>
       <select [(ngModel)]="form.corridorId">
-        <option [ngValue]="0" disabled>Select corridor</option>
+        <option [ngValue]="null" disabled>Select corridor</option>
         @for (corridor of corridors; track corridor.id) {
           <option [ngValue]="corridor.id">
-            {{ corridor.sourceCountryName }} -> {{ corridor.destinationCountryName }}
+            {{ corridor.sourceCountryName }} → {{ corridor.destinationCountryName }}
           </option>
         }
       </select>
-    </label>
+    </div>
 
-    <label>
-      <span>Payout Method</span>
+    <div class="field">
+      <label>Payout Method</label>
       <select [(ngModel)]="form.payoutMethod">
-        <option value="CASH">CASH</option>
-        <option value="MOBILE_MONEY">MOBILE MONEY</option>
+        <option value="CASH">Cash</option>
+        <option value="MOBILE_MONEY">Mobile Money</option>
       </select>
-    </label>
+    </div>
 
   </div>
 
-  <button (click)="submit()" [disabled]="loading">
-    {{ loading ? 'Creating...' : 'Create Transfer' }}
-  </button>
-
-  @if (successMessage) {
-    <p class="success">{{ successMessage }}</p>
-  }
-
-  @if (errorMessage) {
-    <p class="error">{{ errorMessage }}</p>
-  }
-
+  <div class="submit-row">
+    <button class="btn btn-primary" (click)="submit()" [disabled]="loading">
+      {{ loading ? 'Creating...' : 'Create Transfer' }}
+    </button>
+  </div>
 </section>

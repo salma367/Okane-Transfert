@@ -1,45 +1,46 @@
 <section class="panel">
-  <div class="header">
+  <div class="panel-header">
     <div>
-      <h2>Gestion de caisse</h2>
-      <p>Solde et état de votre caisse.</p>
+      <h2>Cash Register</h2>
+      <p>Balance and status of your cash register.</p>
     </div>
     <div class="actions" *ngIf="cashRegister && !loading">
-      <button class="btn close-btn"
-              (click)="closeCash()"
-              [disabled]="isClosed || actionLoading">
-        {{ actionLoading && isClosed ? '...' : 'Clôturer' }}
+      <button class="btn btn-danger"  (click)="closeCash()" [disabled]="isClosed  || actionLoading">
+        {{ actionLoading && !isClosed ? '...' : 'Close Register' }}
       </button>
-      <button class="btn open-btn"
-              (click)="openCash()"
-              [disabled]="!isClosed || actionLoading">
-        {{ actionLoading && !isClosed ? '...' : 'Ouvrir' }}
+      <button class="btn btn-success" (click)="openCash()"  [disabled]="!isClosed || actionLoading">
+        {{ actionLoading && isClosed  ? '...' : 'Open Register' }}
       </button>
     </div>
   </div>
 
-  <div *ngIf="successMessage" class="alert success">{{ successMessage }}</div>
-  <div *ngIf="errorMessage"   class="alert error">{{ errorMessage }}</div>
+  <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+  <div *ngIf="errorMessage"   class="alert alert-error">{{ errorMessage }}</div>
 
-  <div *ngIf="loading" class="state-msg">Chargement…</div>
+  <div *ngIf="loading" class="loading-wrap">
+    <div class="spinner"></div>
+    <p>Loading cash register...</p>
+  </div>
 
   <div *ngIf="!loading && !cashRegister && !errorMessage" class="state-msg">
-    Aucune caisse trouvée pour votre compte.
+    No cash register found for your account.
   </div>
 
   <div class="summary" *ngIf="!loading && cashRegister">
     <div class="card">
-      <span>Solde initial</span>
-      <strong>{{ cashRegister.openingBalance | number:'1.2-2' }} €</strong>
+      <span>Opening Balance</span>
+      <strong>{{ cashRegister.openingBalance | number:'1.2-2' }}</strong>
     </div>
     <div class="card highlight">
-      <span>Solde actuel</span>
-      <strong>{{ balance | number:'1.2-2' }} €</strong>
+      <span>Current Balance</span>
+      <strong>{{ balance | number:'1.2-2' }}</strong>
     </div>
     <div class="card">
-      <span>État</span>
-      <strong [class]="isClosed ? 'badge closed' : 'badge open'">
-        {{ isClosed ? 'Clôturée' : 'Ouverte' }}
+      <span>Status</span>
+      <strong>
+        <span [class]="isClosed ? 'badge badge-closed' : 'badge badge-open'">
+          {{ isClosed ? 'Closed' : 'Open' }}
+        </span>
       </strong>
     </div>
   </div>

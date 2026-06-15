@@ -32,6 +32,20 @@ public class CorridorController {
         return corridorService.getAllCorridors();
     }
 
+    @PutMapping("/{id}")
+    public CorridorResponseDTO update(
+            @PathVariable("id") Long id,
+            @RequestBody CorridorRequestDTO dto) {
+        return corridorService.updateCorridor(id, dto);
+    }
+
+    @PatchMapping("/{id}/status")
+    public CorridorResponseDTO toggleStatus(
+            @PathVariable("id") Long id,
+            @RequestBody java.util.Map<String, Boolean> body) {
+        return corridorService.toggleActive(id, Boolean.TRUE.equals(body.get("active")));
+    }
+
     @DeleteMapping("/{id}")
     public void delete(@PathVariable("id") Long id) {
         corridorService.deleteCorridor(id);
