@@ -13,6 +13,7 @@ export interface CashRegister {
   agentName: string;
   agencyId?: number;
   agencyName: string;
+  agencyActive?: boolean;
   status: CashRegisterStatus;
   openingBalance: number;
   currentBalance: number;
@@ -162,6 +163,7 @@ export class CashRegisterService {
       agentName,
       agencyId: cashRegister.agencyId || agency?.id,
       agencyName: cashRegister.agencyName || agency?.name || '-',
+      agencyActive: (agency as any)?.active,
       status: this.normalizeStatus(cashRegister.status, cashRegister.closed),
       openingBalance: Number(cashRegister.openingBalance || 0),
       currentBalance: this.resolveBalance(cashRegister),

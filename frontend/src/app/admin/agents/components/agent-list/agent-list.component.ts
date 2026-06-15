@@ -68,6 +68,11 @@ export class AgentListComponent implements OnInit {
   }
 
   toggleStatus(agent: Agent): void {
+    if (!agent.status && agent.agencyActive === false) {
+      this.errorMessage = `Impossible d'activer l'agent ${agent.firstName} ${agent.lastName} : son agence est inactive.`;
+      return;
+    }
+
     const request$ = agent.status
       ? this.agentService.deactivate(agent.id)
       : this.agentService.activate(agent.id);

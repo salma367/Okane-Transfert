@@ -46,7 +46,10 @@
         <td class="actions-cell">
           <a class="link-btn" [routerLink]="['/admin/agents', agent.id]">Voir</a>
           <a class="link-btn" [routerLink]="['/admin/agents/edit', agent.id]">Modifier</a>
-          <button class="link-btn" type="button" (click)="toggleStatus(agent)">
+          <button class="link-btn" type="button"
+            (click)="toggleStatus(agent)"
+            [disabled]="!agent.status && agent.agencyActive === false"
+            [title]="!agent.status && agent.agencyActive === false ? 'Agence inactive' : ''">
             {{ agent.status ? 'Desactiver' : 'Activer' }}
           </button>
           <button class="danger-btn" type="button" (click)="deleteAgent(agent)">Supprimer</button>
