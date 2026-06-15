@@ -3,6 +3,7 @@ package org.example.okanetransfert.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.okanetransfert.dto.request.TransferRequestDTO;
+import org.example.okanetransfert.dto.response.TransferReceiptDTO;
 import org.example.okanetransfert.dto.response.TransferResponseDTO;
 import org.example.okanetransfert.service.TransferService;
 import org.springframework.web.bind.annotation.*;
@@ -16,6 +17,13 @@ public class AgentTransferController {
 
     private final TransferService transferService;
     // agent create the transfert , later in transfert service the agent id should be filled automatically by the one creating the transfert
+
+    @GetMapping("/{payoutCode}/receipt")
+    public TransferReceiptDTO getReceipt(
+            @PathVariable String payoutCode
+    ) {
+        return transferService.getReceipt(payoutCode);
+    }
 
     @PostMapping
     public TransferResponseDTO createTransfer(

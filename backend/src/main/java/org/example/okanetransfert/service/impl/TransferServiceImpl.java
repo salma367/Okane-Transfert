@@ -2,11 +2,13 @@ package org.example.okanetransfert.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.example.okanetransfert.dto.request.TransferRequestDTO;
+import org.example.okanetransfert.dto.response.TransferReceiptDTO;
 import org.example.okanetransfert.dto.response.TransferResponseDTO;
 import org.example.okanetransfert.entity.*;
 import org.example.okanetransfert.enums.TransferStatus;
 import org.example.okanetransfert.mapper.TransferMapper;
 import org.example.okanetransfert.repository.*;
+import org.example.okanetransfert.service.ExchangeRateService;
 import org.example.okanetransfert.service.TransferService;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -29,6 +31,31 @@ public class TransferServiceImpl implements TransferService {
     private final CurrencyRepository currencyRepository;
     private final PricingGridRepository pricingGridRepository;
     private final CorridorRepository corridorRepository;
+    private final ExchangeRateService exchangeRateService;
+
+    @Override
+    public TransferReceiptDTO getReceipt(String payoutCode) {
+        Transfer t = transferRepository.findByPayoutCode(payoutCode)
+                .orElseThrow(() -> new RuntimeException("Payout code introuvable."));
+
+        return TransferReceiptDTO.builder()
+                .payoutCode(t.getPayoutCode())
+                .senderName(t.getSender().getFirstName() + " " + t.getSender().getLastName())
+                .senderCin(t.getSender().getCin())
+                .beneficiaryName(t.getBeneficiary().getFirstName() + " " + t.getBeneficiary().getLastName())
+                .beneficiaryCin(t.getBeneficiary().getCin())
+                .sentAmount(t.getSentAmount())
+                .sendingCurrency(t.getSendingCurrency().getCode())
+                .appliedRate(t.getAppliedRate())
+                .receivedAmount(t.getReceivedAmount())
+                .receivedCurrency(t.getReceivedCurrency().getCode())
+                .cost(t.getCost())
+                .createdAt(t.getCreatedAt())
+                .paidAt(t.getPaidAt())
+                .agentName(t.getAgent().getFirstName() + " " + t.getAgent().getLastName())
+                .corridorLabel(TransferMapper.buildCorridorLabelPublic(t))
+                .build();
+    }
 
     @Override
     public TransferResponseDTO createTransfer(TransferRequestDTO dto) {
@@ -82,11 +109,15 @@ public class TransferServiceImpl implements TransferService {
                 )
                 .orElseThrow(() -> new RuntimeException("No pricing grid found for this corridor and amount"));
 
-        // BUSINESS LOGIC
-        double cost = dto.getSentAmount() * grid.getPercentageFee() / 100;
+        // EXCHANGE RATE — fetch & freeze at submission time
+        double appliedRate = exchangeRateService.getRate(
+                sendingCurrency.getCode(),
+                receivedCurrency.getCode()
+        );
 
-        //this logic could be changed
-        double receivedAmount = dto.getSentAmount() - cost;
+        // BUSINESS LOGIC
+        double cost = corridor.getFixedCost() + dto.getSentAmount() * grid.getPercentageFee() / 100;
+        double receivedAmount = (dto.getSentAmount() - cost) * appliedRate;
 
         if (receivedAmount <= 0) {
             throw new RuntimeException("Received amount must be greater than 0");
@@ -103,6 +134,7 @@ public class TransferServiceImpl implements TransferService {
                 .sentAmount(dto.getSentAmount())
                 .cost(cost)
                 .receivedAmount(receivedAmount)
+                .appliedRate(appliedRate)
                 .payoutMethod(dto.getPayoutMethod())
                 .status(TransferStatus.PENDING)
                 .expiredAt(LocalDateTime.now().plusMonths(1))

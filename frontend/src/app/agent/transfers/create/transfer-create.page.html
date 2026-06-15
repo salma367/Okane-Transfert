@@ -23,22 +23,48 @@
 
     <label>
       <span>Sending Currency</span>
-      <select [(ngModel)]="form.sendingCurrencyId">
-        <option [ngValue]="0" disabled>Select currency</option>
-        @for (currency of currencies; track currency.id) {
-          <option [ngValue]="currency.id">{{ currency.code }}</option>
+      <div class="currency-select">
+        <button type="button" class="cs-trigger" (click)="sendingOpen = !sendingOpen" (blur)="closeDropdowns()">
+          {{ labelOf(form.sendingCurrencyId) }}
+          <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+        </button>
+        @if (sendingOpen) {
+          <div class="cs-dropdown">
+            <input class="cs-search" type="text" [(ngModel)]="sendingSearch" placeholder="Search...">
+            <ul>
+              @for (c of filteredSending; track c.id) {
+                <li (mousedown)="selectSending(c)" [class.selected]="form.sendingCurrencyId === c.id">
+                  <strong>{{ c.code.toUpperCase() }}</strong> {{ c.name }}
+                </li>
+              }
+              @empty { <li class="no-result">No results</li> }
+            </ul>
+          </div>
         }
-      </select>
+      </div>
     </label>
 
     <label>
       <span>Receiving Currency</span>
-      <select [(ngModel)]="form.receivedCurrencyId">
-        <option [ngValue]="0" disabled>Select currency</option>
-        @for (currency of currencies; track currency.id) {
-          <option [ngValue]="currency.id">{{ currency.code }}</option>
+      <div class="currency-select">
+        <button type="button" class="cs-trigger" (click)="receivingOpen = !receivingOpen" (blur)="closeDropdowns()">
+          {{ labelOf(form.receivedCurrencyId) }}
+          <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+        </button>
+        @if (receivingOpen) {
+          <div class="cs-dropdown">
+            <input class="cs-search" type="text" [(ngModel)]="receivingSearch" placeholder="Search...">
+            <ul>
+              @for (c of filteredReceiving; track c.id) {
+                <li (mousedown)="selectReceiving(c)" [class.selected]="form.receivedCurrencyId === c.id">
+                  <strong>{{ c.code.toUpperCase() }}</strong> {{ c.name }}
+                </li>
+              }
+              @empty { <li class="no-result">No results</li> }
+            </ul>
+          </div>
         }
-      </select>
+      </div>
     </label>
 
     <label>

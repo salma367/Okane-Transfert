@@ -89,6 +89,9 @@ public class Transfer {
     @JoinColumn(name = "charge_response_id")
     private ChargeResponse chargeResponse;
 
+    @Column(nullable = false)
+    private double appliedRate;
+
     @OneToMany(mappedBy="transfer", cascade=CascadeType.ALL)
     private List<Notification> notifications;
 

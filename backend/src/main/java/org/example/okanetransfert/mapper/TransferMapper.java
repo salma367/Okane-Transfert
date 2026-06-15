@@ -15,6 +15,7 @@ public class TransferMapper {
                 .sentAmount(transfer.getSentAmount())
                 .receivedAmount(transfer.getReceivedAmount())
                 .cost(transfer.getCost())
+                .appliedRate(transfer.getAppliedRate())
                 .status(transfer.getStatus())
                 .payoutMethod(transfer.getPayoutMethod())
                 .createdAt(transfer.getCreatedAt())
@@ -62,6 +63,10 @@ public class TransferMapper {
                 .corridorLabel(buildCorridorLabel(transfer))
 
                 .build();
+    }
+
+    public static String buildCorridorLabelPublic(Transfer transfer) {
+        return buildCorridorLabel(transfer);
     }
 
     private static String buildCorridorLabel(Transfer transfer) {

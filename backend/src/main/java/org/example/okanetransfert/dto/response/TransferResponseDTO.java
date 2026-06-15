@@ -19,6 +19,7 @@ public class TransferResponseDTO {
     private double sentAmount;
     private double receivedAmount;
     private double cost;
+    private double appliedRate;
 
     private String sendingCurrency;
     private String receivedCurrency;

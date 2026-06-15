@@ -42,6 +42,11 @@
       </div>
 
       <div>
+        <span>Exchange Rate</span>
+        <strong>1 {{ transfer.sendingCurrency | uppercase }} = {{ transfer.appliedRate }} {{ transfer.receivedCurrency | uppercase }}</strong>
+      </div>
+
+      <div>
         <span>Cost Paid</span>
         <strong>{{ transfer.cost }} {{ transfer.sendingCurrency }}</strong>
       </div>
