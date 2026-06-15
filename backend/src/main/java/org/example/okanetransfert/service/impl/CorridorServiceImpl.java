@@ -4,12 +4,16 @@ import org.example.okanetransfert.dto.request.CorridorRequestDTO;
 import org.example.okanetransfert.dto.response.CorridorResponseDTO;
 import org.example.okanetransfert.entity.Country;
 import org.example.okanetransfert.entity.Corridor;
+import org.example.okanetransfert.entity.PricingGrid;
 import org.example.okanetransfert.mapper.CorridorMapper;
 import org.example.okanetransfert.repository.CountryRepository;
 import org.example.okanetransfert.repository.CorridorRepository;
+import org.example.okanetransfert.repository.PricingGridRepository;
 import org.example.okanetransfert.service.CorridorService;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -19,14 +23,16 @@ public class CorridorServiceImpl implements CorridorService {
 
     private final CorridorRepository corridorRepository;
     private final CountryRepository countryRepository;
+    private final PricingGridRepository pricingGridRepository;
 
     public CorridorServiceImpl(CorridorRepository corridorRepository,
-                               CountryRepository countryRepository) {
+                               CountryRepository countryRepository,
+                               PricingGridRepository pricingGridRepository) {
         this.corridorRepository = corridorRepository;
         this.countryRepository = countryRepository;
+        this.pricingGridRepository = pricingGridRepository;
     }
 
-    // CREATE
     @Override
     public CorridorResponseDTO createCorridor(CorridorRequestDTO dto) {
 
@@ -36,44 +42,80 @@ public class CorridorServiceImpl implements CorridorService {
         Country destination = countryRepository.findById(dto.getDestinationCountryId())
                 .orElseThrow(() -> new RuntimeException("Destination country not found"));
 
-        if (source.getId() == destination.getId()) {
+        if (source.getId().equals(destination.getId())) {
             throw new RuntimeException("Source and destination cannot be the same");
         }
 
-        Corridor corridor = CorridorMapper.toEntity(dto, source, destination);
+        if (corridorRepository.existsBySourceCountryAndDestinationCountry(source, destination)) {
+            throw new RuntimeException("Un corridor existe déjà entre ces deux pays");
+        }
 
-        Corridor saved = corridorRepository.save(corridor);
-
+        Corridor saved = corridorRepository.save(CorridorMapper.toEntity(dto, source, destination));
         return CorridorMapper.toDTO(saved);
     }
 
-    // GET BY ID
     @Override
     public CorridorResponseDTO getCorridorById(Long id) {
-
         Corridor corridor = corridorRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Corridor not found"));
-
         return CorridorMapper.toDTO(corridor);
     }
 
-    // GET ALL
     @Override
     public List<CorridorResponseDTO> getAllCorridors() {
-
         return corridorRepository.findAll()
                 .stream()
                 .map(CorridorMapper::toDTO)
                 .toList();
     }
 
-    // DELETE (utile même si pas dans interface initiale)
-    public void deleteCorridor(Long id) {
+    @Override
+    public CorridorResponseDTO updateCorridor(Long id, CorridorRequestDTO dto) {
 
-        if (!corridorRepository.existsById(id)) {
-            throw new RuntimeException("Corridor not found");
+        Corridor corridor = corridorRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Corridor introuvable"));
+
+        Country source = countryRepository.findById(dto.getSourceCountryId())
+                .orElseThrow(() -> new RuntimeException("Source country not found"));
+
+        Country destination = countryRepository.findById(dto.getDestinationCountryId())
+                .orElseThrow(() -> new RuntimeException("Destination country not found"));
+
+        corridor.setSourceCountry(source);
+        corridor.setDestinationCountry(destination);
+        corridor.setActive(dto.getActive());
+        if (dto.getFixedCost() != null) {
+            corridor.setFixedCost(dto.getFixedCost());
         }
 
-        corridorRepository.deleteById(id);
+        return CorridorMapper.toDTO(corridorRepository.save(corridor));
+    }
+
+    @Override
+    public void deleteCorridor(Long id) {
+        Corridor corridor = corridorRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Corridor introuvable"));
+        corridorRepository.delete(corridor);
+    }
+
+    @Override
+    public CorridorResponseDTO toggleActive(Long id, boolean active) {
+
+        Corridor corridor = corridorRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Corridor introuvable"));
+
+        corridor.setActive(active);
+        Corridor saved = corridorRepository.save(corridor);
+
+        // Désactiver les grilles tarifaires si le corridor est désactivé (sans les réactiver)
+        if (!active) {
+            List<PricingGrid> pricingGrids = pricingGridRepository.findByCorridor(corridor);
+            for (PricingGrid pg : pricingGrids) {
+                pg.setActive(false);
+            }
+            pricingGridRepository.saveAll(pricingGrids);
+        }
+
+        return CorridorMapper.toDTO(saved);
     }
 }

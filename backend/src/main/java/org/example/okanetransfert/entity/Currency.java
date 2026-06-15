@@ -1,11 +1,9 @@
 package org.example.okanetransfert.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
-
 
 @Getter
 @Setter
@@ -13,7 +11,7 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 @Entity
-@Table(name="currencies")
+@Table(name = "currencies")
 public class Currency {
 
     @Id
@@ -21,8 +19,8 @@ public class Currency {
     private long id;
 
     @NotBlank(message = "Le code devise est obligatoire")
-    @Size(min = 3, max = 3, message = "Le code devise doit contenir 3 caractères")
-    @Column(nullable = false, length = 3)
+    @Size(min = 3)
+    @Column(nullable = false, unique = true, length = 10)
     private String code;
 
     @Column(nullable = false)
@@ -31,8 +29,11 @@ public class Currency {
     @Column(nullable = false)
     private boolean active;
 
-    @DecimalMin(value = "0.0", inclusive = false)
-    private double exchangeRate;
-
-
+    @PrePersist
+    @PreUpdate
+    private void normalizeCode() {
+        if (code != null) {
+            code = code.toLowerCase();
+        }
+    }
 }

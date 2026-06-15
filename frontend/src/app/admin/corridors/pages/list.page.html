@@ -1,18 +1,41 @@
 <section class="panel">
   <div class="row">
     <h2>Corridors</h2>
-    <a class="primary-btn" routerLink="/admin/corridors/create">Créer</a>
+    <a class="primary-btn btn-create" routerLink="/admin/corridors/create">Créer</a>
   </div>
+
+  <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+  <div *ngIf="error" class="alert alert-error">{{ error }}</div>
+  <div *ngIf="loading" class="alert alert-info">Chargement en cours...</div>
+
   <table class="data-table">
-    <thead><tr><th>ID</th><th>De</th><th>Vers</th></tr></thead>
-    <tbody>
-      @for (c of corridors; track c.id) {
+    <thead>
       <tr>
-        <td>{{c.id}}</td>
-        <td>{{c.from}}</td>
-        <td>{{c.to}}</td>
+        <th>ID</th>
+        <th>De</th>
+        <th>Vers</th>
+        <th>Frais fixes</th>
+        <th>Statut</th>
+        <th>Actions</th>
       </tr>
-      }
+    </thead>
+    <tbody>
+      <tr *ngFor="let c of corridors">
+        <td>{{ c.id }}</td>
+        <td>{{ c.sourceCountryName }}</td>
+        <td>{{ c.destinationCountryName }}</td>
+        <td>{{ c.fixedCost }}</td>
+        <td>
+          <span [class.active]="c.active" [class.inactive]="!c.active">
+            {{ c.active ? 'Actif' : 'Inactif' }}
+          </span>
+        </td>
+        <td>
+          <button (click)="toggleActive(c)" class="primary-btn btn-create">
+            {{ c.active ? 'Désactiver' : 'Activer' }}
+          </button>
+        </td>
+      </tr>
     </tbody>
   </table>
 </section>

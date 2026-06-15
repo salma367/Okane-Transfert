@@ -5,7 +5,6 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
-
 @Getter
 @Setter
 @NoArgsConstructor
@@ -19,29 +18,24 @@ public class PricingGrid {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
-    @DecimalMin(value = "0.0", inclusive = true) //empêcher les valeurs négatives.
+    @DecimalMin(value = "0.0", inclusive = true)
     private double amountMin;
 
     @DecimalMin(value = "0.0", inclusive = true)
     private double amountMax;
 
     @DecimalMin(value = "0.0", inclusive = true)
-    private double fixedCost;
-
-    @DecimalMin(value = "0.0", inclusive = true)
     private double percentageFee;
 
-    @DecimalMin(value = "0.0", inclusive = true)
-    private double agencyShare;
+    @Column(nullable = false)
+    private boolean active;
 
-    @NotNull()
+    @NotNull
     @ManyToOne
     @JoinColumn(name = "corridor_id")
     private Corridor corridor;
 
-    public double calculateCosts(){
+    public double calculateCosts() {
         return 0;
     }
-
-
 }

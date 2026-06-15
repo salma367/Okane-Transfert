@@ -8,8 +8,10 @@ import org.example.okanetransfert.mapper.PricingGridMapper;
 import org.example.okanetransfert.repository.CorridorRepository;
 import org.example.okanetransfert.repository.PricingGridRepository;
 import org.example.okanetransfert.service.PricingGridService;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -26,85 +28,123 @@ public class PricingGridServiceImpl implements PricingGridService {
         this.corridorRepository = corridorRepository;
     }
 
-    // CREATE
     @Override
     public PricingGridResponseDTO createPricingGrid(PricingGridRequestDTO dto) {
 
-        Corridor corridor = corridorRepository.findById(dto.getCorridorId())
-                .orElseThrow(() -> new RuntimeException("Corridor not found"));
-
-        // validation métier simple
-        if (dto.getAmountMin() >= dto.getAmountMax()) {
-            throw new RuntimeException("amountMin must be < amountMax");
+        if (dto.getCorridorId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "L'identifiant du corridor est obligatoire");
         }
 
-        PricingGrid pricingGrid = PricingGridMapper.toEntity(dto, corridor);
+        Corridor corridor = corridorRepository.findById(dto.getCorridorId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Corridor introuvable"));
 
-        PricingGrid saved = pricingGridRepository.save(pricingGrid);
+        if (dto.getAmountMin() == null || dto.getAmountMax() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Les montants min et max sont obligatoires");
+        }
 
+        if (dto.getAmountMin() < 0 || dto.getAmountMax() < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Les montants ne peuvent pas être négatifs");
+        }
+
+        if (dto.getAmountMin() >= dto.getAmountMax()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Le montant minimum ne peut pas être supérieur ou égal au montant maximum.");
+        }
+
+        List<PricingGrid> existingGrids = pricingGridRepository.findByCorridorIdOrderByAmountMinAsc(dto.getCorridorId());
+
+        boolean isDuplicate = existingGrids.stream().anyMatch(pg ->
+                pg.getAmountMin() == dto.getAmountMin() && pg.getAmountMax() == dto.getAmountMax());
+        if (isDuplicate) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette tranche existe déjà pour ce corridor.");
+        }
+
+        if (!existingGrids.isEmpty()) {
+            double lastMaxAmount = pricingGridRepository.findMaxAmountMaxByCorridorId(dto.getCorridorId());
+            if (dto.getAmountMin() <= lastMaxAmount) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Le montant minimum doit être strictement supérieur au dernier montant maximum existant ("
+                        + (int) lastMaxAmount + ").");
+            }
+        }
+
+        List<PricingGrid> overlapping = pricingGridRepository.findOverlapping(corridor, dto.getAmountMin(), dto.getAmountMax());
+        if (!overlapping.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Un chevauchement d'intervalles n'est pas autorisé dans ce corridor.");
+        }
+
+        PricingGrid saved = pricingGridRepository.save(PricingGridMapper.toEntity(dto, corridor));
         return PricingGridMapper.toDTO(saved);
     }
 
-    // GET BY ID
     @Override
     public PricingGridResponseDTO getPricingGridById(Long id) {
-
-        PricingGrid pricingGrid = pricingGridRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("PricingGrid not found"));
-
-        return PricingGridMapper.toDTO(pricingGrid);
+        PricingGrid pg = pricingGridRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Grille tarifaire introuvable"));
+        return PricingGridMapper.toDTO(pg);
     }
 
-    // GET ALL
     @Override
     public List<PricingGridResponseDTO> getAllPricingGrids() {
-
         return pricingGridRepository.findAll()
+                .stream()
+                .sorted((a, b) -> Double.compare(a.getAmountMin(), b.getAmountMin()))
+                .map(PricingGridMapper::toDTO)
+                .toList();
+    }
+
+    @Override
+    public List<PricingGridResponseDTO> getByCorridorId(Long corridorId) {
+        return pricingGridRepository.findByCorridorIdOrderByAmountMinAsc(corridorId)
                 .stream()
                 .map(PricingGridMapper::toDTO)
                 .toList();
     }
 
-    //Update
     @Override
     public PricingGridResponseDTO updatePricingGrid(Long id, PricingGridRequestDTO dto) {
 
-        PricingGrid pricingGrid = pricingGridRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Pricing Grid not found"));
+        PricingGrid pg = pricingGridRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Grille tarifaire introuvable"));
 
-        if (dto.getAmountMin() != null) {
-            pricingGrid.setAmountMin(dto.getAmountMin());
+        double amountMin = dto.getAmountMin() != null ? dto.getAmountMin() : pg.getAmountMin();
+        double amountMax = dto.getAmountMax() != null ? dto.getAmountMax() : pg.getAmountMax();
+
+        if (amountMin < 0 || amountMax < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Les montants ne peuvent pas être négatifs");
         }
 
-        if (dto.getAmountMax() != null) {
-            pricingGrid.setAmountMax(dto.getAmountMax());
+        if (amountMin >= amountMax) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le montant min doit être inférieur au montant max");
         }
 
-        if (dto.getFixedCost() != null) {
-            pricingGrid.setFixedCost(dto.getFixedCost());
+        List<PricingGrid> overlapping = pricingGridRepository.findOverlapping(pg.getCorridor(), amountMin, amountMax)
+                .stream().filter(p -> p.getId() != id).toList();
+        if (!overlapping.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Une grille tarifaire existe déjà avec un intervalle qui se chevauche dans ce corridor");
         }
 
-        if (dto.getPercentageFee() != null) {
-            pricingGrid.setPercentageFee(dto.getPercentageFee());
-        }
+        pg.setAmountMin(amountMin);
+        pg.setAmountMax(amountMax);
+        if (dto.getPercentageFee() != null) pg.setPercentageFee(dto.getPercentageFee());
 
-        if (dto.getAgencyShare() != null) {
-            pricingGrid.setAgencyShare(dto.getAgencyShare());
-        }
-
-        PricingGrid updated = pricingGridRepository.save(pricingGrid);
-
-        return PricingGridMapper.toDTO(updated);
+        return PricingGridMapper.toDTO(pricingGridRepository.save(pg));
     }
 
-    // DELETE
+    @Override
+    public PricingGridResponseDTO toggleActive(Long id, boolean active) {
+        PricingGrid pg = pricingGridRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Grille tarifaire introuvable"));
+        pg.setActive(active);
+        return PricingGridMapper.toDTO(pricingGridRepository.save(pg));
+    }
+
     @Override
     public void deletePricingGrid(Long id) {
-
         if (!pricingGridRepository.existsById(id)) {
-            throw new RuntimeException("PricingGrid not found");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Grille tarifaire introuvable");
         }
-
         pricingGridRepository.deleteById(id);
     }
 }

@@ -83,8 +83,7 @@ public class TransferServiceImpl implements TransferService {
                 .orElseThrow(() -> new RuntimeException("No pricing grid found for this corridor and amount"));
 
         // BUSINESS LOGIC
-        double cost = grid.getFixedCost()
-                + (dto.getSentAmount() * grid.getPercentageFee() / 100);
+        double cost = dto.getSentAmount() * grid.getPercentageFee() / 100;
 
         //this logic could be changed
         double receivedAmount = dto.getSentAmount() - cost;

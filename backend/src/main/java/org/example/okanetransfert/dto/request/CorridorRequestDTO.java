@@ -18,4 +18,6 @@ public class CorridorRequestDTO {
 
     @NotNull(message = "Active flag is required")
     private Boolean active;
+
+    private Double fixedCost;
 }

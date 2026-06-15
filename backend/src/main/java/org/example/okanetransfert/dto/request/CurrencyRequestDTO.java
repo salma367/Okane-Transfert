@@ -2,7 +2,6 @@ package org.example.okanetransfert.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import lombok.*;
 
 @Getter
@@ -20,7 +19,4 @@ public class CurrencyRequestDTO {
 
     @NotNull(message = "Active flag is required")
     private Boolean active;
-
-    @Positive(message = "Positive Exchange rate is required")
-    private Double exchangeRate;
 }

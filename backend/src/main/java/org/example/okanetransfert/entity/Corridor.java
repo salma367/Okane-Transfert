@@ -29,7 +29,10 @@ public class Corridor {
     private Country destinationCountry;
 
 
-    @Column(nullable = false) //empêcher : null ;"" ;" "
+    @Column(nullable = false)
     private boolean active;
+
+    @Column(nullable = false)
+    private double fixedCost;
 
 }

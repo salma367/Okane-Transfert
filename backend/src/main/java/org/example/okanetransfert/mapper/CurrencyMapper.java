@@ -6,19 +6,16 @@ import org.example.okanetransfert.dto.response.CurrencyResponseDTO;
 
 public class CurrencyMapper {
 
-    // DTO → Entity
     public static Currency toEntity(CurrencyRequestDTO dto) {
         if (dto == null) return null;
 
         return Currency.builder()
-                .code(dto.getCode())
+                .code(dto.getCode() == null ? null : dto.getCode().toLowerCase())
                 .name(dto.getName())
-                .active(dto.getActive())
-                .exchangeRate(dto.getExchangeRate())
+                .active(Boolean.TRUE.equals(dto.getActive()))
                 .build();
     }
 
-    // Entity → DTO
     public static CurrencyResponseDTO toDTO(Currency entity) {
         if (entity == null) return null;
 
@@ -27,7 +24,6 @@ public class CurrencyMapper {
         dto.setCode(entity.getCode());
         dto.setName(entity.getName());
         dto.setActive(entity.isActive());
-        dto.setExchangeRate(entity.getExchangeRate());
 
         return dto;
     }

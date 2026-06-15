@@ -49,9 +49,9 @@ export class TransferCreatePage implements OnInit {
   }
 
   loadCorridors() {
-    this.corridorsService.getAllCorridors().subscribe({
-      next: (data) => this.corridors = data.filter(c => c.active),
-      error: (err) => console.error('Corridors load error', err)
+    this.corridorsService.getAll().subscribe({
+      next: (data: Corridor[]) => this.corridors = data.filter((c: Corridor) => c.active),
+      error: (err: any) => console.error('Corridors load error', err)
     });
   }
 

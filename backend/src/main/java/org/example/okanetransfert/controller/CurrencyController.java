@@ -1,14 +1,16 @@
 package org.example.okanetransfert.controller;
 
-import org.example.okanetransfert.dto.request.CurrencyRequestDTO;
 import org.example.okanetransfert.dto.response.CurrencyResponseDTO;
+import org.example.okanetransfert.dto.response.ExchangeRateResponseDTO;
 import org.example.okanetransfert.service.CurrencyService;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 @RestController
-@RequestMapping("/api/currencies")
+@RequestMapping("/api")
 public class CurrencyController {
 
     private final CurrencyService currencyService;
@@ -17,29 +19,26 @@ public class CurrencyController {
         this.currencyService = currencyService;
     }
 
-    @PostMapping
-    public CurrencyResponseDTO create(@RequestBody CurrencyRequestDTO dto) {
-        return currencyService.createCurrency(dto);
-    }
-
-    @GetMapping("/{id}")
-    public CurrencyResponseDTO getById(@PathVariable("id") Long id) {
-        return currencyService.getCurrencyById(id);
-    }
-
-    @GetMapping
-    public List<CurrencyResponseDTO> getAll() {
+    @GetMapping("/currencies")
+    public List<CurrencyResponseDTO> getCurrencies() {
         return currencyService.getAllCurrencies();
     }
 
-    @PutMapping("/{id}")
-    public CurrencyResponseDTO update(@PathVariable("id") Long id,
-                                      @RequestBody CurrencyRequestDTO dto) {
-        return currencyService.updateCurrency(id, dto);
+    @GetMapping("/rates")
+    public List<ExchangeRateResponseDTO> getRates() {
+        return currencyService.getAllRates();
     }
 
-    @DeleteMapping("/{id}")
-    public void delete(@PathVariable("id") Long id) {
-        currencyService.deleteCurrency(id);
+    @GetMapping("/convert")
+    public Map<String, Object> convert(@RequestParam("amount") BigDecimal amount,
+                                       @RequestParam("from") String from,
+                                       @RequestParam("to") String to) {
+        BigDecimal convertedAmount = currencyService.convert(amount, from, to);
+        return Map.of(
+                "amount", amount,
+                "from", from.toLowerCase(),
+                "to", to.toLowerCase(),
+                "convertedAmount", convertedAmount
+        );
     }
 }

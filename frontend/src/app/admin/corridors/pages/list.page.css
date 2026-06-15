@@ -12,3 +12,12 @@
 	.data-table tbody td { display:block; width:100% }
 	.data-table tbody tr { display:block; margin-bottom:10px; border:1px solid #eef2f7; border-radius:8px; padding:8px }
 }
+.active {
+  color: green;
+  font-weight: bold;
+}
+
+.inactive {
+  color: red;
+  font-weight: bold;
+}

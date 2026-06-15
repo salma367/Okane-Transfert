@@ -21,3 +21,10 @@ spring.mail.properties.mail.smtp.starttls.enable=true
 
 jwt.refresh-token-expiration-days=7
 jwt.access-token-expiration-minutes=15
+
+currency.api.primary=https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies.json
+currency.api.fallback=https://latest.currency-api.pages.dev/v1
+currency.sync.base-currencies=mad
+currency.sync.currencies-delay-ms=3600000
+currency.sync.rates-delay-ms=900000
+currency.sync.initial-delay-ms=30000
