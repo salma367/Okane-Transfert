@@ -3,6 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, forkJoin, map } from 'rxjs';
 
 import { Agency, AgencyService } from '../../agencies/services/agencies.service';
+import { Agent } from '../../agents/services/agent.service';
+import { AgentsService } from '../../agents/services/agents.service';
 import { API_BASE_URL } from '../../../core/utils/constants';
 
 export interface JournalAudit {
@@ -30,11 +32,13 @@ export interface ReportTransfer {
   sentAmount: number;
   receivedAmount: number;
   cost: number;
+  appliedRate?: number;
   sendingCurrency?: string;
   receivedCurrency?: string;
   status: Exclude<ReportStatus, ''>;
   payoutMethod?: string;
-  createdAt?: string;
+  createdAt?: any;
+  paidAt?: any;
   senderName?: string;
   beneficiaryName?: string;
   agentName?: string;
@@ -45,7 +49,8 @@ export interface ReportRow {
   payoutCode: string;
   createdAt?: string;
   agencyId?: number;
-  agencyName: string;
+  sendingAgencyName: string;
+  payingAgencyName: string;
   agentName: string;
   senderName: string;
   beneficiaryName: string;
@@ -76,6 +81,7 @@ export interface ReportResult {
 export class ReportsService {
   private http = inject(HttpClient);
   private agencyService = inject(AgencyService);
+  private agentService = inject(AgentsService);
   private baseUrl = `${API_BASE_URL}/audits`;
 
   getJournalAudit(): Observable<JournalAudit[]> {
@@ -89,21 +95,18 @@ export class ReportsService {
   getTransferReport(filters: ReportFilters): Observable<ReportResult> {
     return forkJoin({
       transfers: this.getTransfers(),
-      audits: this.getJournalAudit(),
       agencies: this.agencyService.getAll(),
+      agents: this.agentService.getAll(),
     }).pipe(
-      map(({ transfers, audits, agencies }) => {
-        const agencyById = new Map(agencies.map((agency) => [agency.id, agency]));
-        const agencyIdByTransferId = this.mapAgencyIdsByTransfer(audits);
+      map(({ transfers, agencies, agents }) => {
+        const agencyById = new Map(agencies.map((a) => [a.id, a]));
+        const agencyByAgentName = this.buildAgencyByAgentName(agents, agencyById);
+
         const rows = transfers
-          .map((transfer) => this.toReportRow(transfer, agencyIdByTransferId, agencyById))
+          .map((t) => this.toReportRow(t, agencyByAgentName))
           .filter((row) => this.matchesFilters(row, filters));
 
-        return {
-          summary: this.toSummary(rows),
-          rows,
-          agencies,
-        };
+        return { summary: this.toSummary(rows), rows, agencies };
       })
     );
   }
@@ -111,22 +114,21 @@ export class ReportsService {
   toMarkdownReport(report: ReportResult, filters: ReportFilters): string {
     const generatedAt = new Date().toLocaleString();
     const selectedAgency = filters.agencyId
-      ? report.agencies.find((agency) => agency.id === filters.agencyId)?.name || `Agence #${filters.agencyId}`
+      ? report.agencies.find((a) => a.id === filters.agencyId)?.name || `Agence #${filters.agencyId}`
       : 'Toutes les agences';
 
     const rows = report.rows.map((row) =>
       [
         this.markdownCell(this.formatDate(row.createdAt)),
         this.markdownCell(row.payoutCode),
-        this.markdownCell(row.agencyName),
+        this.markdownCell(row.sendingAgencyName),
+        this.markdownCell(row.payingAgencyName),
         this.markdownCell(row.agentName),
         this.markdownCell(row.senderName),
         this.markdownCell(row.beneficiaryName),
         this.markdownCell(row.status),
         this.markdownCell(`${this.formatNumber(row.sentAmount)} ${row.currency}`.trim()),
         this.markdownCell(this.formatNumber(row.revenue)),
-        this.markdownCell(this.formatNumber(row.commission)),
-        this.markdownCell(this.formatNumber(row.withdrawal)),
       ].join(' | ')
     );
 
@@ -146,14 +148,13 @@ export class ReportsService {
       '',
       `- Total transfers: ${report.summary.totalTransfers}`,
       `- Total revenue: ${this.formatNumber(report.summary.totalRevenue)}`,
-      `- Total commissions: ${this.formatNumber(report.summary.totalCommissions)}`,
       `- Total withdrawals: ${this.formatNumber(report.summary.totalWithdrawals)}`,
       '',
       '## Details',
       '',
-      '| Date | Reference | Agence | Agent | Client | Beneficiaire | Statut | Montant | Revenu | Commission | Retrait |',
-      '| --- | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: |',
-      ...(rows.length ? rows.map((row) => `| ${row} |`) : ['| Aucun resultat | - | - | - | - | - | - | - | - | - | - |']),
+      '| Date | Reference | Agence envoi | Agence paiement | Agent | Client | Beneficiaire | Statut | Montant | Revenu |',
+      '| --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: |',
+      ...(rows.length ? rows.map((row) => `| ${row} |`) : ['| Aucun resultat | - | - | - | - | - | - | - | - | - |']),
       '',
     ].join('\n');
   }
@@ -166,91 +167,70 @@ export class ReportsService {
 
     lines.forEach((line) => {
       if (line.startsWith('|')) {
-        if (!inTable) {
-          html.push('<table>');
-          inTable = true;
-        }
-
-        if (/^\|\s*-+/.test(line)) {
-          return;
-        }
-
-        const cells = line
-          .slice(1, -1)
-          .split('|')
-          .map((cell) => cell.trim());
+        if (!inTable) { html.push('<table>'); inTable = true; }
+        if (/^\|\s*-+/.test(line)) return;
+        const cells = line.slice(1, -1).split('|').map((c) => c.trim());
         const tag = html[html.length - 1] === '<table>' ? 'th' : 'td';
-        html.push(`<tr>${cells.map((cell) => `<${tag}>${this.escapeHtml(cell)}</${tag}>`).join('')}</tr>`);
+        html.push(`<tr>${cells.map((c) => `<${tag}>${this.escapeHtml(c)}</${tag}>`).join('')}</tr>`);
         return;
       }
-
-      if (inTable) {
-        html.push('</table>');
-        inTable = false;
-      }
-
+      if (inTable) { html.push('</table>'); inTable = false; }
       if (line.startsWith('- ')) {
-        if (!inList) {
-          html.push('<ul>');
-          inList = true;
-        }
+        if (!inList) { html.push('<ul>'); inList = true; }
         html.push(`<li>${this.escapeHtml(line.slice(2))}</li>`);
         return;
       }
-
-      if (inList) {
-        html.push('</ul>');
-        inList = false;
-      }
-
-      if (line.startsWith('# ')) {
-        html.push(`<h1>${this.escapeHtml(line.slice(2))}</h1>`);
-      } else if (line.startsWith('## ')) {
-        html.push(`<h2>${this.escapeHtml(line.slice(3))}</h2>`);
-      } else if (line.trim()) {
-        html.push(`<p>${this.escapeHtml(line)}</p>`);
-      }
+      if (inList) { html.push('</ul>'); inList = false; }
+      if (line.startsWith('# ')) html.push(`<h1>${this.escapeHtml(line.slice(2))}</h1>`);
+      else if (line.startsWith('## ')) html.push(`<h2>${this.escapeHtml(line.slice(3))}</h2>`);
+      else if (line.trim()) html.push(`<p>${this.escapeHtml(line)}</p>`);
     });
 
-    if (inTable) {
-      html.push('</table>');
-    }
-
-    if (inList) {
-      html.push('</ul>');
-    }
-
+    if (inTable) html.push('</table>');
+    if (inList) html.push('</ul>');
     return html.join('\n');
   }
 
-  private mapAgencyIdsByTransfer(audits: JournalAudit[]): Map<number, number> {
-    const agencyIdByTransferId = new Map<number, number>();
+  /** Handles both ISO string and Java LocalDateTime array [y,m,d,h,min,s] */
+  parseDate(value: any): string | undefined {
+    if (!value) return undefined;
+    if (Array.isArray(value)) {
+      const [y, mo, d, h = 0, mi = 0, s = 0] = value as number[];
+      return new Date(y, mo - 1, d, h, mi, s).toISOString();
+    }
+    return value as string;
+  }
 
-    audits.forEach((audit) => {
-      if (audit.transferId && audit.agencyId) {
-        agencyIdByTransferId.set(audit.transferId, audit.agencyId);
-      }
+  private buildAgencyByAgentName(
+    agents: Agent[],
+    agencyById: Map<number, Agency>
+  ): Map<string, Agency> {
+    const map = new Map<string, Agency>();
+    agents.forEach((agent) => {
+      const fullName = `${agent.firstName} ${agent.lastName}`;
+      const agency = agent.agencyId ? agencyById.get(agent.agencyId) : undefined;
+      if (agency) map.set(fullName, agency);
     });
-
-    return agencyIdByTransferId;
+    return map;
   }
 
   private toReportRow(
     transfer: ReportTransfer,
-    agencyIdByTransferId: Map<number, number>,
-    agencyById: Map<number, Agency>
+    agencyByAgentName: Map<string, Agency>
   ): ReportRow {
-    const agencyId = agencyIdByTransferId.get(transfer.id);
-    const agency = agencyId ? agencyById.get(agencyId) : undefined;
+    const agentName = transfer.agentName || '-';
+    const agency = transfer.agentName ? agencyByAgentName.get(transfer.agentName) : undefined;
+    const agencyName = agency?.name || '-';
     const revenue = transfer.cost || 0;
 
     return {
       transferId: transfer.id,
       payoutCode: transfer.payoutCode || String(transfer.id),
-      createdAt: transfer.createdAt,
-      agencyId,
-      agencyName: agency?.name || '-',
-      agentName: transfer.agentName || '-',
+      createdAt: this.parseDate(transfer.createdAt),
+      agencyId: agency?.id,
+      sendingAgencyName: agencyName,
+      payingAgencyName: agencyName,
+      agentName,
       senderName: transfer.senderName || '-',
       beneficiaryName: transfer.beneficiaryName || '-',
       status: transfer.status || 'PENDING',
@@ -263,58 +243,37 @@ export class ReportsService {
   }
 
   private matchesFilters(row: ReportRow, filters: ReportFilters): boolean {
-    if (filters.status && row.status !== filters.status) {
-      return false;
-    }
-
-    if (filters.agencyId && row.agencyId !== filters.agencyId) {
-      return false;
-    }
+    if (filters.status && row.status !== filters.status) return false;
+    if (filters.agencyId && row.agencyId !== filters.agencyId) return false;
 
     const createdAt = row.createdAt ? new Date(row.createdAt) : null;
-
-    if (filters.startDate && createdAt && createdAt < new Date(filters.startDate)) {
-      return false;
-    }
-
+    if (filters.startDate && createdAt && createdAt < new Date(filters.startDate)) return false;
     if (filters.endDate && createdAt) {
-      const endDate = new Date(filters.endDate);
-      endDate.setHours(23, 59, 59, 999);
-
-      if (createdAt > endDate) {
-        return false;
-      }
+      const end = new Date(filters.endDate);
+      end.setHours(23, 59, 59, 999);
+      if (createdAt > end) return false;
     }
-
     return true;
   }
 
   private toSummary(rows: ReportRow[]): ReportSummary {
     return rows.reduce(
-      (summary, row) => ({
-        totalTransfers: summary.totalTransfers + 1,
-        totalRevenue: summary.totalRevenue + row.revenue,
-        totalCommissions: summary.totalCommissions + row.commission,
-        totalWithdrawals: summary.totalWithdrawals + row.withdrawal,
+      (s, row) => ({
+        totalTransfers: s.totalTransfers + 1,
+        totalRevenue: s.totalRevenue + row.revenue,
+        totalCommissions: s.totalCommissions + row.commission,
+        totalWithdrawals: s.totalWithdrawals + row.withdrawal,
       }),
-      {
-        totalTransfers: 0,
-        totalRevenue: 0,
-        totalCommissions: 0,
-        totalWithdrawals: 0,
-      }
+      { totalTransfers: 0, totalRevenue: 0, totalCommissions: 0, totalWithdrawals: 0 }
     );
   }
 
   private formatDate(value?: string): string {
-    return value ? new Date(value).toLocaleDateString() : '-';
+    return value ? new Date(value).toLocaleDateString('fr-FR') : '-';
   }
 
   private formatNumber(value: number): string {
-    return new Intl.NumberFormat('fr-FR', {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    }).format(value || 0);
+    return new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value || 0);
   }
 
   private markdownCell(value: string): string {
@@ -323,10 +282,7 @@ export class ReportsService {
 
   private escapeHtml(value: string): string {
     return value
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
   }
 }

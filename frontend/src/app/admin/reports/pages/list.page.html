@@ -55,19 +55,48 @@
         <strong>{{ report.summary.totalRevenue | number:'1.0-2' }}</strong>
       </div>
       <div class="summary-card">
-        <span>Total commissions</span>
-        <strong>{{ report.summary.totalCommissions | number:'1.0-2' }}</strong>
-      </div>
-      <div class="summary-card">
         <span>Total withdrawals</span>
         <strong>{{ report.summary.totalWithdrawals | number:'1.0-2' }}</strong>
       </div>
     </div>
 
-    @if (report.rows.length === 0) {
-    <div class="placeholder">
-      No results for these filters.
+    @if (report.rows.length > 0) {
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Reference</th>
+            <th>Sending Agency</th>
+            <th>Paying Agency</th>
+            <th>Agent</th>
+            <th>Sender</th>
+            <th>Beneficiary</th>
+            <th>Status</th>
+            <th>Amount</th>
+            <th>Revenue</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of report.rows; track row.transferId) {
+          <tr>
+            <td>{{ row.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ row.payoutCode }}</td>
+            <td>{{ row.sendingAgencyName }}</td>
+            <td>{{ row.payingAgencyName }}</td>
+            <td>{{ row.agentName }}</td>
+            <td>{{ row.senderName }}</td>
+            <td>{{ row.beneficiaryName }}</td>
+            <td><span class="status">{{ row.status }}</span></td>
+            <td>{{ row.sentAmount | number:'1.0-2' }} {{ row.currency }}</td>
+            <td>{{ row.revenue | number:'1.0-2' }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
     </div>
+    } @else {
+    <div class="placeholder">No results for these filters.</div>
     }
   } @else {
     <div class="placeholder">Loading reports...</div>
