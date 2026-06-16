@@ -73,7 +73,7 @@ public class CashRegisterService {
 
     @Transactional(readOnly = true)
     public CashRegisterResponseDTO getById(Long id) {
-        CashRegister cr = cashRegisterRepository.findById(id)
+        CashRegister cr = cashRegisterRepository.findByIdWithMovements(id)
                 .orElseThrow(() -> new EntityNotFoundException("CashRegister not found"));
         return CashRegisterMapper.toDTO(cr);
     }

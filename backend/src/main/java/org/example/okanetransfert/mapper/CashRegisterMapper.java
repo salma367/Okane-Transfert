@@ -86,6 +86,16 @@ public class CashRegisterMapper {
         dto.setAmount(entity.getAmount());
         dto.setType(entity.getType());
         dto.setDate(entity.getDate());
+        if (entity.getTransfer() != null) {
+            dto.setTransferId(entity.getTransfer().getId());
+            dto.setPayoutCode(entity.getTransfer().getPayoutCode());
+            if (entity.getTransfer().getSender() != null) {
+                dto.setSenderName(entity.getTransfer().getSender().getFirstName() + " " + entity.getTransfer().getSender().getLastName());
+            }
+            if (entity.getTransfer().getBeneficiary() != null) {
+                dto.setBeneficiaryName(entity.getTransfer().getBeneficiary().getFirstName() + " " + entity.getTransfer().getBeneficiary().getLastName());
+            }
+        }
         return dto;
     }
 }

@@ -3,7 +3,15 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { API_BASE_URL } from '../../core/utils/constants';
 
-interface Movement { type: string; amount: number; }
+interface Movement {
+  id: number;
+  type: string;
+  amount: number;
+  date: string;
+  payoutCode?: string;
+  senderName?: string;
+  beneficiaryName?: string;
+}
 
 interface CashRegisterDTO {
   id: number;
@@ -46,7 +54,6 @@ export class CashManagementComponent implements OnInit {
     this.loading = true;
     this.errorMessage = '';
     this.cashRegister = null;
-
     this.http.get<CashRegisterDTO[]>(`${API_BASE_URL}/agents/cash-registers/mine`).subscribe({
       next: registers => {
         this.cashRegister =
@@ -74,6 +81,22 @@ export class CashManagementComponent implements OnInit {
 
   get isClosed(): boolean {
     return this.cashRegister?.closed === true;
+  }
+
+  get movements(): Movement[] {
+    return this.cashRegister?.movements ?? [];
+  }
+
+  get totalInflow(): number {
+    return this.movements
+      .filter(m => String(m.type).toUpperCase() === 'SENDING')
+      .reduce((s, m) => s + Number(m.amount), 0);
+  }
+
+  get totalOutflow(): number {
+    return this.movements
+      .filter(m => String(m.type).toUpperCase() === 'PAYOUT')
+      .reduce((s, m) => s + Number(m.amount), 0);
   }
 
   closeCash(): void {

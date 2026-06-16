@@ -44,4 +44,46 @@
       </strong>
     </div>
   </div>
+
+  <div class="daily-summary" *ngIf="!loading && cashRegister">
+    <div class="ds-card inflow">
+      <span>Total Inflows</span>
+      <strong>+ {{ totalInflow | number:'1.2-2' }}</strong>
+    </div>
+    <div class="ds-card outflow">
+      <span>Total Outflows</span>
+      <strong>- {{ totalOutflow | number:'1.2-2' }}</strong>
+    </div>
+  </div>
+
+  <div class="tx-section" *ngIf="!loading && cashRegister">
+    <h3>Transactions</h3>
+    <div *ngIf="movements.length === 0" class="state-msg">No transactions found.</div>
+    <table class="tx-table" *ngIf="movements.length > 0">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Sender</th>
+          <th>Beneficiary</th>
+          <th>Operation</th>
+          <th class="num">Impact on cash register</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let m of movements">
+          <td><span class="code-badge">{{ m.payoutCode ?? '—' }}</span></td>
+          <td>{{ m.senderName ?? '—' }}</td>
+          <td>{{ m.beneficiaryName ?? '—' }}</td>
+          <td>
+            <span *ngIf="m.type.toUpperCase() === 'SENDING'" class="badge badge-sending">Transfer created</span>
+            <span *ngIf="m.type.toUpperCase() === 'PAYOUT'"  class="badge badge-payout">Transfer paid</span>
+          </td>
+          <td class="num">
+            <span *ngIf="m.type.toUpperCase() === 'SENDING'" class="inflow-val">+ {{ m.amount | number:'1.2-2' }}</span>
+            <span *ngIf="m.type.toUpperCase() === 'PAYOUT'"  class="outflow-val">- {{ m.amount | number:'1.2-2' }}</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </section>

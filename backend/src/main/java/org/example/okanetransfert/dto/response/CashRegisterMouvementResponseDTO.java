@@ -17,4 +17,8 @@ public class CashRegisterMouvementResponseDTO {
     private MouvementType type;
     private LocalDate date;
     private Long cashRegisterId;
+    private Long transferId;
+    private String payoutCode;
+    private String senderName;
+    private String beneficiaryName;
 }

@@ -12,13 +12,26 @@ public class CashRegisterMovementMapper {
     public static CashRegisterMouvementResponseDTO toDTO(CashRegisterMovement entity) {
         if (entity == null) return null;
 
-        return CashRegisterMouvementResponseDTO.builder()
+        CashRegisterMouvementResponseDTO dto = CashRegisterMouvementResponseDTO.builder()
                 .id(entity.getId())
                 .amount(entity.getAmount())
                 .type(entity.getType())
                 .date(entity.getDate())
                 .cashRegisterId(entity.getCashRegister() != null ? entity.getCashRegister().getId() : null)
                 .build();
+
+        if (entity.getTransfer() != null) {
+            dto.setTransferId(entity.getTransfer().getId());
+            dto.setPayoutCode(entity.getTransfer().getPayoutCode());
+            if (entity.getTransfer().getSender() != null) {
+                dto.setSenderName(entity.getTransfer().getSender().getFirstName() + " " + entity.getTransfer().getSender().getLastName());
+            }
+            if (entity.getTransfer().getBeneficiary() != null) {
+                dto.setBeneficiaryName(entity.getTransfer().getBeneficiary().getFirstName() + " " + entity.getTransfer().getBeneficiary().getLastName());
+            }
+        }
+
+        return dto;
     }
 
     public static CashRegisterMovement toEntity(CashRegisterMouvementRequestDTO dto, CashRegister cashRegister) {
