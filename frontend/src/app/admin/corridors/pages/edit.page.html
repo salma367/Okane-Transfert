@@ -6,6 +6,6 @@
   <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
   <div *ngIf="error"          class="alert alert-error">{{ error }}</div>
   @if (corridor) {
-    <app-corridors-form [corridor]="corridor" (submit)="onSubmit($event)"></app-corridors-form>
+    <app-corridors-form [corridor]="corridor" (formSubmit)="onSubmit($event)"></app-corridors-form>
   }
 </section>

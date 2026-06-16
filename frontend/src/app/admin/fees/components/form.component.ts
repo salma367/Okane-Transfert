@@ -73,7 +73,7 @@ export function amountRangeValidator(): ValidatorFn {
 })
 export class FeesFormComponent implements OnInit {
   @Input() fee: PricingGrid | null = null;
-  @Output() submit = new EventEmitter<any>();
+  @Output() formSubmit = new EventEmitter<any>();
   form: FormGroup;
   corridors: any[] = [];
 
@@ -104,7 +104,7 @@ export class FeesFormComponent implements OnInit {
 
   onSubmit() {
     if (this.form.valid) {
-      this.submit.emit(this.form.value);
+      this.formSubmit.emit(this.form.value);
     }
   }
 }

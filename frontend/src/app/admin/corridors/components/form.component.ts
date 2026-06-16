@@ -59,7 +59,7 @@ import { CountryService } from '../../../shared/services/country.service';
 })
 export class CorridorsFormComponent implements OnInit {
   @Input() corridor: Corridor | null = null;
-  @Output() submit = new EventEmitter<any>();
+  @Output() formSubmit = new EventEmitter<any>();
   form: FormGroup;
   countries: any[] = [];
 
@@ -90,7 +90,7 @@ export class CorridorsFormComponent implements OnInit {
 
   onSubmit() {
     if (this.form.valid) {
-      this.submit.emit(this.form.value);
+      this.formSubmit.emit(this.form.value);
     }
   }
 }
