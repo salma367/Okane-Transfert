@@ -183,10 +183,6 @@ public class TransferServiceImpl implements TransferService {
         Transfer transfer = transferRepository.findByPayoutCode(payoutCode)
                 .orElseThrow(() -> new RuntimeException("Payout code introuvable."));
 
-        if (!transfer.getAgent().getId().equals(agent.getId())) {
-            throw new RuntimeException("You cannot pay this transfer");
-        }
-
         refreshExpiration(transfer);
 
         if (transfer.getStatus() == TransferStatus.EXPIRED) {
