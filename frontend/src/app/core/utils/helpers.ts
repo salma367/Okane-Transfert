@@ -14,7 +14,7 @@ export function getLoginErrorMessage(error: unknown): string {
       lowerMessage.includes('email not verified') ||
       lowerMessage.includes('unverified')
     ) {
-      return 'Veuillez vérifier votre adresse email avant de vous connecter.';
+      return 'Please verify your email address before signing in.';
     }
 
     if (
@@ -23,29 +23,29 @@ export function getLoginErrorMessage(error: unknown): string {
       lowerMessage.includes('invalid password') ||
       lowerMessage.includes('invalid email or password')
     ) {
-      return 'Email ou mot de passe incorrect.';
+      return 'Incorrect email or password.';
     }
 
     return backendMessage;
   }
 
   if (httpError.status === 401) {
-    return 'Email ou mot de passe incorrect.';
+    return 'Incorrect email or password.';
   }
 
   if (httpError.status === 0) {
-    return 'Impossible de contacter le serveur.';
+    return 'Unable to contact the server.';
   }
 
   if (httpError.status === 403) {
-    return 'Accès refusé.';
+    return 'Access denied.';
   }
 
   if (httpError.status === 500) {
-    return 'Erreur serveur. Veuillez réessayer plus tard.';
+    return 'Server error. Please try again later.';
   }
 
-  return 'Une erreur est survenue. Veuillez réessayer.';
+  return 'An error occurred. Please try again.';
 }
 
 function extractBackendMessage(error: HttpErrorResponse): string {

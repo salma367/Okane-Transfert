@@ -38,12 +38,11 @@ export class EditProfileComponent implements OnInit {
   save() {
     this.clientService.updateMyProfile(this.profile).subscribe({
       next: () => {
-        alert('Profil mis à jour avec succès');
+        alert('Profile updated successfully');
       },
       error: (err) => {
         console.error('Update error', err);
       }
     });
-    // console.log("CLICK SAVE DETECTED");
   }
 }

@@ -70,7 +70,7 @@ export class SignupClientComponent {
 
         this.successMessage =
           response?.message ||
-          'Compte client créé avec succès. Veuillez vérifier votre email avant de vous connecter.';
+          'Client account created successfully. Please verify your email before signing in.';
 
         this.errorMessage = '';
         this.form.reset();
@@ -82,7 +82,7 @@ export class SignupClientComponent {
           error?.error?.message ||
           error?.error?.error ||
           error?.message ||
-          'Erreur lors de la création du compte client.';
+          'Unable to create the client account.';
 
         this.successMessage = '';
       },

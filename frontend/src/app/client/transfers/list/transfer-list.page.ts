@@ -26,10 +26,10 @@ export class TransferListPage implements OnInit {
   errorMessage = '';
 
   readonly statusOptions: { value: TransferStatus; label: string }[] = [
-    { value: 'ALL', label: 'Tous' },
-    { value: 'PENDING', label: 'En attente' },
-    { value: 'PAID', label: 'Validé' },
-    { value: 'CANCELED', label: 'Annulé' },
+    { value: 'ALL', label: 'All' },
+    { value: 'PENDING', label: 'Pending' },
+    { value: 'PAID', label: 'Paid' },
+    { value: 'CANCELED', label: 'Canceled' },
   ];
 
   constructor(
@@ -112,7 +112,7 @@ export class TransferListPage implements OnInit {
       return '-';
     }
 
-    return new Intl.DateTimeFormat('fr-FR', {
+    return new Intl.DateTimeFormat('en-US', {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',

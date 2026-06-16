@@ -1,4 +1,3 @@
-// frontend/src/app/admin/currencies/pages/edit.page.ts
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -30,7 +29,7 @@ export class CurrenciesEditPage implements OnInit {
           this.loading = false;
         },
         error: () => {
-          alert('Erreur lors du chargement');
+          alert('Unable to load the currency');
           this.router.navigate(['/admin/currencies']);
         }
       });
@@ -42,11 +41,11 @@ export class CurrenciesEditPage implements OnInit {
     if (id) {
       this.currenciesService.update(+id, data).subscribe({
         next: () => {
-          alert('Devise mise à jour avec succès');
+          alert('Currency updated successfully');
           this.router.navigate(['/admin/currencies']);
         },
         error: (err) => {
-          alert('Erreur lors de la mise à jour');
+          alert('Unable to update the currency');
           console.error(err);
         }
       });

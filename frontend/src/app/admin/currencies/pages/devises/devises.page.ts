@@ -13,27 +13,27 @@ import { CurrenciesService, Currency } from '../../services/currencies.service';
     <section class="currencies-page">
       <header class="page-header">
         <div>
-          <h2>Devises</h2>
-          <p>Donnees synchronisees automatiquement depuis la base.</p>
+          <h2>Currencies</h2>
+          <p>Data is automatically synchronized from the database.</p>
         </div>
 
         <div class="refresh-state" [class.refreshing]="refreshing">
           <span class="state-dot"></span>
           <span *ngIf="lastRefresh; else waiting">
-            Derniere lecture {{ lastRefresh | date:'HH:mm:ss' }}
+            Last refresh {{ lastRefresh | date:'HH:mm:ss' }}
           </span>
-          <ng-template #waiting>Lecture en cours</ng-template>
+          <ng-template #waiting>Reading data</ng-template>
         </div>
       </header>
 
       <div *ngIf="error" class="alert">{{ error }}</div>
 
       <div *ngIf="loading" class="placeholder">
-        Chargement des devises...
+        Loading currencies...
       </div>
 
       <div *ngIf="!loading && !currencies.length && !error" class="placeholder">
-        Aucune devise disponible.
+        No currencies available.
       </div>
 
       <div *ngIf="!loading && currencies.length" class="table-shell">
@@ -41,8 +41,8 @@ import { CurrenciesService, Currency } from '../../services/currencies.service';
           <thead>
             <tr>
               <th>Code</th>
-              <th>Nom</th>
-              <th>Statut</th>
+              <th>Name</th>
+              <th>Status</th>
             </tr>
           </thead>
           <tbody>
@@ -69,7 +69,7 @@ import { CurrenciesService, Currency } from '../../services/currencies.service';
       gap: 16px;
       background: #fff;
       border: 1px solid #e5e7eb;
-      border-radius: 8px;
+      border-radius: 12px;
       padding: 18px 20px;
     }
     .page-header h2 { margin: 0; font-size: 22px; color: #0f172a; }
@@ -81,7 +81,7 @@ import { CurrenciesService, Currency } from '../../services/currencies.service';
       gap: 8px;
       padding: 7px 10px;
       border: 1px solid #dbe3ef;
-      border-radius: 8px;
+      border-radius: 10px;
       color: #475569;
       font-size: 13px;
       white-space: nowrap;
@@ -89,14 +89,14 @@ import { CurrenciesService, Currency } from '../../services/currencies.service';
     .state-dot { width: 8px; height: 8px; border-radius: 999px; background: #16a34a; }
     .refresh-state.refreshing .state-dot { background: #2563eb; }
     .alert, .placeholder {
-      border-radius: 8px;
+      border-radius: 12px;
       padding: 14px 16px;
       background: #fff;
       border: 1px solid #e5e7eb;
       color: #475569;
     }
     .alert { border-color: #fecaca; background: #fff1f2; color: #be123c; }
-    .table-shell { overflow-x: auto; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; }
+    .table-shell { overflow-x: auto; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; }
     .data-table { width: 100%; min-width: 640px; border-collapse: collapse; }
     .data-table th {
       text-align: left; font-weight: 700; padding: 12px 14px;
@@ -146,7 +146,7 @@ export class DevisesPage implements OnInit, OnDestroy {
           this.lastRefresh = new Date();
         },
         error: (err) => {
-          this.error = 'Impossible de charger les devises pour le moment.';
+          this.error = 'Unable to load currencies right now.';
           this.loading = false;
           this.refreshing = false;
           console.error(err);

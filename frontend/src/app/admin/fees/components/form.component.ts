@@ -1,4 +1,3 @@
-// frontend/src/app/admin/fees/components/form.component.ts
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
@@ -25,50 +24,51 @@ export function amountRangeValidator(): ValidatorFn {
   template: `
     <form [formGroup]="form" (ngSubmit)="onSubmit()">
       <div class="form-group">
-        <label>Corridor :</label>
+        <label>Corridor</label>
         <select formControlName="corridorId">
-          <option value="">Sélectionner...</option>
+          <option value="">Select...</option>
           <option *ngFor="let corridor of corridors" [value]="corridor.id">
-            {{ corridor.sourceCountryName }} → {{ corridor.destinationCountryName }}
+            {{ corridor.sourceCountryName }} -> {{ corridor.destinationCountryName }}
           </option>
         </select>
-        <span *ngIf="form.get('corridorId')?.invalid && form.get('corridorId')?.touched" class="field-error">Corridor requis</span>
+        <span *ngIf="form.get('corridorId')?.invalid && form.get('corridorId')?.touched" class="field-error">Corridor is required</span>
       </div>
 
       <div class="form-group">
-        <label>Montant min :</label>
+        <label>Minimum amount</label>
         <input type="number" formControlName="amountMin" step="0.01" min="0" />
-        <span *ngIf="form.get('amountMin')?.hasError('min') && form.get('amountMin')?.touched" class="field-error">Doit être positif</span>
+        <span *ngIf="form.get('amountMin')?.hasError('min') && form.get('amountMin')?.touched" class="field-error">Must be positive</span>
       </div>
 
       <div class="form-group">
-        <label>Montant max :</label>
+        <label>Maximum amount</label>
         <input type="number" formControlName="amountMax" step="0.01" min="0" />
-        <span *ngIf="form.get('amountMax')?.hasError('required') && form.get('amountMax')?.touched" class="field-error">Requis</span>
+        <span *ngIf="form.get('amountMax')?.hasError('required') && form.get('amountMax')?.touched" class="field-error">Required</span>
       </div>
 
       <div *ngIf="form.hasError('amountInvalid') && form.get('amountMax')?.touched" class="form-error">
-        Le montant minimum doit être strictement inférieur au montant maximum.
+        Minimum amount must be strictly lower than maximum amount.
       </div>
 
       <div class="form-group">
-        <label>Frais (%) :</label>
+        <label>Fee (%)</label>
         <input type="number" formControlName="percentageFee" step="0.01" min="0" />
-        <span *ngIf="form.get('percentageFee')?.hasError('min') && form.get('percentageFee')?.touched" class="field-error">Doit être positif</span>
+        <span *ngIf="form.get('percentageFee')?.hasError('min') && form.get('percentageFee')?.touched" class="field-error">Must be positive</span>
       </div>
 
-      <button type="submit" [disabled]="form.invalid">{{ fee ? 'Mettre à jour' : 'Créer' }}</button>
+      <button type="submit" [disabled]="form.invalid">{{ fee ? 'Update' : 'Create' }}</button>
     </form>
   `,
   styles: [`
-    .form-group { margin-bottom: 15px; }
-    label { display: block; margin-bottom: 5px; font-weight: 600; color: #334155; }
-    input, select { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; }
-    input:focus, select:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
-    button { padding: 10px 20px; background: #2563eb; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    form { display: grid; gap: 16px; }
+    .form-group { display: grid; gap: 6px; }
+    label { color: #334155; font-weight: 700; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; box-sizing: border-box; }
+    input:focus, select:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+    button { justify-self: start; padding: 11px 18px; background: #2563eb; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; }
     button:disabled { opacity: 0.5; cursor: not-allowed; background: #94a3b8; }
-    .field-error { color: #dc2626; font-size: 12px; margin-top: 4px; display: block; }
-    .form-error { color: #dc2626; font-size: 13px; margin-bottom: 15px; padding: 8px 12px; background: #fee2e2; border-radius: 6px; }
+    .field-error { color: #dc2626; font-size: 12px; }
+    .form-error { color: #991b1b; font-size: 13px; padding: 10px 12px; background: #fee2e2; border-radius: 10px; }
   `]
 })
 export class FeesFormComponent implements OnInit {

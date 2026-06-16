@@ -8,17 +8,22 @@
   display: grid;
   grid-template-columns: 270px 1fr;
   min-height: 100vh;
-  background: #f4f7fb;
+  background: #f6f8fb;
   color: #0f172a;
 }
 
 .sidebar {
-  background: linear-gradient(180deg, #0f172a 0%, #111827 100%);
+  background: linear-gradient(180deg, #0b1220 0%, #111827 100%);
   color: #fff;
   padding: 24px 18px;
   display: flex;
   flex-direction: column;
   gap: 28px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  box-sizing: border-box;
+  box-shadow: 16px 0 40px rgba(15, 23, 42, 0.12);
 }
 
 .brand {
@@ -28,13 +33,14 @@
 }
 
 .brand-logo {
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   background: #10b981;
   display: grid;
   place-items: center;
   font-weight: 800;
+  box-shadow: 0 12px 24px rgba(16, 185, 129, 0.28);
 }
 
 .brand h1 {
@@ -58,13 +64,15 @@
   text-decoration: none;
   padding: 12px 14px;
   border-radius: 12px;
-  transition: 0.2s ease;
+  font-weight: 650;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .menu a:hover,
 .menu a.active {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.1);
   color: #fff;
+  transform: translateX(2px);
 }
 
 .main {
@@ -130,7 +138,8 @@
 }
 
 .content {
-  padding: 24px;
+  padding: 28px;
+  min-width: 0;
 }
 
 .sidebar-collapsed {
@@ -141,6 +150,15 @@
 .sidebar-collapsed .brand p,
 .sidebar-collapsed .menu a {
   font-size: 0;
+}
+
+.sidebar-collapsed .brand {
+  justify-content: center;
+}
+
+.sidebar-collapsed .menu a {
+  min-height: 44px;
+  padding: 0;
 }
 
 @media (max-width: 900px) {

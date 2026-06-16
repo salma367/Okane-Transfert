@@ -1,4 +1,3 @@
-// frontend/src/app/admin/corridors/components/table.component.ts
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -14,7 +13,7 @@ import { Corridor } from '../services/corridors.service';
         <tr>
           <th>Source</th>
           <th>Destination</th>
-          <th>Statut</th>
+          <th>Status</th>
           <th>Actions</th>
         </tr>
       </thead>
@@ -22,21 +21,21 @@ import { Corridor } from '../services/corridors.service';
         <tr *ngFor="let corridor of corridors">
           <td>{{ corridor.sourceCountryName }}</td>
           <td>{{ corridor.destinationCountryName }}</td>
-          <td>{{ corridor.active ? 'Actif' : 'Inactif' }}</td>
+          <td>{{ corridor.active ? 'Active' : 'Inactive' }}</td>
           <td>
-            <a [routerLink]="['/admin/corridors', corridor.id, 'edit']" class="btn-edit">Éditer</a>
-            <button (click)="onDelete.emit(corridor.id)" class="btn-delete">Supprimer</button>
+            <a [routerLink]="['/admin/corridors', corridor.id, 'edit']" class="btn-edit">Edit</a>
+            <button (click)="onDelete.emit(corridor.id)" class="btn-delete">Delete</button>
           </td>
         </tr>
       </tbody>
     </table>
   `,
   styles: [`
-    table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
-    th { background: #f5f5f5; }
-    .btn-edit { color: #007bff; text-decoration: none; }
-    .btn-delete { background: #dc3545; color: white; border: none; padding: 5px 10px; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; }
+    th, td { padding: 14px 12px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+    th { background: #f8fafc; color: #475569; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .btn-edit { color: #2563eb; text-decoration: none; font-weight: 700; margin-right: 10px; }
+    .btn-delete { background: #fee2e2; color: #991b1b; border: none; border-radius: 8px; padding: 7px 10px; cursor: pointer; font-weight: 700; }
   `]
 })
 export class CorridorsTableComponent {

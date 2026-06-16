@@ -17,7 +17,7 @@ export class NavbarComponent {
   @Input() userTitle = '';
   @Input() userSubtitle = '';
   @Input() avatarText = '';
-  @Input() searchPlaceholder = 'Rechercher...';
+  @Input() searchPlaceholder = 'Search...';
   @Input() showSearch = true;
 
   @Output() sidebarToggle = new EventEmitter<void>();

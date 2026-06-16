@@ -1,4 +1,3 @@
-// frontend/src/app/admin/corridors/components/form.component.ts
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -12,46 +11,50 @@ import { CountryService } from '../../../shared/services/country.service';
   template: `
     <form [formGroup]="form" (ngSubmit)="onSubmit()">
       <div class="form-group">
-        <label>Pays source:</label>
+        <label>Source country</label>
         <select formControlName="sourceCountryId">
-          <option value="">Sélectionner...</option>
+          <option value="">Select...</option>
           <option *ngFor="let country of countries" [value]="country.id">{{ country.name }}</option>
         </select>
-        <span *ngIf="form.get('sourceCountryId')?.hasError('required')">Requis</span>
+        <span *ngIf="form.get('sourceCountryId')?.hasError('required')">Required</span>
       </div>
 
       <div class="form-group">
-        <label>Pays destination:</label>
+        <label>Destination country</label>
         <select formControlName="destinationCountryId">
-          <option value="">Sélectionner...</option>
+          <option value="">Select...</option>
           <option *ngFor="let country of countries" [value]="country.id">{{ country.name }}</option>
         </select>
-        <span *ngIf="form.get('destinationCountryId')?.hasError('required')">Requis</span>
+        <span *ngIf="form.get('destinationCountryId')?.hasError('required')">Required</span>
       </div>
 
       <div class="form-group">
-        <label>Frais fixes:</label>
+        <label>Fixed fees</label>
         <input type="number" formControlName="fixedCost" step="0.01" />
-        <span *ngIf="form.get('fixedCost')?.hasError('min')">Valeur non négative</span>
+        <span *ngIf="form.get('fixedCost')?.hasError('min')">Value cannot be negative</span>
       </div>
 
-      <div class="form-group">
+      <div class="form-group checkbox-row">
         <label>
           <input type="checkbox" formControlName="active" />
-          Actif
+          Active
         </label>
       </div>
 
-      <button type="submit" [disabled]="!form.valid">{{ corridor ? 'Mettre à jour' : 'Créer' }}</button>
+      <button type="submit" [disabled]="!form.valid">{{ corridor ? 'Update' : 'Create' }}</button>
     </form>
   `,
   styles: [`
-    .form-group { margin-bottom: 15px; }
-    label { display: block; margin-bottom: 5px; }
-    select, input { width: 100%; padding: 8px; }
-    button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; }
+    form { display: grid; gap: 16px; }
+    .form-group { display: grid; gap: 6px; }
+    label { color: #334155; font-weight: 700; }
+    select, input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; box-sizing: border-box; }
+    select:focus, input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+    .checkbox-row label { display: flex; align-items: center; gap: 8px; }
+    .checkbox-row input { width: auto; }
+    button { justify-self: start; padding: 11px 18px; background: #2563eb; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    span { color: red; font-size: 12px; }
+    span { color: #dc2626; font-size: 12px; }
   `]
 })
 export class CorridorsFormComponent implements OnInit {

@@ -1,4 +1,3 @@
-// frontend/src/app/admin/currencies/pages/create.page.ts
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -20,11 +19,11 @@ export class CurrenciesCreatePage {
   onSubmit(data: any) {
     this.currenciesService.create(data).subscribe({
       next: () => {
-        alert('Devise créée avec succès');
+        alert('Currency created successfully');
         this.router.navigate(['/admin/currencies']);
       },
       error: (err) => {
-        alert('Erreur lors de la création');
+        alert('Unable to create the currency');
         console.error(err);
       }
     });

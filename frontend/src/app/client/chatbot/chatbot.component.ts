@@ -27,13 +27,13 @@ export class ChatbotComponent {
   messages: ChatMessage[] = [
     {
       author: 'assistant',
-      text: 'Bonjour, comment puis-je vous aider ?',
+      text: 'Hello, how can I help you today?',
     },
   ];
 
   private readonly storageKey = 'okane_chatbot_conversation_id';
   private readonly fallbackMessage =
-    'L’assistant est temporairement indisponible. Veuillez réessayer plus tard.';
+    'The assistant is temporarily unavailable. Please try again later.';
 
   constructor(
     private chatbotService: ChatbotService,

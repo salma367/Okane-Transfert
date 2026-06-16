@@ -1,4 +1,3 @@
-// frontend/src/app/admin/rates/pages/create.page.ts
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -12,7 +11,7 @@ import { RatesService } from '../services/rates.service';
   template: `
     <section class="panel">
       <div class="row">
-        <h2>Créer un taux de change</h2>
+        <h2>Create exchange rate</h2>
       </div>
       <app-rates-form (submit)="onSubmit($event)"></app-rates-form>
     </section>
@@ -27,11 +26,11 @@ export class RatesCreatePage {
   onSubmit(data: any) {
     this.ratesService.create(data).subscribe({
       next: () => {
-        alert('Taux de change créé avec succès');
+        alert('Exchange rate created successfully');
         this.router.navigate(['/admin/rates']);
       },
       error: (err) => {
-        alert('Erreur lors de la création');
+        alert('Unable to create the exchange rate');
         console.error(err);
       }
     });

@@ -1,4 +1,3 @@
-// frontend/src/app/admin/rates/pages/edit.page.ts
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -12,7 +11,7 @@ import { RatesService, Currency } from '../services/rates.service';
   template: `
     <section class="panel">
       <div class="row">
-        <h2>Modifier un taux de change</h2>
+        <h2>Edit exchange rate</h2>
       </div>
       <ng-container *ngIf="rate">
         <app-rates-form [rate]="rate" (submit)="onSubmit($event)"></app-rates-form>
@@ -39,7 +38,7 @@ export class RatesEditPage implements OnInit {
           this.loading = false;
         },
         error: () => {
-          alert('Erreur lors du chargement');
+          alert('Unable to load the exchange rate');
           this.router.navigate(['/admin/rates']);
         }
       });
@@ -51,11 +50,11 @@ export class RatesEditPage implements OnInit {
     if (id) {
       this.ratesService.update(+id, data).subscribe({
         next: () => {
-          alert('Taux de change mis à jour avec succès');
+          alert('Exchange rate updated successfully');
           this.router.navigate(['/admin/rates']);
         },
         error: (err) => {
-          alert('Erreur lors de la mise à jour');
+          alert('Unable to update the exchange rate');
           console.error(err);
         }
       });
