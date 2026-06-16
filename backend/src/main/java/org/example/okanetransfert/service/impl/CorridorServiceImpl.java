@@ -107,14 +107,11 @@ public class CorridorServiceImpl implements CorridorService {
         corridor.setActive(active);
         Corridor saved = corridorRepository.save(corridor);
 
-        // Désactiver les grilles tarifaires si le corridor est désactivé (sans les réactiver)
-        if (!active) {
-            List<PricingGrid> pricingGrids = pricingGridRepository.findByCorridor(corridor);
-            for (PricingGrid pg : pricingGrids) {
-                pg.setActive(false);
-            }
-            pricingGridRepository.saveAll(pricingGrids);
+        List<PricingGrid> pricingGrids = pricingGridRepository.findByCorridor(corridor);
+        for (PricingGrid pg : pricingGrids) {
+            pg.setActive(active);
         }
+        pricingGridRepository.saveAll(pricingGrids);
 
         return CorridorMapper.toDTO(saved);
     }
